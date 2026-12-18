@@ -6,6 +6,7 @@ export const PAGE_LINKS = [
   { label: "Map", href: "/map" },
   { label: "Games", href: "/game" },
   { label: "Tools", href: "/tools" },
+  { label: "Launchpad", href: "/launchpad" },
   { label: "Grok Desk", href: "/grok-desk" },
   { label: "Shop", href: "/merch" },
 ];
