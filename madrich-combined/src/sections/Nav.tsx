@@ -44,7 +44,7 @@ export default function Nav() {
 
           <nav
             className={cn(
-              "hidden items-center gap-0.5 rounded-full border px-1.5 py-1.5 transition-all duration-500 lg:flex",
+              "hidden items-center gap-0.5 rounded-full border px-1.5 py-1.5 transition-all duration-500 xl:flex",
               scrolled || pathname !== "/" ? "glass border-white/10 shadow-lg shadow-black/40" : "border-transparent",
             )}
           >
@@ -81,7 +81,7 @@ export default function Nav() {
             <button
               onClick={() => setOpen(!open)}
               aria-label="Menu"
-              className="glass flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 lg:hidden"
+              className="glass flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 xl:hidden"
             >
               <span className={cn("h-0.5 w-5 bg-bone transition-all duration-300", open && "translate-y-1 rotate-45")} />
               <span className={cn("h-0.5 w-5 bg-bone transition-all duration-300", open && "-translate-y-1 -rotate-45")} />
@@ -96,7 +96,7 @@ export default function Nav() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-ink/95 backdrop-blur-xl lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col items-center justify-start gap-2 overflow-y-auto pb-10 pt-24 bg-ink/95 backdrop-blur-xl xl:hidden"
           >
             {PAGE_LINKS.map((l, i) => (
               <motion.div
@@ -110,7 +110,7 @@ export default function Nav() {
                   end={l.href === "/"}
                   className={({ isActive }) =>
                     cn(
-                      "font-display text-4xl uppercase tracking-wide transition-colors",
+                      "font-display text-3xl uppercase tracking-wide transition-colors",
                       isActive ? "text-mad" : "text-bone hover:text-mad",
                     )
                   }

@@ -4,6 +4,7 @@ import Nav from "@/sections/Nav";
 import Footer from "@/sections/Footer";
 import Intro from "@/components/Intro";
 import Home from "@/pages/Home";
+import MadAI from "@/pages/MadAI";
 import About from "@/pages/About";
 import Community from "@/pages/Community";
 import Game from "@/pages/Game";
@@ -22,13 +23,17 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const dashboard = pathname === "/" || pathname === "/ai";
   return (
     <>
-      <Intro />
-      <Nav />
+      {!dashboard && <Intro />}
+      {!dashboard && <Nav />}
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<MadAI />} />
+        <Route path="/ai" element={<MadAI />} />
+        <Route path="/culture" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/community" element={<Community />} />
         <Route path="/mad-art" element={<MadArt />} />
@@ -44,7 +49,7 @@ export default function App() {
         <Route path="/journal" element={<Home />} />
         <Route path="*" element={<Home />} />
       </Routes>
-      <Footer />
+      {!dashboard && <Footer />}
     </>
   );
 }
