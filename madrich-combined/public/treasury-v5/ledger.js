@@ -44,6 +44,71 @@ const quoteArt=new Map([["So11111111111111111111111111111111111111112","/treasur
 // GeckoTerminal may report FDV without verified market cap: never substitute the label.
 const launchMarketCache=new Map()
 let launchMarketAttempt=0,launchMarketKey='',launchMarketBusy=false
+const launchChartCache=new Map(),launchChartAttempts=new Map()
+let launchChartBusy=false,launchChartBackoff=0
+// Each point is a provider-recorded five-minute USD close, not a simulated price.
+function parseLaunchChart(data,mint,quote,checked){
+ if(data?.meta?.base?.address!==mint||data?.meta?.quote?.address!==quote||data?.data?.type!=='ohlcv_request_response'||!Array.isArray(data?.data?.attributes?.ohlcv_list))throw Error('Unverified chart response')
+ const a=new Map(),now=checked/1000
+ for(const row of data.data.attributes.ohlcv_list){
+  if(!Array.isArray(row)||row.length<6)continue
+  const [t,o,h,l,c,v]=row
+  if(![t,o,h,l,c,v].every(Number.isFinite)||!Number.isSafeInteger(t)||t<now-86400||t>now||t%300!==0||Math.min(o,h,l,c)<=0||v<=0||h<Math.max(o,c,l)||l>Math.min(o,c,h))continue
+  a.set(t,{t,c})
+ }
+ return [...a.values()].sort((a,b)=>a.t-b.t)
+}
+function makeLaunchSpark(p,market,mint){
+ const wrapper=document.createElement('a')
+ wrapper.className='lt-spark';wrapper.href='https://www.geckoterminal.com/solana/pools/'+market.pool;wrapper.target='_blank';wrapper.rel='noopener noreferrer'
+ const chart=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ chart.setAttribute('viewBox','0 0 112 36');chart.setAttribute('aria-hidden','true')
+ const first=p.points[0],last=p.points[p.points.length-1]
+ const lo=Math.min(...p.points.map(x=>x.c)),hi=Math.max(...p.points.map(x=>x.c)),span=last.t-first.t
+ const points=p.points.map(a=>({x:span?4+104*(a.t-first.t)/span:56,y:hi>lo?4+28*(hi-a.c)/(hi-lo):18}))
+ const pos=points[points.length-1],color=last.c>first.c?'#86e8af':last.c<first.c?'#ff9696':'#d0c3df'
+ if(points.length>1){
+  const line=document.createElementNS(chart.namespaceURI,'polyline')
+  line.setAttribute('points',points.map(p=>p.x.toFixed(2)+','+p.y.toFixed(2)).join(' '))
+  line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','2');line.setAttribute('stroke-linejoin','round');line.setAttribute('stroke-linecap','round');chart.append(line)
+ }
+ const dot=document.createElementNS(chart.namespaceURI,'circle')
+ dot.setAttribute('cx',pos.x);dot.setAttribute('cy',pos.y);dot.setAttribute('r','2.4');dot.setAttribute('fill',color);chart.append(dot)
+ const label=document.createElement('small')
+ label.textContent=(p.stale||Date.now()-p.checked>360000?'Stale · ':'')+(points.length===1?'1 traded candle':'5m closes')+' · '+new Date(last.t*1000).toISOString().slice(11,16)+' UTC'
+ wrapper.title='USD price history, latest 24-hour window; recorded traded 5-minute candle closes only, plotted over available history. Last candle started '+new Date(last.t*1000).toISOString()+'. Not investment return.'
+ wrapper.setAttribute('aria-label','Open exact pair chart. '+points.length+' recorded 5-minute USD price candles in past 24 hours. Last candle '+new Date(last.t*1000).toISOString())
+ wrapper.append(chart,label);return wrapper
+}
+async function refreshLaunchCharts(rows){
+ if(launchChartBusy||Date.now()<launchChartBackoff||view!=='launches'||!vault.open||document.hidden||!navigator.onLine)return
+ launchChartBusy=true
+ try{
+  let count=0
+  for(const r of rows){
+   if(view!=='launches'||!vault.open||document.hidden||!navigator.onLine||count>=3)break
+   const x=launchMarketCache.get(r.mint)
+   if(!x?.pool||!exactMint(x.pool)||!exactMint(x.quote)||x.stale)continue
+   const old=launchChartCache.get(x.pool)
+   if(Date.now()-(launchChartAttempts.get(x.pool)||0)<180000)continue
+   launchChartAttempts.set(x.pool,Date.now());count++
+   try{
+    const url='https://api.geckoterminal.com/api/v2/networks/solana/pools/'+x.pool+'/ohlcv/minute?aggregate=5&limit=288&currency=usd&token=base&include_empty_intervals=false'
+    const res=await fetch(url,{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)})
+    if(res.status===429){launchChartBackoff=Date.now()+300000;throw Error('Chart rate limited')}
+    if(!res.ok)throw Error('Chart unavailable')
+    const checked=Date.now()
+    const points=parseLaunchChart(await res.json(),r.mint,x.quote,checked)
+    launchChartCache.set(x.pool,{points,checked,stale:false,mint:r.mint,quote:x.quote})
+   }catch{
+    if(old)old.stale=true
+    if(launchChartBackoff>Date.now())break
+   }
+   paintLaunchMarket()
+  }
+ }finally{launchChartBusy=false;paintLaunchMarket()}
+}
+
 const marketNumber=x=>{if(x===null||x===undefined||x===''||!['string','number'].includes(typeof x))return null;const n=Number(x);return Number.isFinite(n)&&n>=0?n:null}
 const marketDelta=x=>{if(x===null||x===undefined||x===''||!['string','number'].includes(typeof x))return null;const n=Number(x);return Number.isFinite(n)?n:null}
 const marketUSD=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2}).format(n)
@@ -57,7 +122,7 @@ function parseLaunchMarket(data,rows,checked){
   const a=rec.attributes,known=launchPairProof.get(r.mint),quote=known?.signature===r.signature?known.quoteMint:null
   const top=new Set((rec.relationships?.top_pools?.data||[]).filter(p=>p?.type==='pool').map(p=>p.id))
   const pool=quote&&(Array.isArray(data.included)?data.included:[]).find(p=>p?.type==='pool'&&top.has(p.id)&&exactMint(p.attributes?.address)&&p.id==='solana_'+p.attributes.address&&p.relationships?.base_token?.data?.id==='solana_'+r.mint&&p.relationships?.quote_token?.data?.id==='solana_'+quote)
-  result.set(r.mint,{mcap:marketNumber(a.market_cap_usd),fdv:marketNumber(a.fdv_usd),pool:pool?pool.attributes.address:null,change:pool?marketDelta(pool.attributes.price_change_percentage?.h24):null,checked,stale:false})
+  result.set(r.mint,{mcap:marketNumber(a.market_cap_usd),fdv:marketNumber(a.fdv_usd),pool:pool?pool.attributes.address:null,quote:pool?quote:null,change:pool?marketDelta(pool.attributes.price_change_percentage?.h24):null,checked,stale:false})
  }
  return result
 }
@@ -75,6 +140,11 @@ function paintLaunchMarket(){
   const items=[box]
   if(x.change!==null&&x.pool){const move=create('span','lt-market-change '+(x.change>0?'lt-rise':x.change<0?'lt-fall':''),(x.change>0?'+':'')+x.change.toFixed(2)+'%');move.title='24-hour pool price change, not investment return';move.append(create('small','lt-market-muted','24h price'));items.push(move)}
   if(x.pool){const link=create('a','lt-market-chart','Chart ↗');link.href='https://www.geckoterminal.com/solana/pools/'+x.pool;link.rel='noopener noreferrer';link.target='_blank';link.title='Exact launch pair chart on GeckoTerminal';items.push(link)}
+  if(x.pool){
+   const chart=launchChartCache.get(x.pool)
+   if(chart?.mint===el.dataset.mint&&chart.quote===x.quote&&chart.points.length){items.push(makeLaunchSpark(chart,x,el.dataset.mint))}
+   else items.push(create('small','lt-market-muted lt-spark-empty',chart?'No traded candles in 24h':launchChartBusy?'Price chart · checking…':'Price chart unavailable'))
+  }
   const time=create('small','lt-market-time',(stale?'Stale · ':'Checked · ')+new Date(x.checked).toISOString().slice(11,16)+' UTC')
   time.title='Provider response retrieval time, not last trade time';items.push(time)
   el.replaceChildren(...items)
@@ -98,7 +168,7 @@ async function refreshLaunchMarket(rows){
   }
   for(const r of matching){if(found.has(r.mint))launchMarketCache.set(r.mint,found.get(r.mint));else if(launchMarketCache.has(r.mint))launchMarketCache.get(r.mint).stale=true}
  }catch{for(const r of matching)if(launchMarketCache.has(r.mint))launchMarketCache.get(r.mint).stale=true}
- finally{launchMarketBusy=false;paintLaunchMarket()}
+ finally{launchMarketBusy=false;paintLaunchMarket();refreshLaunchCharts(rows)}
 }
 function paintLaunchTerminal(){
  const target=$('#launchTerminalRows');if(!target)return
@@ -413,13 +483,14 @@ function show(tab){
  .launch-terminal .lt-token-wrap{display:flex;align-items:center;gap:8px;min-width:0}.launch-terminal .lt-token-text{min-width:0;flex:1}.launch-terminal .lt-token-art{width:44px;height:44px;object-fit:contain;background:#fff2;flex:none;border:1px solid #ffe3a640;border-radius:10px}.launch-terminal .lt-pair-wrap{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.launch-terminal .lt-pair-art{width:25px;height:25px;flex:none;object-fit:contain;border-radius:7px;background:#ffffff0e}.launch-terminal img[hidden]{display:none!important}
  @media(max-width:480px){.launch-terminal .lt-token-wrap{gap:5px;flex-wrap:wrap}.launch-terminal .lt-token-art{width:34px;height:34px}.launch-terminal .lt-pair-art{width:21px;height:21px}.launch-terminal .lt-pair-wrap{gap:4px}}
  .lt-market-line{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;border:1px solid #93d6b42e;border-radius:7px;padding:6px 8px;margin:0 0 5px;background:#99d9b80a;font:600 10px/1.35 monospace;color:#dddfd5;min-height:30px}.lt-market-value{display:flex;flex:1;align-items:center;gap:4px 8px;flex-wrap:wrap;min-width:0}.lt-market-value strong{font-size:12px;color:#86e8af;white-space:nowrap}.lt-market-muted{font:500 9px/1.2 system-ui!important;color:#c5bccf!important;white-space:normal}.lt-market-change{font:700 10px/1.25 monospace;white-space:nowrap}.lt-market-change small{display:inline!important;margin-left:5px}.lt-market-change.lt-rise{color:#a5e4b7}.lt-market-change.lt-fall{color:#ff9d9d}.launch-terminal .lt-market-chart{font:750 11px/1.3 monospace;color:#ffcc84;white-space:nowrap}.lt-market-time{font:500 9px/1.2 monospace!important;color:#bdb4c9;white-space:nowrap}
- @media(max-width:480px){.lt-market-line{gap:4px 6px;padding:5px 6px}.lt-market-value{flex-basis:100%}.lt-market-value strong{font-size:11px}.lt-market-time{margin-left:auto}}
+ .launch-terminal .lt-spark{display:flex;flex:none;align-items:center;gap:5px;min-width:116px;text-decoration:none;border:1px solid #e3d6b22b;border-radius:5px;background:#07091255;padding:3px 5px;color:#d7c9da}.lt-spark svg{display:block;width:104px;height:34px;flex:none}.lt-spark small{display:block!important;max-width:70px;margin:0!important;font:500 9px/1.25 monospace!important;color:#c6bed0}.lt-spark-empty{max-width:100px}.lt-spark:hover{border-color:#ffcd89!important}
+ @media(max-width:480px){.lt-spark svg{width:88px;height:30px}.lt-spark small{max-width:62px}.lt-market-line{gap:4px 6px;padding:5px 6px}.lt-market-value{flex-basis:100%}.lt-market-value strong{font-size:11px}.lt-market-time{margin-left:auto}}
  .launch-terminal .lt-ca-row td{padding:0 4px 11px;border-top:0}.lt-ca-line{display:flex;gap:6px;align-items:center;min-width:0;background:#ffffff08;border:1px solid #f8d8a320;border-radius:7px;padding:5px 6px}.lt-ca-label{font:800 10px monospace;color:#ffcc94}.lt-ca-code{min-width:0;flex:1;font:10px/1.3 monospace!important;word-break:break-all;color:#d9d0df}.launch-terminal .lt-copy{min-height:34px;flex:none;border:1px solid #ffcd8940;padding:4px 7px;border-radius:6px;color:#ffdcab;font:700 10px monospace;white-space:nowrap}
  .launch-terminal .lt-note{margin:9px 0 0;color:#c8bed1;font:11px/1.4 system-ui}
  @media(max-width:390px){.launch-terminal{padding:10px}.launch-terminal th{font-size:9px}.launch-terminal td{padding:9px 2px}.launch-terminal .lt-token strong{font-size:12px}.launch-terminal .lt-verified{font-size:10px}.launch-terminal .lt-top b,.launch-terminal .lt-top span{font-size:9px}.launch-terminal .lt-pair{font-size:11px}}
  </style>
  <div class="lt-top"><b id="lt-label"><i class="lt-dot"></i>MAD / LAUNCH TERMINAL</b><span id="launchTerminalStatus" role="status">Checking archive…</span></div>
- <table aria-label="Verified MAD token launches and quote assets"><thead><tr><th scope="col">ID</th><th scope="col">TOKEN</th><th scope="col">PAIRED WITH</th><th scope="col">PROOF</th></tr></thead><tbody id="launchTerminalRows"></tbody></table><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending. Market data: GeckoTerminal, checked approximately every minute while open. FDV is fully diluted valuation, not market capitalization or earnings.</p>
+ <table aria-label="Verified MAD token launches and quote assets"><thead><tr><th scope="col">ID</th><th scope="col">TOKEN</th><th scope="col">PAIRED WITH</th><th scope="col">PROOF</th></tr></thead><tbody id="launchTerminalRows"></tbody></table><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending. Market data: GeckoTerminal, checked approximately every minute while open. FDV is fully diluted valuation, not market capitalization or earnings. Mini charts show available traded 5-minute USD closes in the past 24 hours, checked about every 3 minutes; quiet pools may have sparse history.</p>
  </section>
  <details><summary style="cursor:pointer;font-weight:800;padding:12px 0;border-top:1px solid #32254344">RageSeed #001 · detailed evidence</summary>
  <h3>RageSeed <span style="color:#ac3021">#001</span></h3>
