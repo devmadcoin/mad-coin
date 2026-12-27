@@ -106,3 +106,30 @@ nav button:nth-child(n+4){flex-basis:40%}
 .mint div{font-size:11px}
 }
 @media(max-width:365px){.mint b{letter-spacing:0}#mint{font-size:12px}#copyMint{width:70px}.mint div{font-size:10px}}
+
+/* Performance comparison in the existing treasury book */
+.compare h3{margin:17px 0 5px}
+.compare .window,.compare .coverage{font:600 12px/1.55 monospace;color:#534761}
+.compare table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;margin:16px 0;font-variant-numeric:tabular-nums}
+.compare td,.compare th{padding:10px 5px;text-align:center;line-height:1.32}
+.compare th:first-child{text-align:left;width:32%;padding-left:0}
+.compare thead th:nth-child(2){background:#342956;color:#fff8e9;border-radius:12px 0 0 0}
+.compare thead th:last-child{background:#a7291d;color:#fff8e9;border-radius:0 12px 0 0}
+.compare tbody tr{border-bottom:1px solid #32254330}
+.compare tbody td{background:#38205a09}
+.compare tbody td:last-child{background:#e049240c}
+.compare tbody tr:nth-child(3){font-weight:bold}
+.compare small{display:block;margin-top:4px;font-size:.86em}
+.compare .verdict{border-left:3px solid #b33221;padding-left:12px;margin:12px 0}
+.compare summary{cursor:pointer;font-weight:bold;min-height:44px;padding:11px 0;border-top:1px solid #32254344}
+.compare summary:focus-visible{outline:3px solid #a7291d;outline-offset:2px}
+@media(max-width:480px){
+ .compare table{font-size:13px}
+ .compare td,.compare th{padding:9px 3px}
+ .compare .window,.compare .coverage{font-size:11px}
+}
+@media(max-width:355px){.compare table{font-size:12px}.compare th:first-child{width:29%}}
+
+.compare thead small{font-weight:500}
+.compare td{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media(max-width:385px){.compare th:first-child{width:26%}.compare td{font-size:12px;letter-spacing:-.045em;padding-inline:1px}}

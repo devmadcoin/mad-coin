@@ -94,32 +94,82 @@ async function updateLedger(){
 
 
 
+// Settled owner activity only. No private mint, route or counterparties.
+const closedTrades=[
+ {closed:Date.parse('2026-12-27T12:37:17Z'),debit:116783490n,reserve:754475n,proceeds:183850787n}
+]
+function closedResults(start,end){
+ const trades=closedTrades.filter(t=>t.closed>start&&t.closed<=end)
+ if(!trades.length)return null
+ const sum=key=>trades.reduce((n,t)=>n+t[key],0n)
+ const debit=sum('debit'),reserve=sum('reserve'),cost=debit-reserve,proceeds=sum('proceeds')
+ const net=proceeds-cost
+ return {count:trades.length,net,cost,proceeds,reserve,cash:proceeds-debit,
+  roi:cost>0n?(Number(net)*100/Number(cost)).toFixed(2)+'%':'Unavailable'}
+}
+const signedSOL=n=>(n>0n?'+':n<0n?'−':'')+solText(n<0n?-n:n)
+function comparison(start,end,label){
+ const inWindow=t=>start<t&&t<=end
+ const first=inWindow(1798373908000)
+ const count=Number(first)+[...discoveries.values()].filter(x=>inWindow(x.time*1000)).length
+ const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000):ledgerRequest?'Checking…':'Unavailable'
+ const paid=payout(start,end)
+ const owner=closedResults(start,end)
+ const scope=owner?owner.count+' closed trade'+(owner.count===1?'':'s'):'No verified closes'
+ const row=(metric,owner,launch)=>'<tr><th scope="row">'+metric+'</th><td>'+owner+'</td><td>'+launch+'</td></tr>'
+ const report=$('#report')
+ const expanded=report.querySelector('details')?.open
+ const focused=document.activeElement===report.querySelector('summary')
+ report.innerHTML=`
+ <section class="compare" aria-labelledby="compareTitle">
+ <h3 id="compareTitle">${label} comparison</h3>
+ <div class="window">${days===1?'24 hours':days+' days'} · ${date(start)} – ${date(end)}<br>Ending ${stamp(end).split(' · ')[1]}</div>
+ <table aria-label="Realized performance for the same period">
+ <thead><tr><th scope="col">Measure</th><th scope="col">Owner trading<small>${scope}</small></th><th scope="col">MAD AI launches<small>RageSeed #001</small></th></tr></thead>
+ <tbody>
+ ${row('Receipts',owner?solText(owner.proceeds):'Unverified',paid)}
+ ${row('Known costs',owner?solText(owner.cost)+'<small>Cost basis</small>':'Unverified',first?'0.000015 SOL<br><small>#001 network fee</small>':'Unverified')}
+ ${row('Realized P&amp;L',owner?signedSOL(owner.net):'Unknown','Pending')}
+ ${row('Return on cost',owner?.roi??'Unavailable','Unavailable')}
+ </tbody></table>
+ <p class="verdict"><b>Not enough verified data to rank results</b><br>One trade cannot establish an overall lead. Cross-chain records and launch expenses are incomplete.</p>
+ <p class="coverage">Owner review · Solana treasury only<br>27 Dec 2026 · 12:18–12:46 UTC<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
+ <details${expanded?' open':''}><summary>What counts toward profit?</summary>
+ ${owner?'<p><b>Closed trades only.</b> Costs and proceeds already include 0.001666723 SOL in trading and network deductions. Wallet cash changed by '+signedSOL(owner.cash)+'. The cost basis excludes '+solText(owner.reserve)+' in recoverable account rent. Return on cost covers only the verified closed trades.</p>':''}
+ <p><b>The owner directs trades.</b> Each closed trade counts on its sale date. Swaps and bridges stay open or count as transfers until purchase costs, exit proceeds and fees can be matched across chains.</p>
+ <p><b>MAD AI launches.</b> Receipts here include verified RageSeed payouts to MAD in the limited scan. Vault balances and unsold tokens are excluded. The network fee is only one known cost.</p>
+ <p>Realized profit equals receipts and sale proceeds less the cost of assets sold and expenses, with each fee counted once. Transfers and deposits are excluded. Comparing returns requires complete capital and valuation records on both sides. Missing figures are unknown.</p>
+ </details>
+ </section>`
+ if(focused)report.querySelector('summary').focus({preventScroll:true})
+}
+
+
 function period(){
- const end=(scan?.checked??1798373908)*1000,start=end-days*86400000,first=start<1798373908000
- const pred=view==='predictions',unit=pred?'Accuracy (%)':'Realized net (SOL)'
+ const end=scanOK&&ageOK(scan)?scan.checked*1000:Date.now(),start=end-days*86400000
  const label={1:'Daily',7:'Weekly',30:'Monthly',365:'Yearly'}[days]
+ document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
+ if(view==='performance')return comparison(start,end,label)
  const ticks=Array.from({length:5},(_,i)=>{
  const at=start+(end-start)*i/4
  return '<span>'+(days===1?new Date(at).toISOString().slice(11,16):date(at).slice(0,-5))+'</span>'
  }).join('')
- document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
- $('#report').innerHTML='<h3>'+label+(pred?' accuracy':' profit')+'</h3><p>'+date(start)+' – '+stamp(end)+'</p>'+
- rows(pred?[['Resolved predictions','0'],['Accuracy','Unrated']]:[['Recorded launches',Number(first)+[...discoveries.values()].filter(x=>x.time*1000>start&&x.time*1000<=end).length],['#001 network fee',first?'0.000015 SOL':'Outside period'],['#001 payouts · limited scan',payout(start,end)],['Realized net profit','Pending']])+
- '<div class="axis">'+unit+' · '+days+(days===1?' day':' days')+'</div><div class="plot"><b>Not enough verified history</b></div><div class="ticks">'+ticks+'</div><p>'+
- (pred?'No live forecast. Accuracy divides correct calls by resolved predictions. Only calls recorded before launch with a verified profit or loss count.':'Net profit includes verified payouts and realized gains or losses after costs. Purchase costs stay with unsold holdings. We still need to verify receipts and classify expenses. Deposits and changes in market value are excluded.')+'</p>'
+ $('#report').innerHTML='<h3>'+label+' accuracy</h3><p>'+date(start)+' – '+stamp(end)+'</p>'+
+ rows([['Resolved predictions','0'],['Accuracy','Unrated']])+
+ '<div class="axis">Accuracy (%) · '+days+(days===1?' day':' days')+'</div><div class="plot"><b>Not enough verified history</b></div><div class="ticks">'+ticks+'</div><p>No live forecast. Accuracy divides correct calls by resolved predictions. Only calls recorded before launch with a verified profit or loss count.</p>'
 }
 function show(tab){
  view=tab
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
  $('#chart').hidden=!['performance','predictions'].includes(tab)
  const sheet=$('#sheet')
- sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':'MAD AI · Launch ledger')+'</div>'
+ sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':tab==='performance'?'Trading vs. launches':'MAD AI · Launch ledger')+'</div>'
  if(!$('#chart').hidden){period();return}
  if(tab!=='holdings')sheet.innerHTML+='<b id="summary"></b>'
  if(tab==='overview'){
  sheet.innerHTML+='<h3>RageSeed · #001</h3><p>MAD AI tracks launch costs and realized results. The first launch paired $RAGESEED with SOL on Pump.fun.</p>'+
  rows([['Reward mode','Holder Rewards'],['#001 payouts to MAD','<span id="reward">Awaiting scan</span>'],['Network fee','0.000015 SOL'],['Realized net profit','Pending'],['Resolved predictions','0']])+
- '<p>Open Launches &amp; fees for costs and scan coverage. Wallet balances update separately. Transfers, deposits and unsold tokens do not count as earnings.</p><p id="scan" class="eyebrow"></p><div id="discovered"></div>'
+ '<p>Compare owner trading and MAD AI launches in <b>Performance</b>. Open Launches &amp; fees for costs and scan coverage.</p><p id="scan" class="eyebrow"></p><div id="discovered"></div>'
  }else if(tab==='launches'){
  sheet.innerHTML+=`
  <h3>RageSeed <span style="color:#ac3021">#001</span></h3>
