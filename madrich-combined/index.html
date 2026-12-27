@@ -121,6 +121,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .launch-goal strong{color:#61f3a0;text-shadow:0 0 23px #28d67c28}
 @media(max-width:800px){.experiment h2>.handwritten{font-size:35px;margin:2px 0 6px}}
 @media(max-width:360px){.experiment h2>.handwritten{font-size:31px}}
+
+/* Closed wallet is a recognizable, fully clickable object. Live balance and address remain inside the book. */
+.treasury-hero #wallet{animation:mad-wallet-float 4.6s ease-in-out infinite;transform-origin:center;z-index:2;margin-top:10px}
+@keyframes mad-wallet-float{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-8px) rotate(.6deg)}}
+#home:has(#vault[open]) #wallet,#wallet:focus-within{animation-play-state:paused}
+#home #wallet .wallet-insert{height:53px;margin:0 9% -33px;padding:0;overflow:hidden;border-radius:14px;background:linear-gradient(115deg,#eaae68,#fff0c6 50%,#ebba79);box-shadow:0 0 0 1px #4e2f3c5c}
+#home #wallet .wallet-insert span{display:block;height:8px;margin:8px 14px 0;background:linear-gradient(90deg,#ba713a80,transparent);border-radius:7px;float:none}
+#home #wallet #open.wallet-trigger{position:relative;display:block;width:100%;height:clamp(185px,17vw,240px);min-height:185px;text-align:left;padding:0;border:1px solid #625375;border-radius:29px;background:repeating-linear-gradient(123deg,#ffffff04 0px,transparent 1px 3px),radial-gradient(ellipse at 15% 0%,#565078,#25203e 52%,#111122 100%);color:#ffe1aa;box-shadow:inset 0 2px 2px #ffffff55,0 5px #0d0b1c,0 17px 38px #09072175;isolation:isolate;overflow:visible}
+#home #wallet #open.wallet-trigger:hover{text-decoration:none;filter:brightness(1.08)}
+#home #wallet #open.wallet-trigger:focus-visible{outline:3px solid #ffdf96;outline-offset:5px}
+#home #wallet #open.wallet-trigger span{float:none}
+#home #wallet .wallet-sheen{display:block;position:absolute;inset:12px;border-radius:19px;pointer-events:none;box-shadow:inset 0 1px 1px #fff2;background:linear-gradient(135deg,#ffdbb011 1%,transparent 55%);z-index:-1}
+#home #wallet .wallet-wordmark{display:flex;align-items:center;gap:.12em;position:absolute;left:9%;top:47%;transform:translateY(-50%);font:950 clamp(46px,5.3vw,70px)/1 system-ui;letter-spacing:-.085em;color:#ffda95;text-shadow:0 2px 0 #8f542d,0 6px 15px #160b27;white-space:nowrap}
+#home #wallet .wallet-cash{font-size:.58em;letter-spacing:0;filter:drop-shadow(0 3px 5px #140a25)}
+#home #wallet .strap{top:50%;transform:translateY(-50%);right:-10px;display:block;z-index:2}
+#home:has(#vault[open]) #wallet .strap{transform:translateY(-50%) rotateY(-145deg)}
+#home #wallet .open-cue{position:absolute;top:8%;right:5%;display:flex;align-items:flex-start;gap:3px;color:#fff1c4;font:800 11px/1.2 monospace;letter-spacing:.06em;text-shadow:0 2px 5px #0b081c;z-index:3;animation:mad-open-cue 1.6s ease-in-out infinite;pointer-events:none}
+#home #wallet .open-cue b{white-space:nowrap;padding:4px 5px 3px;border-radius:4px;background:#17132c9e}
+#home #wallet .open-cue svg{margin-top:4px;color:#ffdb86;filter:drop-shadow(0 2px 2px #190f29)}
+@keyframes mad-open-cue{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.wallet-account{border-top:1px solid #32254329;padding-top:10px;margin:16px 0 3px;color:#211b32}.wallet-account summary{font:750 13px/1.4 system-ui;cursor:pointer}.wallet-account .key{margin:10px 0;padding:8px 0 0;border-color:#32254329}.wallet-account .actions{color:#6b4528}.wallet-account .actions button{padding:4px 9px;border:1px solid #ccb596;border-radius:8px}.wallet-account #address{font-size:12px;word-break:break-all}
+@media(max-width:800px){.treasury-hero #wallet{order:-3;margin:15px auto 14px}#studio{order:-2}.mint{order:-1}#home #wallet #open.wallet-trigger{height:200px;border-radius:24px}#home #wallet .wallet-wordmark{font-size:59px}#home #wallet .open-cue{right:5%;top:10%}}
+@media(max-width:360px){#home #wallet #open.wallet-trigger{height:183px}#home #wallet .wallet-wordmark{font-size:49px}#home #wallet .open-cue{font-size:10px;right:3%}}
+@media(prefers-reduced-motion:reduce){.treasury-hero #wallet,#home #wallet .open-cue{animation:none!important}}
 </style></head>
 <body><main id="home">
 <header><strong>MAD<span> AI</span></strong><div class="network" title="Network only. No affiliation or endorsement."><img src="/treasury-v5/assets/solana.svg" width="25" height="22" alt="">On Solana</div><button id="motion">Ⅱ　Pause</button></header>
@@ -135,17 +159,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="copyMint" aria-live="polite">Copy CA</button>
 </section>
 <div class="treasury-hero"><section class="experiment" aria-labelledby="experiment-title"><div class="tag"><span aria-hidden="true">●</span> SOLANA · AI-ASSISTED</div><h2 id="experiment-title"><span class="handwritten">This is the MADDEST</span>AI TOKEN LAUNCHER<span>.</span></h2><p>We research and create tokens. Follow each launch and its results. Human-approved transactions.</p><section class="launch-goal" aria-labelledby="launchGoalTitle"><div class="goal-top"><div><div class="goal-kicker">THE GOAL · NET LAUNCH PROFIT</div><strong id="launchGoalTitle">$10,000<span>.</span></strong></div><span class="goal-pill" id="goalLaunchCount" role="status">Checking launches…</span></div><div class="goal-track" role="progressbar" aria-label="Progress toward $10,000 net launch profit" aria-valuemin="0" aria-valuemax="10000" aria-valuetext="Net profit not yet verified"><i></i></div><div class="goal-foot"><b>Progress pending</b><span>Target $10,000</span></div><p>Only verified net launch profit counts. Deposits and owner trading do not.</p></section></section><section id="wallet" aria-label="MAD AI treasury">
-<div class="insert"><b>01</b>　 TREASURY <span>READ ONLY</span></div>
-<div class="leather" style="container-type:inline-size">
-<div class="strap" aria-hidden="true"><i></i></div>
-<h2>Treasury balance</h2>
-<div class="balance" style="font-size:min(30px,7.4cqw)">6.643052302 SOL</div>
-<div class="stamp">27 Dec 2026 · 12:22:30 UTC</div>
-<div class="small" id="sync">Saved snapshot · Block</div>
-<div class="key"><code id="address">AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW</code>
-<div class="actions"><button id="copy" aria-live="polite">Copy wallet</button><a target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW">Explorer ↗</a></div></div>
-<button id="open" aria-haspopup="dialog">Open treasury <span>↗</span></button>
-</div></section>
+<div class="insert wallet-insert" aria-hidden="true"><span></span></div>
+<button id="open" type="button" class="leather wallet-trigger" aria-haspopup="dialog" aria-label="Open treasury">
+<span class="wallet-sheen" aria-hidden="true"></span>
+<span class="wallet-wordmark">$MAD <span class="wallet-cash" aria-hidden="true">💵</span></span>
+<span class="strap" aria-hidden="true"><i></i></span>
+<span class="open-cue" aria-hidden="true"><b>OPEN HERE</b><svg viewBox="0 0 47 42" width="39" height="34" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5Q34 3 35 32M26 24l9 10 8-11"/></svg></span>
+</button>
+</section>
 <details class="pow" id="proofWalkthrough"><summary><span><small class="pow-kicker">PROOF OF WORK · READ ONLY</small>How evidence reaches the ledger</span></summary><div class="pow-body"><div class="pow-steps" role="group" aria-label="Evidence process"><button type="button" data-pow="research" aria-pressed="true">01 Research</button><button type="button" data-pow="verify" aria-pressed="false">02 Verify</button><button type="button" data-pow="ledger" aria-pressed="false">03 Ledger</button></div><p id="powStep" role="status">Start with a research question and record the evidence needed to evaluate it. Research by itself is not a result.</p><div class="pow-evidence"><p id="powStatus" role="status">Open this walkthrough to check the published archive.</p><p>Coverage is partial. This walkthrough explains the process; it does not independently verify transactions or show live agent status.</p><a href="/treasury-v5/archive.json" target="_blank" rel="noopener noreferrer">Public archive ↗</a></div></div></details>
 </div>
 <dialog id="vault" aria-labelledby="title">
@@ -157,6 +178,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="sheet"></div>
 <div id="chart" hidden><div id="periods" aria-label="Period" role="group"><button data-days="1">Day</button><button data-days="7">Week</button><button data-days="30">Month</button><button data-days="365">Year</button></div>
 <div id="report" aria-live="polite"></div></div>
+<details class="wallet-account"><summary>Treasury wallet address</summary><div hidden aria-hidden="true"><div class="balance" style="font-size:min(30px,7.4cqw)">6.643052302 SOL</div>
+<div class="stamp">27 Dec 2026 · 12:22:30 UTC</div>
+<div class="small" id="sync">Saved snapshot · Block</div>
+</div><div class="key"><code id="address">AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW</code>
+<div class="actions"><button id="copy" aria-live="polite">Copy wallet</button><a target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW">Explorer ↗</a></div></div></details>
 <div class="sources"><a href="https://solscan.io/tx/3yU1VoENtCsfTRgKb6yRaLacQDQYyQ2TR8doNq9BNpZZmokF84HDDcdx7JbSb83kViSdKn5VXdUHsjqJUJ9b5doH" target="_blank" rel="noopener">Launch #001 ↗</a><a href="https://explorer.solana.com/address/AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW" target="_blank" rel="noopener">Solana Explorer ↗</a><a href="https://solana.com/developers/docs/rpc/http" target="_blank" rel="noopener">RPC docs ↗</a></div>
 </section></div></dialog>
 <dialog id="print"><img alt="Your Coin poster"><div><a download="MAD-Coin.png">Save PNG ↓</a><button id="close">Close</button></div></dialog>
