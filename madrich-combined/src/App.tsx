@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import Nav from "@/sections/Nav";
 import Footer from "@/sections/Footer";
 import Intro from "@/components/Intro";
-import Home from "@/pages/Home";
 import MadAI from "@/pages/MadAI";
 import About from "@/pages/About";
 import Community from "@/pages/Community";
@@ -15,25 +14,29 @@ import Tools from "@/pages/Tools";
 import GrokDesk from "@/pages/GrokDesk";
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [pathname]);
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start", behavior: "auto" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [pathname, hash]);
   return null;
 }
 
 export default function App() {
   const { pathname } = useLocation();
-  const dashboard = pathname === "/" || pathname === "/ai";
+  const standalone = ["/about", "/community", "/mad-art", "/map", "/game", "/merch", "/tools", "/grok-desk"].includes(pathname.toLowerCase().replace(/\/$/, ""));
   return (
     <>
-      {!dashboard && <Intro />}
-      {!dashboard && <Nav />}
+      {standalone && <Intro />}
+      {standalone && <Nav />}
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<MadAI />} />
         <Route path="/ai" element={<MadAI />} />
-        <Route path="/culture" element={<Home />} />
+        <Route path="/culture" element={<Navigate to="/#culture" replace />} />
         <Route path="/about" element={<About />} />
         <Route path="/community" element={<Community />} />
         <Route path="/mad-art" element={<MadArt />} />
@@ -46,10 +49,10 @@ export default function App() {
         <Route path="/roadmap" element={<Navigate to="/about" replace />} />
         <Route path="/fuel" element={<Navigate to="/about" replace />} />
         <Route path="/rewards" element={<Navigate to="/about" replace />} />
-        <Route path="/journal" element={<Home />} />
-        <Route path="*" element={<Home />} />
+        <Route path="/journal" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      {!dashboard && <Footer />}
+      {standalone && <Footer />}
     </>
   );
 }

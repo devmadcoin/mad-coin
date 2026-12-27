@@ -110,7 +110,7 @@ export default function MadAI() {
                 <div className="mai-eyebrow">THE MOVEMENT</div>
                 <h3>STOP PANICKING.<br/>GET <span>$MAD</span> RICH.</h3>
                 <p>MAD began as a response to empty promises. A community of creators, gamers, artists and everyday people turning frustration into something real. That spirit is what drives MAD AI today.</p>
-                <div className="mai-actions"><Link to="/culture" className="mai-button">Explore the original MAD <ArrowUpRight size={15}/></Link><a href={LINKS.xCommunity} className="mai-secondary" target="_blank" rel="noopener noreferrer">Meet the MAD FAM <ArrowUpRight size={15}/></a></div>
+                <div className="mai-actions"><a href="#chronicles" className="mai-button"><Play size={15}/> Watch MAD Chronicles</a><a href={LINKS.xCommunity} className="mai-secondary" target="_blank" rel="noopener noreferrer">Meet the MAD FAM <ArrowUpRight size={15}/></a></div>
               </div>
               <div className="mai-principles" aria-label="The three MAD principles">
                 {principles.map(({letter,title,copy,icon:Icon}) => <article key={letter}><span className="mai-letter">{letter}</span><div><h4>{title}</h4><p>{copy}</p></div><Icon size={18} aria-hidden="true"/></article>)}
@@ -119,7 +119,7 @@ export default function MadAI() {
           </div>
 
           <div className="mai-culture-grid">
-            <article className="mai-feature mai-chronicle">
+            <article className="mai-feature mai-chronicle" id="chronicles">
               <div className="mai-feature-art"><img src="/lore/believe.webp" alt="Original MAD Believe poster, the mascot sitting in front of a towering shadow" loading="lazy"/></div>
               <div className="mai-feature-copy">
                 <div className="mai-eyebrow">THE ORIGIN STORY</div><h3>MAD Chronicles<span>.</span></h3>

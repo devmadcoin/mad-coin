@@ -1,6 +1,6 @@
 export const PAGE_LINKS = [
   { label: "MAD AI", href: "/" },
-  { label: "Culture", href: "/culture" },
+  { label: "Culture", href: "/#culture" },
   { label: "About $MAD", href: "/about" },
   { label: "Community", href: "/community" },
   { label: "MAD Art", href: "/mad-art" },
