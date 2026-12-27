@@ -1,17 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/mad-logo.png" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAD Rich Club — MAD AI Build Journal</title>
-  <meta name="description" content="Follow MAD AI’s research, read-only treasury, verified launches and realized results. Explore the original MAD Rich Club culture, art and community." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-</head>
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore the MAD AI treasury, verified launch fees, realized results and prediction record on Solana."><link rel="icon" href="/mad-logo.png"><title>MAD AI • Treasury</title>
+<link rel="stylesheet" href="/treasury-v5/vault.css"><script type="module" src="/treasury-v5/world.js"></script><script type="module" src="/treasury-v5/ledger.js"></script></head>
+<body><main id="home">
+<header><strong>MAD<span> AI</span></strong><div class="network" title="Network only. No affiliation or endorsement."><img src="/treasury-v5/assets/solana.svg" width="25" height="22" alt="">On Solana</div><button id="motion">Ⅱ　Pause</button></header>
+<section id="studio" aria-label="Interactive MAD coin">
+<h1><span class="sr">MAD</span><svg aria-hidden="true" viewBox="0 0 1000 340"><path fill="currentColor" fill-rule="evenodd" d="M0 340V0H138L179 146 220 0H356V340H256V149L207 340H148L99 149V340ZM363 340L452 0H600L688 340H569L559 284H490L480 340ZM501 208H548L525 76ZM694 0H842Q1000 0 1000 170T842 340H694ZM808 90V250H827Q885 250 885 170T827 90Z"/></svg></h1>
+<div id="stage" role="button" tabindex="0" aria-label="MAD coin. Drag or use left and right arrows to turn. Tap or press Enter to flip."><span id="poster"><img src="/mad-logo.png" alt="MAD" style="width:100%;height:100%;object-fit:contain"></span></div>
+<div class="play"><small id="tip">DRAG TO TURN　•　TAP TO FLIP</small><div><button id="spin">Layers</button><button id="jump">↻　Flip</button><button id="snap" aria-label="Make a poster" title="Make a poster"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 6H7L9 3H15L17 6H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></button></div></div>
+</section>
+<section class="mint" aria-label="Original MAD token">
+<div><b>$MAD contract address</b><a href="https://solscan.io/token/Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump" target="_blank" rel="noopener noreferrer">Solscan ↗</a></div>
+<code id="mint">Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump</code>
+<button id="copyMint" aria-live="polite">Copy CA</button>
+</section>
+<section id="wallet" aria-label="MAD AI treasury">
+<div class="insert"><b>01</b>　 TREASURY <span>READ ONLY</span></div>
+<div class="leather">
+<div class="strap" aria-hidden="true"><i></i></div>
+<h2>Treasury balance</h2>
+<div class="balance">0 SOL</div>
+<div class="stamp">27 Dec 2026 · 11:06:55 UTC</div>
+<div class="small">Snapshot · Solana mainnet RPC</div>
+<div class="key"><code id="address">AkkrNX1d2c9sipVtMte6qzHCyYJV7s6Qzw1omPkGW7Kr</code>
+<div class="actions"><button id="copy" aria-live="polite">Copy wallet</button><a target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/AkkrNX1d2c9sipVtMte6qzHCyYJV7s6Qzw1omPkGW7Kr">Explorer ↗</a></div></div>
+<button id="open" aria-haspopup="dialog">Open treasury <span>↗</span></button>
+</div></section>
+<dialog id="vault" aria-labelledby="title">
+<div class="book">
+<div class="spine"><div class="row"><h2 id="title">MAD AI <span>/ Treasury</span></h2><button id="shut" aria-label="Close treasury">✕</button></div>
+<nav aria-label="Treasury views"><button data-tab="overview">Overview</button><button data-tab="holdings">Holdings</button><button data-tab="launches">Launches &amp; fees</button><button data-tab="performance">Performance</button><button data-tab="predictions">Predictions</button></nav>
+<div class="seal">M</div></div>
+<section class="paper">
+<div id="sheet"></div>
+<div id="chart" hidden><div id="periods" aria-label="Period" role="group"><button data-days="1">Day</button><button data-days="7">Week</button><button data-days="30">Month</button><button data-days="365">Year</button></div>
+<div id="report" aria-live="polite"></div></div>
+<div class="sources"><a href="https://github.com/devmadcoin/mad-coin/blob/c4be411a6c6f5535210422a8f4f9329da8721704/madrich-combined/src/lib/mad-ai-ledger.ts" target="_blank" rel="noopener">Ledger · 26 Dec 2026 ↗</a><a href="https://explorer.solana.com/address/AkkrNX1d2c9sipVtMte6qzHCyYJV7s6Qzw1omPkGW7Kr" target="_blank" rel="noopener">Solana Explorer ↗</a><a href="https://solana.com/developers/docs/rpc/http" target="_blank" rel="noopener">RPC docs ↗</a></div>
+</section></div></dialog>
+<dialog id="print"><img alt="Your Coin poster"><div><a download="MAD-Coin.png">Save PNG ↓</a><button id="close">Close</button></div></dialog>
+</main></body></html>
