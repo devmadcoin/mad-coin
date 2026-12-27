@@ -27,6 +27,43 @@ function balanceFor(mint){
  }
  return amount(units,6).replace(/\B(?=(\d{3})+(?!\d))(?=[^.]*\.)/g,',')
 }
+// Pair labels are verified against the exact finalized launch signatures and CreateV2/buy quote accounts.
+// Do not infer pairing from a ticker or a trading pool discovered later.
+const launchPairProof=new Map([
+ ['4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump',{signature:launchTx,name:'RageSeed',symbol:'RAGESEED',quote:'SOL',quoteMint:'So11111111111111111111111111111111111111112'}],
+ ['Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump',{signature:'5HBP8kukfQrxgDJfkw8A4Rn8KctVNyk2dUphGUd9TDhySHUVUT2sG41BN3AyEiRsaEA2EZ4NereWkLzjwc52AdZ8',name:'Individual Retirement Account',symbol:'IRA',quote:'DJT',quoteNote:'Tokenized stock',quoteMint:'DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF'}],
+ ['ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump',{signature:'4xX1Sqgchbz2Si7BDe9Ni3VZVMmbsLTYnYAj8Wo92CJboBp3XqXicS5PuhkaBzyyJpeF2gqHixBygjpSAxr9nTXi',name:'Buy This Cat',symbol:'BTC',quote:'WBTC',quoteNote:'Wrapped Bitcoin',quoteMint:'3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh'}]
+])
+function paintLaunchTerminal(){
+ const target=$('#launchTerminalRows');if(!target)return
+ const rows=accepted.filter(e=>e.type==='launch').slice().sort((a,b)=>a.slot-b.slot)
+ if(!rows.length)rows.push({mint:rage,signature:launchTx,time:1798373908,slot:486594130})
+ const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el}
+ const short=s=>s.slice(0,5)+'…'+s.slice(-5)
+ const rowKey=JSON.stringify(rows.map(r=>[r.mint,r.signature]))
+ const msg=$('#launchTerminalStatus')
+ msg.textContent=rows.length+' finalized launch'+(rows.length===1?'':'es')+' · '+(accepted.length?'archive':'verified baseline')+' · partial coverage'
+ if(target.dataset.key===rowKey)return
+ target.dataset.key=rowKey
+ target.replaceChildren()
+ rows.forEach((r,i)=>{
+  const x=launchPairProof.get(r.mint),known=x?.signature===r.signature?x:null
+  const tr=create('tr')
+  const id=create('td','lt-id','#'+String(i+1).padStart(3,'0'))
+  const token=create('td','lt-token'),name=create('strong',null,known?String.fromCharCode(36)+known.symbol:short(r.mint))
+  token.append(name,create('small',null,known?known.name:'Mint verified · label pending'))
+  const quote=create('td','lt-quote')
+  if(known){const link=create('a','lt-pair',known.quote);link.href='https://explorer.solana.com/address/'+known.quoteMint;link.target='_blank';link.rel='noopener noreferrer';link.title='Verify launch quote asset '+known.quoteMint;quote.append(link);if(known.quoteNote)quote.append(create('small',null,known.quoteNote))}
+  else quote.append(create('span','lt-pending','Pending'))
+  const proof=create('td','lt-proof'),a=create('a','lt-verified','✓ Verify');a.href='https://solscan.io/tx/'+r.signature;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Verify launch '+(known?.name||short(r.mint))+' on Solscan');proof.append(a)
+  tr.append(id,token,quote,proof);target.append(tr)
+  const caRow=create('tr','lt-ca-row'),cell=create('td','lt-ca');cell.colSpan=4
+  const box=create('div','lt-ca-line'),label=create('span','lt-ca-label','CA'),field=create('code','lt-ca-code',r.mint),copy=create('button','lt-copy','Copy CA')
+  copy.type='button';copy.setAttribute('aria-label','Copy contract address for '+(known?.name||short(r.mint)));copy.setAttribute('aria-live','polite')
+  bindCopy(copy,field);box.append(label,field,copy);cell.append(box);caRow.append(cell);target.append(caRow)
+ })
+}
+
 function syncLedger(){
  if(view==='holdings')return
  if(view==='overview'&&!$('#sharedSOL'))return
@@ -35,6 +72,7 @@ function syncLedger(){
  const current=scanOK&&ageOK(scan)
  const note=(ok,data)=>data?((ok&&active()?'Checked':'Stale')+' · '+stamp(data.checked*1000)):ledgerRequest?'Checking…':'Unavailable'
  $('#summary').textContent='Launch history · '+(1+discoveries.size)+' verified · '+archiveStatus
+ paintLaunchTerminal()
  $('#reward').textContent=payout()
  $('#scan').textContent=note(current,scan)+(scan?' · '+(scan.partial?'Partial scan':'Scanned back to #001')+' · '+scan.entries.length+' subsequent transactions checked.':'')
  const list=$('#discovered')
@@ -296,6 +334,21 @@ function show(tab){
  if(tab!=='holdings')sheet.innerHTML+='<b id="summary"></b>'
  if(tab==='launches'){
  sheet.innerHTML+=`
+ <section class="launch-terminal" aria-labelledby="lt-label">
+ <style>
+ .launch-terminal{margin:10px 0 18px;padding:14px;background:linear-gradient(145deg,#18182b,#0e1020);border:1px solid #645073;border-radius:13px;color:#f8ead5;box-shadow:0 8px 18px #251b3438;overflow:hidden}
+ .launch-terminal .lt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid #e2d1b42d}
+ .launch-terminal .lt-top b{font:800 12px/1.4 monospace;letter-spacing:.06em;color:#ffc989}.launch-terminal .lt-top span{font:700 10px/1.3 monospace;letter-spacing:.02em;color:#b9b4c5;text-align:right}.launch-terminal .lt-dot{display:inline-block;width:8px;height:8px;background:#ff5750;border-radius:50%;margin-right:6px}
+ .launch-terminal table{border-collapse:collapse;width:100%;table-layout:fixed;margin:9px 0 4px;font:600 12px/1.35 monospace;color:#f8ebd8}.launch-terminal th{font:700 10px/1.3 monospace;text-align:left;color:#bdb4c9;letter-spacing:.035em;padding:8px 4px;white-space:nowrap}.launch-terminal td{vertical-align:middle;padding:12px 4px;border-top:1px solid #eddbcb23;overflow-wrap:anywhere}.launch-terminal th:first-child{width:12%}.launch-terminal th:nth-child(2){width:40%}.launch-terminal th:nth-child(3){width:25%}.launch-terminal th:last-child{width:23%}.launch-terminal .lt-id{color:#9d93a8;font-size:11px}
+ .launch-terminal .lt-token strong{font:800 13px/1.3 system-ui;color:#fff4dc}.launch-terminal td small{display:block;font:500 10px/1.25 system-ui;color:#bdb4c9;margin-top:3px}.launch-terminal .lt-pair{display:inline-block;font:800 12px/1.3 monospace;color:#ffcb87}.launch-terminal .lt-verified{font:700 11px/1.4 monospace;color:#a5e4b7;white-space:nowrap}.launch-terminal .lt-pending{color:#d6b591;font-size:11px}.launch-terminal a:focus-visible{outline:2px solid #ffcd8a;outline-offset:2px}
+ .launch-terminal .lt-ca-row td{padding:0 4px 11px;border-top:0}.lt-ca-line{display:flex;gap:6px;align-items:center;min-width:0;background:#ffffff08;border:1px solid #f8d8a320;border-radius:7px;padding:5px 6px}.lt-ca-label{font:800 10px monospace;color:#ffcc94}.lt-ca-code{min-width:0;flex:1;font:10px/1.3 monospace!important;word-break:break-all;color:#d9d0df}.launch-terminal .lt-copy{min-height:34px;flex:none;border:1px solid #ffcd8940;padding:4px 7px;border-radius:6px;color:#ffdcab;font:700 10px monospace;white-space:nowrap}
+ .launch-terminal .lt-note{margin:9px 0 0;color:#c8bed1;font:11px/1.4 system-ui}
+ @media(max-width:390px){.launch-terminal{padding:10px}.launch-terminal th{font-size:9px}.launch-terminal td{padding:9px 2px}.launch-terminal .lt-token strong{font-size:12px}.launch-terminal .lt-verified{font-size:10px}.launch-terminal .lt-top b,.launch-terminal .lt-top span{font-size:9px}.launch-terminal .lt-pair{font-size:11px}}
+ </style>
+ <div class="lt-top"><b id="lt-label"><i class="lt-dot"></i>MAD / LAUNCH TERMINAL</b><span id="launchTerminalStatus" role="status">Checking archive…</span></div>
+ <table aria-label="Verified MAD token launches and quote assets"><thead><tr><th scope="col">ID</th><th scope="col">TOKEN</th><th scope="col">PAIRED WITH</th><th scope="col">PROOF</th></tr></thead><tbody id="launchTerminalRows"></tbody></table><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending.</p>
+ </section>
+ <details><summary style="cursor:pointer;font-weight:800;padding:12px 0;border-top:1px solid #32254344">RageSeed #001 · detailed evidence</summary>
  <h3>RageSeed <span style="color:#ac3021">#001</span></h3>
  <b>$RAGESEED / SOL · Pump.fun</b>
  <p>27 Dec 2026 · 12:18:28 UTC · Slot 486594130<br>
@@ -320,7 +373,7 @@ function show(tab){
  ${rows([['Bonding curve principal','0.564451814 SOL'],['Protocol transfers','0.005362293 SOL'],['Holder reward vault','0.001693356 SOL'],['Vault rent reserve','0.000329600 SOL']])}
  <p>These four amounts are included in the gross purchase. Funding the reward vault generated no verified treasury receipt. Account funding may include recoverable reserves. The two other transfers remain unclassified.</p>
  <p><a href="https://pump.fun/docs/fees" target="_blank" rel="noopener">Pump.fun fee documentation ↗</a></p>
- </details>`
+ </details></details>`
  }else{
  sheet.innerHTML+='<h3>Holdings</h3><strong id="held" class="total"></strong><p id="solInfo"></p>'+
  '<dl><div><dt>SPL and Token-2022 accounts</dt><dd id="tokenCount"></dd></div></dl>'+
