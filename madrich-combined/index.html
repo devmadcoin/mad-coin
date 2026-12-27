@@ -1,5 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore the MAD AI treasury, verified launch fees, realized results and prediction record on Solana."><link rel="icon" href="/mad-logo.png"><title>MAD AI • Treasury</title>
-<link rel="stylesheet" href="/treasury-v5/vault.css?v=11"><script type="module" src="/treasury-v5/world.js"></script><script type="module" src="/treasury-v5/ledger.js?v=11"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="One AI. One treasury. A public experiment on Solana. Follow verified launches, fees, wins and losses; humans control the wallet."><link rel="icon" href="/mad-logo.png"><title>MAD AI • A Public Experiment</title>
+<link rel="stylesheet" href="/treasury-v5/vault.css?v=11"><script type="module" src="/treasury-v5/world.js"></script><script type="module" src="/treasury-v5/ledger.js?v=11"></script><style>
+.treasury-hero{width:min(91%,460px);margin:5vh auto 0 -2%;position:relative;z-index:2}
+.treasury-hero #wallet{width:100%;margin:0}
+.experiment{margin:0 0 20px;padding:0 5px;color:#fff8e9;text-shadow:0 2px 11px #171331,0 1px 3px #171331}
+.experiment .tag{display:inline-block;background:#18142f;color:#ffda98;border:1px solid #ffe0a661;border-radius:99px;padding:6px 12px;font:700 12px/1.3 monospace;letter-spacing:.06em;text-shadow:none}
+.experiment h2{font:950 clamp(28px,3.2vw,46px)/1.05 system-ui;letter-spacing:-.065em;margin:10px 0 8px;text-wrap:balance}
+.experiment p{font-size:14px;line-height:1.45;margin:0;max-width:34ch}
+@media(max-width:800px){.treasury-hero{width:min(92%,450px);margin:0 auto}.experiment{margin:7px 0 15px;padding:0 4px}.experiment h2{font-size:32px}.experiment p{font-size:13px}.treasury-hero #wallet{margin:0}}
+@media(max-width:360px){.experiment h2{font-size:29px}.experiment .tag{font-size:11px}}
+</style></head>
 <body><main id="home">
 <header><strong>MAD<span> AI</span></strong><div class="network" title="Network only. No affiliation or endorsement."><img src="/treasury-v5/assets/solana.svg" width="25" height="22" alt="">On Solana</div><button id="motion">Ⅱ　Pause</button></header>
 <section id="studio" aria-label="Interactive MAD coin">
@@ -12,7 +21,7 @@
 <code id="mint">Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump</code>
 <button id="copyMint" aria-live="polite">Copy CA</button>
 </section>
-<section id="wallet" aria-label="MAD AI treasury">
+<div class="treasury-hero"><section class="experiment" aria-labelledby="experiment-title"><div class="tag">ONE AI · ONE TREASURY</div><h2 id="experiment-title">A public experiment.</h2><p>Follow verified launches, fees, wins and losses. Humans control the wallet.</p></section><section id="wallet" aria-label="MAD AI treasury">
 <div class="insert"><b>01</b>　 TREASURY <span>READ ONLY</span></div>
 <div class="leather" style="container-type:inline-size">
 <div class="strap" aria-hidden="true"><i></i></div>
@@ -23,7 +32,7 @@
 <div class="key"><code id="address">AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW</code>
 <div class="actions"><button id="copy" aria-live="polite">Copy wallet</button><a target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW">Explorer ↗</a></div></div>
 <button id="open" aria-haspopup="dialog">Open treasury <span>↗</span></button>
-</div></section>
+</div></section></div>
 <dialog id="vault" aria-labelledby="title">
 <div class="book">
 <div class="spine"><div class="row"><h2 id="title">MAD AI <span>/ Treasury</span></h2><button id="shut" aria-label="Close treasury">✕</button></div>
