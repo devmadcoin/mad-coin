@@ -133,3 +133,57 @@ nav button:nth-child(n+4){flex-basis:40%}
 .compare thead small{font-weight:500}
 .compare td{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 @media(max-width:385px){.compare th:first-child{width:26%}.compare td{font-size:12px;letter-spacing:-.045em;padding-inline:1px}}
+
+/* Two strategy records share the same ledger window. */
+#vault.strategies{width:min(1060px,95vw)}
+.strategies .paper{padding:24px 5%}
+.shared strong{display:block;font-size:clamp(24px,3vw,37px);letter-spacing:-.045em;line-height:1.15}
+#sharedTime,#range,#review,.illustration{font:600 12px/1.5 monospace;color:#564864;margin:6px 0 12px;white-space:pre-line}
+.switches{display:flex;margin:6px 0;border-bottom:1px solid #39244340}
+.switches button{flex:1;padding:3px;font-size:14px;color:#584c64;border-bottom:3px solid transparent}
+.switches [aria-pressed=true]{color:#a42516;border-color:currentColor}
+.deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 20px;perspective:1200px}
+.record{position:relative;isolation:isolate;overflow:hidden;text-align:left;padding:19px 15px;display:flex;flex-direction:column;align-items:flex-start;min-height:211px;border-radius:17px;font-size:14px;box-shadow:inset 0 1px 2px #ffffffa6,0 3px 0 var(--edge),0 9px 13px -5px #150e2f55;container-type:inline-size;transition:transform .2s}
+.record:hover{transform:translateY(-3px)}
+.record:focus-visible,.switches button:focus-visible{outline:3px solid #7033ae;outline-offset:3px}
+.record:after{content:"";position:absolute;inset:6px;border:1px solid #f6dca83d;border-radius:12px;pointer-events:none}
+.ebony{--edge:#070712;background:linear-gradient(116deg,#27273a,#080911 52%,#393849 83%,#151626);color:#fff9eb;text-shadow:0 2px 1px #000}
+.etch{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fcd894;stroke-width:.65;opacity:.24;z-index:-1;mask-image:linear-gradient(80deg,#0003,#0005 50%,black)}
+.bean,.faceSeal{position:absolute;right:7%;top:11%;width:18%;aspect-ratio:1;object-fit:contain}
+.bean{transform:rotate(36deg) scaleX(.76);border-radius:50%;background:linear-gradient(105deg,#a05826,#ffe5a6 33%,#b06f30 63%,#fff1bb);box-shadow:inset 2px 2px 2px #fff8cc,inset -2px -3px 2px #733211,2px 3px 6px #000}
+.bean:after,.bean:before{content:"";position:absolute;height:52%;width:28%;border-radius:50%;left:47%;border-left:4px solid #271a16}
+.bean:after{bottom:0;left:25%;transform:rotate(180deg)}
+.vermilion{--edge:#912315;background:repeating-linear-gradient(36deg,#b4251e09 0 1px,transparent 1px 3px),linear-gradient(115deg,#fff2cd,#ffedbe 60%,#faad82);color:#781c16;border:3px solid #ae281c;border-radius:10px;padding:16px 12px}
+.vermilion:after{border:3px double #b83529;border-radius:4px;inset:4px}
+.vermilion .etch{stroke:#b32316;opacity:.57}
+.faceSeal{border-radius:50%;box-shadow:0 0 0 3px #ffe4aa,0 0 0 5px #ae2619,0 0 0 7px #ffe4aa;transform:rotate(-10deg)}
+.identity{font-size:clamp(15px,7.8cqw,23px);letter-spacing:-.045em;font-weight:900;width:75%;min-height:51px;line-height:1.03}
+.vermilion .identity{font-family:Georgia,serif;font-size:clamp(17px,8.7cqw,26px)}
+.basis,.go{font:700 clamp(10px,5cqw,12px)/1.4 monospace;text-transform:uppercase}
+.ebony .basis,.ebony .go{color:#ffdc9b}
+.record strong{font-size:clamp(18px,9cqw,28px);letter-spacing:-.04em;margin:3px 0}
+.scope{font-size:13px;font-weight:600}
+.go{margin-top:auto;padding-top:14px}
+.illustration{text-align:center;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+.turn{animation:cardTurn .49s cubic-bezier(.19,.71,.25,1)}
+.turn:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 28%,#fff7,transparent 70%);animation:foil .49s both;pointer-events:none}
+@keyframes cardTurn{from{transform:translateY(8px) rotateX(-64deg)}65%{transform:translateY(-2px) rotateX(5deg)}to{transform:none}}
+@keyframes foil{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:620px){
+ .strategies .paper{padding:14px 5%}
+ .deck{grid-template-columns:minmax(0,1fr);gap:13px}
+ .record{min-height:164px;padding:15px 17px}
+ .vermilion{padding:12px 14px}
+ .identity,.vermilion .identity{font-size:clamp(16px,7cqw,22px);min-height:37px}
+ .go{padding-top:9px}
+ #sharedTime,#range,#review{font-size:11px}
+ .switches button{font-size:13px}
+}
+
+.turn:before{transform:translateX(-100%);animation-fill-mode:none}
+[data-decorative-motion=paused] .turn:before{display:none}
+[data-decorative-motion=paused] .record:hover{transform:none}
+@media(prefers-reduced-motion:reduce){
+ .turn:before{display:none}
+ .record:hover{transform:none}
+}

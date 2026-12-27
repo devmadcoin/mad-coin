@@ -29,7 +29,8 @@ function balanceFor(mint){
 }
 function syncLedger(){
  if(view==='holdings')return
- if(view==='performance'||view==='predictions'){period();return}
+ if(view==='overview'&&!$('#sharedSOL'))return
+ if(view==='overview'||view==='performance'||view==='predictions'){period();return}
  if(!$('#summary'))return
  const current=scanOK&&ageOK(scan)
  const note=(ok,data)=>data?((ok&&active()?'Checked':'Stale')+' · '+stamp(data.checked*1000)):ledgerRequest?'Checking…':'Unavailable'
@@ -145,32 +146,96 @@ function comparison(start,end,label){
 }
 
 
-function period(){
+let metric='realized'
+function sharedBalance(){
+ $('#sharedSOL').textContent=balanceText()
+ $('#sharedTime').textContent=label(solOK,sol)+' · '+when(sol)
+}
+function overview(){
+ $('#sheet').innerHTML='<div class="shared"><div class="eyebrow">Shared treasury · Solana</div><strong id="sharedSOL"></strong><div id="sharedTime"></div></div>'
+ sharedBalance()
+ $('#report').innerHTML=`
+ <div class="switches" role="group" aria-label="Strategy metric">
+ <button data-mode="realized">Realized P&amp;L</button><button data-mode="accuracy">Prediction accuracy</button></div>
+ <div id="range"></div>
+ <div class="deck">
+ <button class="record ebony" data-side="owner">
+ <svg class="etch" aria-hidden="true" viewBox="0 0 300 210" preserveAspectRatio="none">${Array.from({length:36},(_,i)=>'<path d="M-5 '+(12+i*4)+'Q170 '+(260-i*7)+' 310 '+(24+i*5)+'"/>').join('')}</svg>
+ <span class="bean" aria-hidden="true"></span>
+ <span class="identity">Coffee Trading</span>
+ <span class="basis"></span><strong></strong><span class="scope"></span>
+ <span class="go"></span></button>
+ <button class="record vermilion" data-side="launch">
+ <svg class="etch" aria-hidden="true" viewBox="0 0 300 210" preserveAspectRatio="none">${Array.from({length:40},(_,i)=>'<ellipse cx="256" cy="48" rx="123" ry="37" transform="rotate('+i*4.5+' 256 48)"/>').join('')}</svg>
+ <img class="faceSeal" alt="" src="/mad-logo.png">
+ <span class="identity">MAD AI Launches</span>
+ <span class="basis"></span><strong></strong><span class="scope"></span>
+ <span class="go"></span></button>
+ </div>
+ <div id="review"></div>
+ <div class="illustration">Strategy records • Illustrative</div>`
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  if(metric===b.dataset.mode)return
+  metric=b.dataset.mode
+  period(true)
+ })
+ document.querySelectorAll('.record').forEach(b=>b.onclick=()=>{
+  const target=metric==='accuracy'?'predictions':b.dataset.side==='owner'?'performance':'launches'
+  show(target)
+  $('nav [data-tab="'+target+'"]').focus({preventScroll:true})
+ })
+}
+function strategyPeriod(start,end,label,animate){
+ const prediction=metric==='accuracy',owner=closedResults(start,end)
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',metric===b.dataset.mode))
+ $('#range').textContent=(days===1?'24 hours':days+' days')+' · '+date(start)+' – '+stamp(end)
+ const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000)+(scan.partial?' · partial':''):ledgerRequest?'Checking…':'Unavailable'
+ const values=prediction?
+ [['N/A','Owner calls untracked'],['N/A','0 resolved calls']]:
+ [[owner?signedSOL(owner.net):'Unknown',owner?owner.count+' verified closed trade'+(owner.count===1?'':'s'):'No verified closes'],
+ ['Pending','Payouts · '+payout(start,end)]]
+ document.querySelectorAll('.record').forEach((card,i)=>{
+  const set=(s,v)=>{const e=card.querySelector(s);if(e.textContent!==v)e.textContent=v}
+  set('.basis',label+' · '+(prediction?'Accuracy':'Realized P&L'))
+  set('strong',values[i][0])
+  set('.scope',values[i][1])
+  set('.go',prediction?'Prediction record →':i?'Launches & fees →':'Full comparison →')
+  if(animate){
+   card.classList.remove('turn')
+   void card.offsetWidth
+   card.classList.add('turn')
+  }
+ })
+ $('#review').textContent=prediction?'Accuracy requires resolved predictions recorded in advance. No live forecast.':'Owner review · Solana only · 27 Dec 2026, 12:18–12:46 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.'
+}
+
+
+function period(animate=false){
  const end=scanOK&&ageOK(scan)?scan.checked*1000:Date.now(),start=end-days*86400000
  const label={1:'Daily',7:'Weekly',30:'Monthly',365:'Yearly'}[days]
  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
+ if(view==='overview')return strategyPeriod(start,end,label,animate)
  if(view==='performance')return comparison(start,end,label)
  const ticks=Array.from({length:5},(_,i)=>{
  const at=start+(end-start)*i/4
  return '<span>'+(days===1?new Date(at).toISOString().slice(11,16):date(at).slice(0,-5))+'</span>'
  }).join('')
  $('#report').innerHTML='<h3>'+label+' accuracy</h3><p>'+date(start)+' – '+stamp(end)+'</p>'+
- rows([['Resolved predictions','0'],['Accuracy','Unrated']])+
+ rows([['Resolved predictions','0'],['MAD AI accuracy','N/A'],['Owner predictions','Not tracked']])+
  '<div class="axis">Accuracy (%) · '+days+(days===1?' day':' days')+'</div><div class="plot"><b>Not enough verified history</b></div><div class="ticks">'+ticks+'</div><p>No live forecast. Accuracy divides correct calls by resolved predictions. Only calls recorded before launch with a verified profit or loss count.</p>'
 }
 function show(tab){
  view=tab
+ vault.scrollTop=0
+ vault.classList.toggle("strategies",tab==="overview")
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
- $('#chart').hidden=!['performance','predictions'].includes(tab)
+ $('#chart').hidden=!['overview','performance','predictions'].includes(tab)
  const sheet=$('#sheet')
  sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':tab==='performance'?'Trading vs. launches':'MAD AI · Launch ledger')+'</div>'
+ if(tab==='overview')overview()
  if(!$('#chart').hidden){period();return}
  if(tab!=='holdings')sheet.innerHTML+='<b id="summary"></b>'
- if(tab==='overview'){
- sheet.innerHTML+='<h3>RageSeed · #001</h3><p>MAD AI tracks launch costs and realized results. The first launch paired $RAGESEED with SOL on Pump.fun.</p>'+
- rows([['Reward mode','Holder Rewards'],['#001 payouts to MAD','<span id="reward">Awaiting scan</span>'],['Network fee','0.000015 SOL'],['Realized net profit','Pending'],['Resolved predictions','0']])+
- '<p>Compare owner trading and MAD AI launches in <b>Performance</b>. Open Launches &amp; fees for costs and scan coverage.</p><p id="scan" class="eyebrow"></p><div id="discovered"></div>'
- }else if(tab==='launches'){
+ if(tab==='launches'){
  sheet.innerHTML+=`
  <h3>RageSeed <span style="color:#ac3021">#001</span></h3>
  <b>$RAGESEED / SOL · Pump.fun</b>
@@ -249,6 +314,7 @@ function paint(){
  $('.balance').style.fontSize='min('+Math.min(46,Math.floor(420/text.length))+'px,'+(104/text.length)+'cqw)'
  $('.stamp').textContent=when(sol)
  $('#sync').textContent=label(solOK,sol)+(sol.time?' · Block':' · Checked')
+ if(view==='overview'&&$('#sharedSOL'))sharedBalance()
  if(view==='launches')syncLedger()
  if(view!=='holdings')return
  $('#held').textContent=text
@@ -319,7 +385,7 @@ $('#open').onclick=()=>{const rect=$('#wallet').getBoundingClientRect()
 $('#shut').onclick=()=>vault.close()
 vault.onclick=e=>{if(e.target===vault)vault.close()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab))
-document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{days=+b.dataset.days;period()})
+document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{if(days!==+b.dataset.days){days=+b.dataset.days;period(true)}})
 function bindCopy(button,field){
  const initial=button.textContent
  let reset
