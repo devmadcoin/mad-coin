@@ -1,4 +1,5 @@
 const $=s=>document.querySelector(s),vault=$('#vault'),address=$('#address').textContent
+if(address!=='AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW')throw Error('Treasury address mismatch')
 let view='overview',days=1
 const date=ts=>new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 function stamp(ts){return date(ts)+' · '+new Date(ts).toISOString().slice(11,19)+' UTC'}
@@ -26,8 +27,8 @@ function show(tab){
  sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':'Ledger · '+baseline)+'</div>'
  if(!$('#chart').hidden){period();return}
  if(tab==='overview'){
- sheet.innerHTML+='<h3>What MAD AI earned</h3><strong class="total">$0.00</strong><p>MAD AI tests whether launch predictions hold up against realized results. This treasury is separate from the original $MAD token.</p>'+
- rows([['Realized fee revenue','$0.00'],['Actual expenses','$0.00'],['External deposits','$0.00'],['Verified launches','0'],['Resolved predictions','0']])+
+ sheet.innerHTML+='<h3>What MAD AI earned</h3><strong class="total">$0.00</strong><p>MAD AI tests whether launch predictions hold up against realized results. This ledger predates the active wallet. It excludes wallet balances and is separate from the original $MAD token.</p>'+
+ rows([['Realized fee revenue','$0.00'],['Actual expenses','$0.00'],['Deposits in this ledger','$0.00'],['Verified launches','0'],['Resolved predictions','0']])+
  '<p>Realized net profit excludes deposits, transfers and changes in the value of unsold holdings. No active forecast.</p>'
  }else if(tab==='launches'){
  sheet.innerHTML+='<h3>Launches &amp; fees</h3><strong class="total">0 launches</strong><p>No verified MAD AI launches in this ledger. There are no mint addresses, trading pairs or fee receipts to list.</p>'+
@@ -41,9 +42,9 @@ function show(tab){
  paint()
  }
 }
-const fallback = {slot:486586431,checked:1798372244,time:1798372243}
-let sol={...fallback,lamports:7222077140}
-let tokens={slot:486586431,slots:[486586431,486586431],checked:1798372244,time:1798372243,accounts:[]}
+const fallback = {slot:486588999,checked:1798372797,time:1798372797}
+let sol={...fallback,lamports:7221997140}
+let tokens={slot:486588999,slots:[486588999,486588999],checked:1798372797,time:1798372797,accounts:[]}
 let solOK=false, tokensOK=false, timer, failures=0, pending, attempted=false
 const valid=n=>Number.isSafeInteger(n)&&n>=0
 const active=()=>!document.hidden && navigator.onLine

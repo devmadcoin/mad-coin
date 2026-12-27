@@ -1,5 +1,5 @@
 // One fixed public treasury. No user input is sent to RPC providers.
-const wallet = 'AkkrNX1d2c9sipVtMte6qzHCyYJV7s6Qzw1omPkGW7Kr'
+const wallet = 'AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW'
 const programs = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']
 const config = {commitment:'finalized'}
 const rpcHosts = ['https://api.mainnet-beta.solana.com','https://solana-rpc.publicnode.com']
