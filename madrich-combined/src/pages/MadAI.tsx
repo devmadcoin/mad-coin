@@ -1,12 +1,17 @@
 import { Link } from "react-router";
 import { useState } from "react";
-import { ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleCheck, FlaskConical, ShieldCheck, Wallet, Gamepad2, Palette, Users, ShoppingBag } from "lucide-react";
-import { LINKS } from "@/lib/data";
+import { ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleCheck, FlaskConical, ShieldCheck, Wallet, Gamepad2, Palette, Users, ShoppingBag, Play, Compass, Flame, Focus } from "lucide-react";
+import { LINKS, EPISODES } from "@/lib/data";
 import { snapshot, ledger, launches, periods, report, type Period } from "@/lib/mad-ai-ledger";
 import "./MadAI.css";
 
 const dollars = (value: number | null) => value === null ? "—" : value.toLocaleString("en-US", { style: "currency", currency: "USD" });
 const percent = (value: number | null) => value === null ? "—" : `${value.toFixed(1)}%`;
+const principles = [
+  { letter: "M", title: "Motivation", copy: "Turn frustration into action.", icon: Flame },
+  { letter: "A", title: "Alignment", copy: "Build with purpose.", icon: Compass },
+  { letter: "D", title: "Discipline", copy: "Show up. Keep building.", icon: Focus },
+];
 const cultureLinks = [
   { label: "Community", path: "/community", icon: Users },
   { label: "MAD Art", path: "/mad-art", icon: Palette },
@@ -92,14 +97,49 @@ export default function MadAI() {
           </div>
         </section>
 
-        <section className="mai-culture" id="culture" aria-labelledby="culture-title">
-          <div className="mai-culture-art"><img src="/mad-art/mad-attitude.png" alt="Original red MAD anime character wearing a blue hoodie"/></div>
-          <div className="mai-culture-copy">
-            <div className="mai-eyebrow">THE ORIGINAL MAD</div><h2 id="culture-title">STILL MAD<span>.</span></h2>
-            <p>The original community, anime art, games, and stories are still part of the MAD Rich Club. This AI experiment is separate from the original $MAD token.</p>
-            <Link to="/culture" className="mai-button">Enter MAD culture</Link>
-            <nav aria-label="MAD ecosystem" className="mai-culture-links">{cultureLinks.map(({label,path,icon:Icon})=><Link to={path} key={path}><Icon size={17}/>{label}</Link>)}</nav>
+        <section className="mai-heritage" id="culture" aria-labelledby="culture-title">
+          <div className="mai-section-heading">
+            <span className="mai-eyebrow">THE ORIGINAL MAD · EST. 2026</span>
+            <h2 id="culture-title">The culture behind the build<span>.</span></h2>
+            <p>Same MAD. A new chapter.</p>
           </div>
+          <div className="mai-origin">
+            <img className="mai-origin-banner" src="/mad-art/mad-banner-everyone-getting-mad.png" alt="Everyone Getting MAD, original red and black MAD artwork" loading="lazy"/>
+            <div className="mai-origin-body">
+              <div className="mai-origin-copy">
+                <div className="mai-eyebrow">THE MOVEMENT</div>
+                <h3>STOP PANICKING.<br/>GET <span>$MAD</span> RICH.</h3>
+                <p>MAD began as a response to empty promises. A community of creators, gamers, artists and everyday people turning frustration into something real. That spirit is what drives MAD AI today.</p>
+                <div className="mai-actions"><Link to="/culture" className="mai-button">Explore the original MAD <ArrowUpRight size={15}/></Link><a href={LINKS.xCommunity} className="mai-secondary" target="_blank" rel="noopener noreferrer">Meet the MAD FAM <ArrowUpRight size={15}/></a></div>
+              </div>
+              <div className="mai-principles" aria-label="The three MAD principles">
+                {principles.map(({letter,title,copy,icon:Icon}) => <article key={letter}><span className="mai-letter">{letter}</span><div><h4>{title}</h4><p>{copy}</p></div><Icon size={18} aria-hidden="true"/></article>)}
+              </div>
+            </div>
+          </div>
+
+          <div className="mai-culture-grid">
+            <article className="mai-feature mai-chronicle">
+              <div className="mai-feature-art"><img src="/lore/believe.webp" alt="Original MAD Believe poster, the mascot sitting in front of a towering shadow" loading="lazy"/></div>
+              <div className="mai-feature-copy">
+                <div className="mai-eyebrow">THE ORIGIN STORY</div><h3>MAD Chronicles<span>.</span></h3>
+                <p>The animated story of getting back up and building again.</p>
+                <div className="mai-episodes">{EPISODES.filter(ep=>ep.videoId).map(ep=><a key={ep.n} href={`https://youtube.com/shorts/${ep.videoId}`} target="_blank" rel="noopener noreferrer"><Play size={14} aria-hidden="true"/><span><small>EP {ep.n}</small> {ep.title}</span><ArrowUpRight size={13}/></a>)}</div>
+              </div>
+            </article>
+            <article className="mai-feature mai-gallery">
+              <div className="mai-feature-art"><img src="/mad-art/mad-attitude.png" alt="Original red MAD character in a blue hoodie" loading="lazy"/></div>
+              <div className="mai-feature-copy">
+                <div className="mai-eyebrow">THE VISUAL CULTURE</div><h3>MAD Art<span>.</span></h3>
+                <p>Anime, memes, character art, stickers and moments from the original MAD archive.</p>
+                <Link to="/mad-art" className="mai-secondary">Explore the gallery <ArrowUpRight size={15}/></Link>
+              </div>
+            </article>
+          </div>
+          <nav aria-label="MAD ecosystem" className="mai-ecosystem">
+            {cultureLinks.map(({label,path,icon:Icon})=><Link to={path} key={path}><Icon size={19}/><span>{label}</span><ArrowUpRight size={14}/></Link>)}
+          </nav>
+          <p className="mai-heritage-note">MAD AI is a separate experiment from the original $MAD token. The culture is shared; the results and finances are not.</p>
         </section>
 
         <section className="mai-method" id="method" aria-labelledby="method-title">

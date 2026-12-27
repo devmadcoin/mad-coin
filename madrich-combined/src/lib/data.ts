@@ -173,5 +173,4 @@ export const NAV_LINKS = [
   { label: "FAM", href: "#fam" },
   { label: "Chronicles", href: "#chronicles" },
   { label: "Command", href: "#command" },
-  { label: "Team", href: "#team" },
 ];

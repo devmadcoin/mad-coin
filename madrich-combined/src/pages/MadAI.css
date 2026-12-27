@@ -28,3 +28,44 @@
 @media(max-width:920px){.mai-shell{padding:20px 18px 0;gap:18px}.mai-nav-inner{padding:0 18px;gap:12px}.mai-nav nav{gap:19px}.mai-hero-copy{padding:34px 30px}.mai-hero{min-height:325px}.mai-hero-art{inset:0 0 0 19%}.mai-card{padding:20px}.mai-status{padding:0;grid-template-rows:100px 1fr}.mai-status-content{padding:16px 18px}.mai-culture-copy{padding:22px}.mai-treasury-grid strong{font-size:20px}.mai-faq{grid-template-columns:1fr}.mai-hero h1{font-size:clamp(42px,7vw,65px)}}
 @media(max-width:680px){.mai-shell{padding:12px 10px 0;gap:14px}.mai-nav-inner{padding:9px 12px 0;flex-wrap:wrap;gap:6px;min-height:auto}.mai-brand img{width:35px;height:35px}.mai-brand b{font-size:22px}.mai-nav nav{flex:0 0 100%;order:3;justify-content:space-between;gap:8px}.mai-nav nav a{padding:8px 5px;font-size:12px}.mai-follow{padding:8px 11px;font-size:12px;gap:4px}.mai-hero{min-height:430px;display:block}.mai-hero-art{inset:0 0 auto 0;height:58%;background-position:center 38%;background-size:cover}.mai-hero::before{background:linear-gradient(0deg,#0b0b10 0%,#0b0b10 41%,#0b0b10fb 45%,#0b0b1040 72%,transparent 100%)}.mai-hero-copy{padding:159px 20px 25px;max-width:none}.mai-hero h1{font-size:47px;line-height:1.02;margin:10px 0}.mai-hero h1 span{color:#fa565e}.mai-desktop-break{display:none}.mai-hero p{font-size:14px;line-height:1.5}.mai-hero-stamp{top:15px;right:15px;bottom:auto;font-size:15px}.mai-actions{margin-top:16px;gap:7px}.mai-actions a{padding:10px 13px;font-size:13px;flex:1 1 auto}.mai-overview,.mai-results{grid-template-columns:1fr;gap:12px}.mai-card{padding:19px;scroll-margin-top:105px}.mai-treasury-grid{gap:7px}.mai-treasury-grid>div+div{padding-left:9px}.mai-treasury-grid strong{font-size:18px}.mai-treasury-grid small{font-size:11px}.mai-balance{font-size:49px}.mai-status{padding:0;grid-template-rows:95px 1fr}.mai-status-content{padding:16px 18px}.mai-section-heading h2{font-size:27px}.mai-section-heading{padding:0 2px}.mai-empty{min-height:155px;padding:22px 15px}.mai-culture{grid-template-columns:1fr;scroll-margin-top:105px}.mai-culture-art{height:190px}.mai-culture-art img{object-position:50% 25%}.mai-culture-copy{padding:20px}.mai-culture h2{font-size:38px}.mai-method{padding:16px 2px 3px;scroll-margin-top:105px}.mai-footer-inner{align-items:flex-start;flex-direction:column;padding:16px}.mai-footer nav{justify-content:flex-start}.mai-footer>p{padding:4px 16px 18px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.mad-ai-page *{scroll-behavior:auto!important;transition:none!important}}
+
+/* The culture is part of the story, not the financial ledger. */
+.mai-heritage{scroll-margin-top:94px;padding-top:9px;min-width:0}
+.mai-origin{border:1px solid #383036;background:#151518;border-radius:12px;overflow:hidden}
+.mai-origin-banner{display:block;width:100%;height:clamp(156px,22vw,250px);object-fit:cover;object-position:50% 50%;border-bottom:1px solid #45232b}
+.mai-origin-body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:30px;align-items:center;padding:28px 32px;background:radial-gradient(ellipse at 2% 0%,#35141d99,transparent 68%),#151518}
+.mai-origin-copy h3,.mai-feature h3{font-family:Anton,Impact,sans-serif;font-size:clamp(30px,4vw,46px);letter-spacing:.65px;font-weight:400;line-height:1.12;margin:7px 0 10px}
+.mai-origin-copy h3 span,.mai-feature h3 span{color:var(--mai-red)}
+.mai-origin-copy p{max-width:590px;color:#d3cdd2}
+.mai-origin-copy .mai-actions{margin-top:18px}
+.mai-origin-copy .mai-actions a{padding:10px 15px}
+.mai-principles{display:grid;gap:9px}
+.mai-principles article{display:flex;align-items:center;gap:13px;padding:12px 14px;border:1px solid #3b2c30;border-radius:9px;background:#101013}
+.mai-letter{font:400 30px/1 Anton,Impact,sans-serif;min-width:30px;color:var(--mai-red);text-align:center}
+.mai-principles article>div{flex:1;min-width:0}
+.mai-principles h4{font-size:15px;font-weight:800;margin-bottom:2px;color:#f6f3ef}
+.mai-principles p{font-size:13px;line-height:1.4;color:#aba9b3}
+.mai-principles svg{color:#f7757a;flex-shrink:0}
+.mai-culture-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.mai-feature{display:grid;grid-template-columns:minmax(0,0.78fr) minmax(0,1.2fr);min-height:200px;overflow:hidden;border:1px solid var(--mai-border);border-radius:12px;background:var(--mai-card)}
+.mai-feature-art{min-width:0;min-height:100%;position:relative;overflow:hidden;background:#141118}
+.mai-feature-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.mai-chronicle .mai-feature-art img{object-position:50% 25%}
+.mai-feature-copy{padding:19px 18px;align-self:center;min-width:0}
+.mai-feature h3{font-size:28px;margin:6px 0 6px}
+.mai-feature p{font-size:13px;line-height:1.5}
+.mai-feature .mai-secondary{margin-top:14px;padding:9px 12px;font-size:13px}
+.mai-episodes{display:grid;gap:6px;margin-top:12px}
+.mai-episodes a{display:flex;align-items:center;gap:8px;border:1px solid #353137;background:#1a171b;border-radius:6px;padding:7px 8px;color:#f2ecee;font-size:12px;font-weight:700}
+.mai-episodes a:hover{border-color:#dc4048;background:#2b1d22}
+.mai-episodes a>span{flex:1;min-width:0}
+.mai-episodes a small{font-size:10px;letter-spacing:.3px;color:#f17a81}
+.mai-episodes a>svg{color:#f17a81;flex-shrink:0}
+.mai-ecosystem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:13px}
+.mai-ecosystem a{display:flex;align-items:center;gap:10px;background:#121216;border:1px solid var(--mai-border);border-radius:8px;padding:12px 14px;color:#dedbe0;font-size:13px;font-weight:750}
+.mai-ecosystem a>span{flex:1}
+.mai-ecosystem a>svg{color:#f26c72;flex-shrink:0}
+.mai-ecosystem a:hover{background:#21191e;border-color:#ad3941}
+.mai-heritage-note{font-size:12px!important;margin:12px 0 0!important;color:#9c9aa5!important}
+@media(max-width:920px){.mai-origin-body{padding:24px;gap:20px}.mai-feature{grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr)}.mai-feature-copy{padding:16px 12px}.mai-feature h3{font-size:25px}}
+@media(max-width:680px){.mai-heritage{scroll-margin-top:105px}.mai-origin-body{grid-template-columns:1fr;padding:20px;gap:18px}.mai-origin-banner{height:128px}.mai-origin-copy h3{font-size:36px}.mai-origin-copy .mai-actions a{flex-grow:1}.mai-culture-grid{grid-template-columns:1fr;gap:12px;margin-top:12px}.mai-feature{grid-template-columns:42% minmax(0,1fr);min-height:200px}.mai-feature h3{font-size:27px}.mai-ecosystem{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mai-heritage-note{padding:0 3px}}
