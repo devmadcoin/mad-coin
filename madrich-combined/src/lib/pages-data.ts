@@ -9,6 +9,9 @@ export const PAGE_LINKS = [
   { label: "Tools", href: "/tools" },
   { label: "Grok Desk", href: "/grok-desk" },
   { label: "Shop", href: "/merch" },
+  { label: "Roadmap", href: "/roadmap" },
+  { label: "Rewards", href: "/rewards" },
+  { label: "MAD Mind", href: "/mad-mind" },
 ];
 
 /* ---------------- GROK DESK ---------------- */

@@ -1,8 +1,10 @@
 import { Routes, Route, Navigate, useLocation } from "react-router";
 import { useEffect } from "react";
-import Nav from "@/sections/Nav";
-import Footer from "@/sections/Footer";
-import Intro from "@/components/Intro";
+import MadSiteNav from "@/components/MadSiteNav";
+import MadSiteFooter from "@/components/MadSiteFooter";
+import MadMind from "@/pages/MadMind";
+import Roadmap from "@/pages/Roadmap";
+import Rewards from "@/pages/Rewards";
 import MadAI from "@/pages/MadAI";
 import About from "@/pages/About";
 import Community from "@/pages/Community";
@@ -27,11 +29,10 @@ function ScrollToTop() {
 
 export default function App() {
   const { pathname } = useLocation();
-  const standalone = ["/about", "/community", "/map", "/game", "/merch", "/tools", "/grok-desk"].includes(pathname.toLowerCase().replace(/\/$/, ""));
+  const standalone = ["/about", "/community", "/map", "/game", "/merch", "/tools", "/grok-desk", "/mad-mind", "/roadmap", "/rewards"].includes(pathname.toLowerCase().replace(/\/$/, ""));
   return (
-    <>
-      {standalone && <Intro />}
-      {standalone && <Nav />}
+    <div className={standalone ? "mad-ai-page mai-legacy-page" : undefined}>
+      {standalone && <MadSiteNav />}
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<MadAI />} />
@@ -45,14 +46,14 @@ export default function App() {
         <Route path="/merch" element={<Merch />} />
         <Route path="/tools" element={<Tools />} />
         <Route path="/grok-desk" element={<GrokDesk />} />
-        <Route path="/mad-mind" element={<Navigate to="/about" replace />} />
-        <Route path="/roadmap" element={<Navigate to="/about" replace />} />
-        <Route path="/fuel" element={<Navigate to="/about" replace />} />
-        <Route path="/rewards" element={<Navigate to="/about" replace />} />
+        <Route path="/mad-mind" element={<MadMind />} />
+        <Route path="/roadmap" element={<Roadmap />} />
+        <Route path="/fuel" element={<Navigate to="/rewards" replace />} />
+        <Route path="/rewards" element={<Rewards />} />
         <Route path="/journal" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      {standalone && <Footer />}
-    </>
+      {standalone && <MadSiteFooter />}
+    </div>
   );
 }

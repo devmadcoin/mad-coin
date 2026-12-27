@@ -470,7 +470,7 @@ export default function MadMind() {
           MAD <span className="text-mad">MIND</span> AI
         </>
         }
-        sub="Discover your personal numbers, find your MAD archetype, and see what the universe says about your wealth potential. Your AI-powered crystal ball — built different, built $MAD."
+        sub="Explore the original MAD Mind calculators, numerology and archetypes for entertainment and reflection. They do not predict wealth, investment performance or trading outcomes."
       >
         <div className="-mt-6 mb-12 flex flex-wrap justify-center gap-2">
           {PILLS.map((p) => (

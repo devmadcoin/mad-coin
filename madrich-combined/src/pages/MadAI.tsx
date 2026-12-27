@@ -2,6 +2,9 @@ import { Link } from "react-router";
 import { useState } from "react";
 import { ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleCheck, FlaskConical, ShieldCheck, Wallet, Gamepad2, Palette, Users, ShoppingBag, Play, Compass, Flame, Focus } from "lucide-react";
 import { LINKS, EPISODES } from "@/lib/data";
+import MadSiteNav from "@/components/MadSiteNav";
+import MadSiteFooter from "@/components/MadSiteFooter";
+import MadLegacyExperience from "@/components/MadLegacyExperience";
 import { ARTWORKS, LOOPS } from "@/lib/pages-data";
 import { snapshot, ledger, launches, periods, report, type Period } from "@/lib/mad-ai-ledger";
 import "./MadAI.css";
@@ -27,21 +30,7 @@ export default function MadAI() {
   const stats = report(ledger, launches, period, end);
   return (
     <div className="mad-ai-page">
-      <header className="mai-nav">
-        <div className="mai-nav-inner">
-          <Link className="mai-brand" to="/" aria-label="MAD Rich Club home">
-            <img src="/mad-logo.png" alt="" /><div><b>MAD<span>.</span></b><small>RICH CLUB</small></div>
-          </Link>
-          <nav aria-label="MAD main navigation">
-            <a href="#treasury">Treasury</a>
-            <a href="#launches">Launches</a>
-            <a href="#performance">Performance</a>
-            <a href="#culture">Culture</a>
-            <Link to="/mad-art">Art</Link>
-          </nav>
-          <a href="https://x.com/devmadcoin" target="_blank" rel="noopener noreferrer" className="mai-follow">Follow MAD <ArrowUpRight size={15} /></a>
-        </div>
-      </header>
+      <MadSiteNav />
       <main className="mai-shell" id="overview">
         <section className="mai-hero" aria-labelledby="hero-title">
           <div className="mai-hero-art" role="img" aria-label="Original MAD red anime mascot wearing a dark hood" />
@@ -155,6 +144,8 @@ export default function MadAI() {
           <p className="mai-heritage-note">MAD AI is a separate experiment from the original $MAD token. The culture is shared; the results and finances are not.</p>
         </section>
 
+        <MadLegacyExperience />
+
         <section className="mai-method" id="method" aria-labelledby="method-title">
           <div className="mai-eyebrow"><BookOpen size={15}/> METHODOLOGY</div><h2 id="method-title">How we keep score.</h2>
           <div className="mai-faq">
@@ -164,10 +155,7 @@ export default function MadAI() {
           </div>
         </section>
       </main>
-      <footer className="mai-footer">
-        <div className="mai-footer-inner"><Link className="mai-brand" to="/"><img src="/mad-logo.png" alt=""/><div><b>MAD<span>.</span></b><small>RICH CLUB</small></div></Link><nav aria-label="More MAD links"><Link to="/about">About $MAD</Link><Link to="/map">Map</Link><Link to="/tools">Tools</Link><Link to="/grok-desk">Grok Desk</Link><a href={LINKS.chart} target="_blank" rel="noopener noreferrer">Existing $MAD market <ArrowUpRight size={13}/></a></nav></div>
-        <p>MAD AI is an experimental research project. Crypto assets can lose their entire value. No financial advice, investment offer or guarantee of profit. Website updates do not change the original $MAD contract or supply.</p>
-      </footer>
+      <MadSiteFooter />
     </div>
   );
 }

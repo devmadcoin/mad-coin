@@ -158,10 +158,10 @@ function HolderVerification() {
             <span className="text-2xl">{result.qualified ? "✅" : "❌"}</span>
             <div>
               <p className={cn("font-black", result.qualified ? "text-green-400" : "text-mad-bright")}>
-                {result.qualified ? "Qualified" : "Not Qualified"}
+                {result.qualified ? "Matches historical criteria" : "Does not match historical criteria"}
               </p>
               <p className="font-mono text-[10px] text-ash">
-                {result.qualified ? "Wallet meets requirements" : "Does not qualify for this giveaway"}
+                {result.qualified ? "Wallet matches historical criteria" : "Wallet does not match historical criteria"}
               </p>
             </div>
           </div>
@@ -181,11 +181,11 @@ function HolderVerification() {
             </div>
             <div className="mt-3 rounded-lg bg-black/30 p-3 text-xs text-ash">
               {result.qualified && result.category === "old"
-                ? "Old Holder — in pool of 50. Winners picked at 10M MC."
+                ? "Old Holder — in pool of 50. Original target: 10M MC; no new payout confirmed."
                 : result.qualified && result.category === "new"
-                  ? "New Holder — in pool of 30. Winners picked at 10M MC."
+                  ? "New Holder — in pool of 30. Original target: 10M MC; no new payout confirmed."
                   : result.balance === 0
-                    ? "No $MAD found. Buy at least 1,000 MAD to qualify."
+                    ? "No $MAD found. Historical minimum: 1,000 MAD."
                     : "Need 1,000 MAD minimum."}
             </div>
           </div>
@@ -215,14 +215,14 @@ export default function Rewards() {
             <span className="text-mad">Rewards</span>
           </>
         }
-        sub="12M $MAD in the reward pool. Sitting on-chain, waiting for the community. 100% community funded. Zero dev allocation."
+        sub="Original MAD rewards program archive. Pool amounts, dates and eligibility criteria are historical and not independently refreshed; no new payout is promised or initiated by MAD AI."
       >
         <div className="mb-8 flex flex-wrap justify-center gap-2">
           <span className="rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-green-400">
             ✅ Phase 1 Done — 50 Paid
           </span>
           <span className="rounded-full border border-mad/20 bg-mad/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-mad-bright">
-            🎯 Phase 2 Active — $10M Target
+            🎯 Phase 2 — original $10M target
           </span>
         </div>
 
@@ -236,15 +236,14 @@ export default function Rewards() {
               </p>
               <p className="mt-2 font-display text-2xl font-black text-mad sm:text-3xl">$MAD</p>
               <p className="mx-auto mt-3 max-w-md text-sm text-ash">
-                Sitting in the reward wallet, waiting for the community. 100% community funded. Zero
-                dev allocation.
+                Original published reward pool amount. Verify the current wallet balance and any active program terms separately.
               </p>
               <div className="mt-5 flex items-center justify-center gap-2">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-green-400">Live on-chain</span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-green-400">Original recorded pool</span>
               </div>
 
               <div className="mx-auto mt-6 max-w-lg rounded-xl border border-white/10 bg-black/40 p-4">
@@ -346,25 +345,25 @@ export default function Rewards() {
           <Reveal>
             <div className="rounded-2xl border border-mad/30 bg-mad/[0.06] p-6 text-center">
               <p className="flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider text-mad">
-                ⚠️ Eligibility Requirement
+                Original eligibility criteria
               </p>
               <p className="mt-2 font-display text-3xl font-black text-bone sm:text-4xl">
                 Hold{" "}
                 <span className="text-mad">1,000 $MAD</span> Minimum
               </p>
-              <p className="mt-2 text-sm text-ash">No exceptions. Check your wallet below.</p>
+              <p className="mt-2 text-sm text-ash">Historical terms only. A balance check does not guarantee a reward.</p>
             </div>
           </Reveal>
         </div>
 
         <div className="mt-8 text-center">
           <a
-            href={LINKS.buy}
+            href={LINKS.chart}
             target="_blank"
             rel="noreferrer"
             className="inline-flex rounded-full bg-mad px-7 py-3 text-sm font-bold text-white transition hover:scale-[1.02]"
           >
-            Buy $MAD →
+            View original $MAD market →
           </a>
         </div>
 

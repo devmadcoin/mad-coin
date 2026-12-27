@@ -6,9 +6,9 @@ import { LINKS } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 const ENGINE = [
-  { value: 200, suffix: "M", label: "Max Supply", note: "Hard cap. No more tokens will ever be minted." },
-  { value: 50, suffix: "%", label: "Already Burned", note: "Gone forever. Reduced supply increases scarcity." },
-  { value: 7, suffix: "", label: "Communities Locked", note: "Locked until 2060. Long-term holders only." },
+  { value: 200, suffix: "M", label: "Target Supply", note: "Original roadmap target, not the current verified supply." },
+  { value: 50, suffix: "%", label: "Already Burned", note: "Original site’s reported burn; check current supply on-chain." },
+  { value: 7, suffix: "", label: "Communities Locked", note: "Original site’s reported community locks." },
 ];
 
 function statusStyle(s: string) {
@@ -25,18 +25,17 @@ export default function Roadmap() {
         $MAD <span className="text-mad">Roadmap</span>
       </>
       }
-      sub="Where we are. Where we're going. Milestone by milestone."
+      sub="Original project roadmap, retained as a historical snapshot. Milestones and timings have not been reverified; future goals are not guarantees."
     >
       <Reveal>
         <div className="overflow-hidden rounded-3xl border border-mad/25 bg-panel shadow-glow-sm">
           <div className="border-b border-white/8 bg-black/40 px-6 py-6 text-center">
             <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-mad">The Engine</p>
             <h2 className="mt-2 font-display text-3xl uppercase text-bone sm:text-4xl">
-              200M Cap. <span className="text-mad">Burn the Rest.</span>
+              200M Target. <span className="text-mad">Burn the Rest.</span>
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm text-ash">
-              $MAD is designed to get scarcer over time. Every burn makes your bag heavier. Less supply,
-              more demand, same community.
+              The original roadmap describes a proposed supply-reduction path. A burn does not guarantee price appreciation. Verify the actual supply and transactions on-chain.
             </p>
           </div>
           <div className="grid gap-4 p-6 sm:grid-cols-3">
@@ -121,12 +120,12 @@ export default function Roadmap() {
         </h2>
         <p className="mt-3 text-ash">Seven pillars. One community. Every milestone gets us closer.</p>
         <a
-          href={LINKS.buy}
+          href={LINKS.chart}
           target="_blank"
           rel="noreferrer"
           className="mt-6 inline-block rounded-full bg-mad px-9 py-4 text-base font-bold uppercase tracking-wider text-white shadow-glow transition-all hover:scale-105 hover:shadow-glow-lg"
         >
-          Get $MAD →
+          View original $MAD market →
         </a>
       </Reveal>
     </PageShell>

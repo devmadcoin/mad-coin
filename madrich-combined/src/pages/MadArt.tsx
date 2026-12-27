@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, ArrowUpRight, Download, Film, Grid2X2, Play, X } from "lucide-react";
 import { ARTWORKS, LOOPS } from "@/lib/pages-data";
+import MadSiteNav from "@/components/MadSiteNav";
+import MadSiteFooter from "@/components/MadSiteFooter";
 import "./MadAI.css";
 
 type Art = { src: string; title: string; tag: string; motion?: boolean };
@@ -26,11 +28,7 @@ export default function MadArt() {
   }, [selected]);
 
   return <div className="mad-ai-page mai-art-page">
-    <header className="mai-nav"><div className="mai-nav-inner">
-      <Link className="mai-brand" to="/" aria-label="MAD Rich Club home"><img src="/mad-logo.png" alt=""/><div><b>MAD<span>.</span></b><small>RICH CLUB</small></div></Link>
-      <nav aria-label="MAD main navigation"><Link to="/#treasury">Treasury</Link><Link to="/#launches">Launches</Link><Link to="/#performance">Performance</Link><Link to="/#culture">Culture</Link><Link to="/mad-art" aria-current="page">Art</Link></nav>
-      <a href="https://x.com/devmadcoin" target="_blank" rel="noopener noreferrer" className="mai-follow">Follow MAD <ArrowUpRight size={15}/></a>
-    </div></header>
+    <MadSiteNav />
     <main className="mai-shell">
       <section className="mai-art-hero" aria-labelledby="art-heading">
         <div className="mai-art-hero-img"><img src="/mad-art/mad-banner-everyone-getting-mad.png" alt="Everyone Getting MAD, original MAD community banner"/></div>
@@ -53,7 +51,7 @@ export default function MadArt() {
       </section>
       <section className="mai-art-submit"><div><p className="mai-eyebrow">THE MAD FAM</p><h2>Make it MAD<span>.</span></h2><p>Share your art with the community on X. Keep creating, keep building.</p></div><a className="mai-button" href="https://x.com/devmadcoin" target="_blank" rel="noopener noreferrer">Share with MAD <ArrowUpRight size={15}/></a></section>
     </main>
-    <footer className="mai-footer"><div className="mai-footer-inner"><Link className="mai-brand" to="/"><img src="/mad-logo.png" alt=""/><div><b>MAD<span>.</span></b><small>RICH CLUB</small></div></Link><nav aria-label="More MAD links"><Link to="/#culture">Culture</Link><Link to="/community">Community</Link><Link to="/merch">Shop</Link><Link to="/">MAD AI</Link></nav></div><p>Art and community are part of MAD’s identity. MAD AI’s financial experiment is separate from the existing $MAD token.</p></footer>
+    <MadSiteFooter />
     <dialog ref={dialog} className="mai-art-dialog" onCancel={(e) => { e.preventDefault(); setSelected(null); }} onClick={(e) => { if(e.target === e.currentTarget) setSelected(null); }} aria-label={selected?.title || "Artwork preview"}>{selected && <div className="mai-art-dialog-inner"><div className="mai-art-dialog-top"><div><span className="mai-eyebrow">{selected.tag}</span><h2>{selected.title}</h2></div><button type="button" onClick={() => setSelected(null)} aria-label="Close artwork" autoFocus><X size={24}/></button></div>
       {selected.motion ? <video src={selected.src} controls muted playsInline preload="metadata" autoPlay loop/> : <img src={selected.src} alt={selected.title}/>}
       <a href={selected.src} download className="mai-secondary"><Download size={16}/> Download</a></div>}</dialog>
