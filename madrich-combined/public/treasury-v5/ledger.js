@@ -97,9 +97,17 @@ async function updateLedger(){
 
 
 // Settled owner activity only. No private mint, route or counterparties.
-const closedTrades=[
- {count:1,closed:Date.UTC(2026,11,27),debit:116783490n,reserve:754475n,proceeds:183850787n}
+// Both reviewed UTC batches are required, including when the archive is offline.
+const reviewed=[
+ {count:1,closed:Date.UTC(2026,11,27),debit:116783490n,reserve:754475n,proceeds:183850787n},
+ {count:3,closed:Date.UTC(2026,11,27),debit:4586543124n,reserve:2302050n,proceeds:1230255682n}
 ]
+const closedTrades=reviewed.slice()
+function tradeScope(owner){
+ if(!owner)return 'No verified closes'
+ if(owner.baseline&&owner.count===4)return '4 closed · 1 win · 3 losses'
+ return owner.count+' closed trade'+(owner.count===1?'':'s')
+}
 // Append-only daily batches in integer lamports. Live detections share the same keys.
 let accepted=[], archiveStatus='Checking archive',loadingArchive=false
 function mergeArchive(data){
@@ -127,8 +135,11 @@ function mergeArchive(data){
    payments.set(e.signature,e)
   }
  }
- const initial=batches.get('2026-12-27/1')
- require(launches.get(rage)?.signature===launchTx&&launches.get(rage).time===1798373908&&initial?.count===1&&initial.debit===116783490n&&initial.reserve===754475n&&initial.proceeds===183850787n)
+ require(launches.get(rage)?.signature===launchTx&&launches.get(rage).time===1798373908)
+ reviewed.forEach((record,i)=>{
+  const batch=batches.get('2026-12-27/'+(i+1))
+  require(batch&&Object.keys(record).every(k=>batch[k]===record[k]))
+ })
  for(const [k,v] of launches)if(k!==rage)discoveries.set(k,{...v,name:'Archived launch',symbol:'Pump'})
  for(const [k,v] of payments)receipts.set(k,v)
  closedTrades.splice(0,closedTrades.length,...batches.values())
@@ -153,7 +164,7 @@ function closedResults(start,end){
  const sum=key=>trades.reduce((n,t)=>n+t[key],0n)
  const debit=sum('debit'),reserve=sum('reserve'),cost=debit-reserve,proceeds=sum('proceeds')
  const net=proceeds-cost
- return {count:trades.reduce((n,t)=>n+t.count,0),net,cost,proceeds,reserve,cash:proceeds-debit,
+ return {baseline:reviewed.every(r=>trades.some(t=>t.closed===r.closed&&t.debit===r.debit&&t.proceeds===r.proceeds)),count:trades.reduce((n,t)=>n+t.count,0),net,cost,proceeds,reserve,cash:proceeds-debit,
   roi:cost>0n?(Number(net)*100/Number(cost)).toFixed(2)+'%':'Unavailable'}
 }
 const signedSOL=n=>(n>0n?'+':n<0n?'−':'')+solText(n<0n?-n:n)
@@ -164,7 +175,7 @@ function comparison(start,end,label){
  const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000):ledgerRequest?'Checking…':'Unavailable'
  const paid=payout(start,end)
  const owner=closedResults(start,end)
- const scope=owner?owner.count+' closed trade'+(owner.count===1?'':'s'):'No verified closes'
+ const scope=tradeScope(owner)
  const row=(metric,owner,launch)=>'<tr><th scope="row">'+metric+'</th><td>'+owner+'</td><td>'+launch+'</td></tr>'
  const report=$('#report')
  const expanded=report.querySelector('details')?.open
@@ -182,10 +193,10 @@ function comparison(start,end,label){
  ${row('Return on cost',owner?.roi??'Unavailable','Unavailable')}
  </tbody></table>
  <p class="verdict"><b>Not enough verified data to rank results</b><br>Reviewed trades alone cannot establish an overall lead. Cross-chain records and launch expenses are incomplete.</p>
- <p class="coverage">Owner · reviewed SOL closes only<br>First review · 27 Dec 2026 · 12:18–12:46 UTC<br>${archiveStatus}<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
+ <p class="coverage">Owner · reviewed SOL closes only<br>Baseline through 27 Dec 2026 · 13:23 UTC<br>${archiveStatus}<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
  <details${expanded?' open':''}><summary>What counts toward profit?</summary>
  ${owner?'<p><b>Closed trades only.</b> Costs and proceeds include trading and network deductions. Wallet cash changed by '+signedSOL(owner.cash)+'. The cost basis excludes '+solText(owner.reserve)+' in recoverable account rent. Return on cost covers only the verified closed trades.</p>':''}
- <p><b>The owner directs trades.</b> Each closed trade counts on its sale date. Swaps and bridges stay open or count as transfers until purchase costs, exit proceeds and fees can be matched across chains.</p>
+ <p><b>The owner directs trades.</b> Each cycle counts once on its final sale date. Separate holder rewards and failed attempts are excluded from closed-trade results. Swaps and bridges stay open or count as transfers until purchase costs, exit proceeds and fees can be matched across chains.</p>
  <p><b>MAD AI launches.</b> Receipts here include verified RageSeed payouts to MAD in the archive and recent scan. Vault balances and unsold tokens are excluded. The network fee is only one known cost.</p>
  <p>Realized profit equals receipts and sale proceeds less the cost of assets sold and expenses, with each fee counted once. Transfers and deposits are excluded. Comparing returns requires complete capital and valuation records on both sides. Missing figures are unknown.</p>
  </details>
@@ -240,7 +251,7 @@ function strategyPeriod(start,end,label,animate){
  const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000)+(scan.partial?' · partial':''):ledgerRequest?'Checking…':'Unavailable'
  const values=prediction?
  [['N/A','Owner calls untracked'],['N/A','0 resolved calls']]:
- [[owner?signedSOL(owner.net):'Unknown',owner?owner.count+' verified closed trade'+(owner.count===1?'':'s'):'No verified closes'],
+ [[owner?signedSOL(owner.net):'Unknown',tradeScope(owner)],
  ['Pending','Payouts · '+payout(start,end)]]
  document.querySelectorAll('.record').forEach((card,i)=>{
   const set=(s,v)=>{const e=card.querySelector(s);if(e.textContent!==v)e.textContent=v}
@@ -254,7 +265,7 @@ function strategyPeriod(start,end,label,animate){
    card.classList.add('turn')
   }
  })
- $('#review').textContent=prediction?'Accuracy requires resolved predictions recorded in advance. No live forecast.':''+archiveStatus+'\nOwner · reviewed SOL closes only · First review 27 Dec 2026, 12:18–12:46 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.'
+ $('#review').textContent=prediction?'Accuracy requires resolved predictions recorded in advance. No live forecast.':''+archiveStatus+'\nOwner · reviewed SOL closes only · Baseline through 27 Dec 2026, 13:23 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.'
 }
 
 
