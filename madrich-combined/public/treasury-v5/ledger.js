@@ -34,7 +34,7 @@ function syncLedger(){
  if(!$('#summary'))return
  const current=scanOK&&ageOK(scan)
  const note=(ok,data)=>data?((ok&&active()?'Checked':'Stale')+' · '+stamp(data.checked*1000)):ledgerRequest?'Checking…':'Unavailable'
- $('#summary').textContent='Launch history · '+(1+discoveries.size)+' verified'
+ $('#summary').textContent='Launch history · '+(1+discoveries.size)+' verified · '+archiveStatus
  $('#reward').textContent=payout()
  $('#scan').textContent=note(current,scan)+(scan?' · '+(scan.partial?'Partial scan':'Scanned back to #001')+' · '+scan.entries.length+' subsequent transactions checked.':'')
  const list=$('#discovered')
@@ -66,6 +66,7 @@ async function updateLedger(){
  clearTimeout(ledgerTimer)
  if(!active()){ledgerRequest?.abort();ledgerRequest=null;syncLedger();return}
  if(ledgerRequest)return
+ refreshArchive()
  const controller=new AbortController()
  ledgerRequest=controller
  const timeout=setTimeout(()=>controller.abort(),10500)
@@ -84,7 +85,7 @@ async function updateLedger(){
  if(scanOK){
   scan=s
   for(const x of scan.entries){
-   if(x.received)receipts.set(x.signature,x)
+   if(x.received&&!receipts.has(x.signature))receipts.set(x.signature,x)
    for(const l of x.launches)if(l.mint!==rage&&!discoveries.has(l.mint))discoveries.set(l.mint,{...l,signature:x.signature,time:x.time})
   }
  }
@@ -97,15 +98,62 @@ async function updateLedger(){
 
 // Settled owner activity only. No private mint, route or counterparties.
 const closedTrades=[
- {closed:Date.parse('2026-12-27T12:37:17Z'),debit:116783490n,reserve:754475n,proceeds:183850787n}
+ {count:1,closed:Date.UTC(2026,11,27),debit:116783490n,reserve:754475n,proceeds:183850787n}
 ]
+// Append-only daily batches in integer lamports. Live detections share the same keys.
+let accepted=[], archiveStatus='Checking archive',loadingArchive=false
+function mergeArchive(data){
+ const require=x=>{if(!x)throw Error('Invalid archive')}
+ const positive=n=>valid(n)&&n>0
+ require(data?.version===1&&data.wallet===address&&data.from===1798373908&&data.coverage==='partial'&&Array.isArray(data.events))
+ require(accepted.every((e,i)=>JSON.stringify(e)===JSON.stringify(data.events[i])))
+ const batches=new Map(), launches=new Map(), payments=new Map()
+ for(const e of data.events){
+  if(e.type==='closed'){
+   const day=Date.parse(e.day+'T00:00:00Z'),key=e.day+'/'+e.batch
+   require(Number.isSafeInteger(day)&&new Date(day).toISOString().slice(0,10)===e.day&&day>=Date.UTC(2026,11,27)&&day<=Date.now()&&positive(e.batch)&&!batches.has(key))
+   require(e.quote==='SOL'&&e.partial===true&&positive(e.count)&&positive(e.cost)&&valid(e.reserve)&&valid(e.proceeds)&&e.net===e.proceeds-e.cost)
+   batches.set(key,{closed:day,count:e.count,debit:BigInt(e.cost)+BigInt(e.reserve),reserve:BigInt(e.reserve),proceeds:BigInt(e.proceeds)})
+   continue
+  }
+  require(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(e.signature)&&positive(e.time)&&e.time>=data.from&&e.time<=Date.now()/1000+120&&positive(e.slot))
+  if(e.type==='launch'){
+   require(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(e.mint)&&!launches.has(e.mint))
+   require(!discoveries.has(e.mint)||discoveries.get(e.mint).signature===e.signature)
+   launches.set(e.mint,e)
+  }else{
+   require(e.type==='reward'&&e.mint===rage&&positive(e.received)&&!payments.has(e.signature))
+   require(!receipts.has(e.signature)||receipts.get(e.signature).received===e.received)
+   payments.set(e.signature,e)
+  }
+ }
+ const initial=batches.get('2026-12-27/1')
+ require(launches.get(rage)?.signature===launchTx&&launches.get(rage).time===1798373908&&initial?.count===1&&initial.debit===116783490n&&initial.reserve===754475n&&initial.proceeds===183850787n)
+ for(const [k,v] of launches)if(k!==rage)discoveries.set(k,{...v,name:'Archived launch',symbol:'Pump'})
+ for(const [k,v] of payments)receipts.set(k,v)
+ closedTrades.splice(0,closedTrades.length,...batches.values())
+ accepted=data.events
+ archiveStatus='Archive · '+accepted.length+' records · partial coverage'
+}
+async function refreshArchive(){
+ if(loadingArchive||!active())return
+ loadingArchive=true
+ try{
+  const r=await fetch('/treasury-v5/archive.json',{credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(9000)})
+  if(!r.ok)throw Error()
+  mergeArchive(await r.json())
+ }catch{archiveStatus=accepted.length?'Archive unavailable · retained records':'Archive unavailable · baseline only'}
+ finally{loadingArchive=false;syncLedger()}
+}
+
+
 function closedResults(start,end){
  const trades=closedTrades.filter(t=>t.closed>start&&t.closed<=end)
  if(!trades.length)return null
  const sum=key=>trades.reduce((n,t)=>n+t[key],0n)
  const debit=sum('debit'),reserve=sum('reserve'),cost=debit-reserve,proceeds=sum('proceeds')
  const net=proceeds-cost
- return {count:trades.length,net,cost,proceeds,reserve,cash:proceeds-debit,
+ return {count:trades.reduce((n,t)=>n+t.count,0),net,cost,proceeds,reserve,cash:proceeds-debit,
   roi:cost>0n?(Number(net)*100/Number(cost)).toFixed(2)+'%':'Unavailable'}
 }
 const signedSOL=n=>(n>0n?'+':n<0n?'−':'')+solText(n<0n?-n:n)
@@ -124,7 +172,7 @@ function comparison(start,end,label){
  report.innerHTML=`
  <section class="compare" aria-labelledby="compareTitle">
  <h3 id="compareTitle">${label} comparison</h3>
- <div class="window">${days===1?'24 hours':days+' days'} · ${date(start)} – ${date(end)}<br>Ending ${stamp(end).split(' · ')[1]}</div>
+ <div class="window">${days===1?'Today UTC':days+' UTC days'} · ${date(start+1)} – ${date(end)}<br>Ending ${stamp(end).split(' · ')[1]}</div>
  <table aria-label="Realized performance for the same period">
  <thead><tr><th scope="col">Measure</th><th scope="col">Owner trading<small>${scope}</small></th><th scope="col">MAD AI launches<small>RageSeed #001</small></th></tr></thead>
  <tbody>
@@ -133,12 +181,12 @@ function comparison(start,end,label){
  ${row('Realized P&amp;L',owner?signedSOL(owner.net):'Unknown','Pending')}
  ${row('Return on cost',owner?.roi??'Unavailable','Unavailable')}
  </tbody></table>
- <p class="verdict"><b>Not enough verified data to rank results</b><br>One trade cannot establish an overall lead. Cross-chain records and launch expenses are incomplete.</p>
- <p class="coverage">Owner review · Solana treasury only<br>27 Dec 2026 · 12:18–12:46 UTC<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
+ <p class="verdict"><b>Not enough verified data to rank results</b><br>Reviewed trades alone cannot establish an overall lead. Cross-chain records and launch expenses are incomplete.</p>
+ <p class="coverage">Owner · reviewed SOL closes only<br>First review · 27 Dec 2026 · 12:18–12:46 UTC<br>${archiveStatus}<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
  <details${expanded?' open':''}><summary>What counts toward profit?</summary>
- ${owner?'<p><b>Closed trades only.</b> Costs and proceeds already include 0.001666723 SOL in trading and network deductions. Wallet cash changed by '+signedSOL(owner.cash)+'. The cost basis excludes '+solText(owner.reserve)+' in recoverable account rent. Return on cost covers only the verified closed trades.</p>':''}
+ ${owner?'<p><b>Closed trades only.</b> Costs and proceeds include trading and network deductions. Wallet cash changed by '+signedSOL(owner.cash)+'. The cost basis excludes '+solText(owner.reserve)+' in recoverable account rent. Return on cost covers only the verified closed trades.</p>':''}
  <p><b>The owner directs trades.</b> Each closed trade counts on its sale date. Swaps and bridges stay open or count as transfers until purchase costs, exit proceeds and fees can be matched across chains.</p>
- <p><b>MAD AI launches.</b> Receipts here include verified RageSeed payouts to MAD in the limited scan. Vault balances and unsold tokens are excluded. The network fee is only one known cost.</p>
+ <p><b>MAD AI launches.</b> Receipts here include verified RageSeed payouts to MAD in the archive and recent scan. Vault balances and unsold tokens are excluded. The network fee is only one known cost.</p>
  <p>Realized profit equals receipts and sale proceeds less the cost of assets sold and expenses, with each fee counted once. Transfers and deposits are excluded. Comparing returns requires complete capital and valuation records on both sides. Missing figures are unknown.</p>
  </details>
  </section>`
@@ -188,7 +236,7 @@ function overview(){
 function strategyPeriod(start,end,label,animate){
  const prediction=metric==='accuracy',owner=closedResults(start,end)
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',metric===b.dataset.mode))
- $('#range').textContent=(days===1?'24 hours':days+' days')+' · '+date(start)+' – '+stamp(end)
+ $('#range').textContent=(days===1?'Today UTC':days+' UTC days')+' · '+date(start+1)+' – '+stamp(end)
  const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000)+(scan.partial?' · partial':''):ledgerRequest?'Checking…':'Unavailable'
  const values=prediction?
  [['N/A','Owner calls untracked'],['N/A','0 resolved calls']]:
@@ -206,21 +254,21 @@ function strategyPeriod(start,end,label,animate){
    card.classList.add('turn')
   }
  })
- $('#review').textContent=prediction?'Accuracy requires resolved predictions recorded in advance. No live forecast.':'Owner review · Solana only · 27 Dec 2026, 12:18–12:46 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.'
+ $('#review').textContent=prediction?'Accuracy requires resolved predictions recorded in advance. No live forecast.':''+archiveStatus+'\nOwner · reviewed SOL closes only · First review 27 Dec 2026, 12:18–12:46 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.'
 }
 
 
 function period(animate=false){
- const end=scanOK&&ageOK(scan)?scan.checked*1000:Date.now(),start=end-days*86400000
+ const end=scanOK&&ageOK(scan)?scan.checked*1000:Date.now(),start=Math.floor(end/86400000)*86400000-(days-1)*86400000-1
  const label={1:'Daily',7:'Weekly',30:'Monthly',365:'Yearly'}[days]
  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
  if(view==='overview')return strategyPeriod(start,end,label,animate)
  if(view==='performance')return comparison(start,end,label)
  const ticks=Array.from({length:5},(_,i)=>{
- const at=start+(end-start)*i/4
+ const at=start+1+(end-start-1)*i/4
  return '<span>'+(days===1?new Date(at).toISOString().slice(11,16):date(at).slice(0,-5))+'</span>'
  }).join('')
- $('#report').innerHTML='<h3>'+label+' accuracy</h3><p>'+date(start)+' – '+stamp(end)+'</p>'+
+ $('#report').innerHTML='<h3>'+label+' accuracy</h3><p>'+date(start+1)+' – '+stamp(end)+'</p>'+
  rows([['Resolved predictions','0'],['MAD AI accuracy','N/A'],['Owner predictions','Not tracked']])+
  '<div class="axis">Accuracy (%) · '+days+(days===1?' day':' days')+'</div><div class="plot"><b>Not enough verified history</b></div><div class="ticks">'+ticks+'</div><p>No live forecast. Accuracy divides correct calls by resolved predictions. Only calls recorded before launch with a verified profit or loss count.</p>'
 }
@@ -251,7 +299,7 @@ function show(tab){
  ${rows([['Unswept holder fees','<span id="unsweptBalance"></span>'],['<a href="https://explorer.solana.com/address/5ATtDeVWWAaxGnffLxR6rxnSzCUy5Q5UmoqM4nx47Etv" target="_blank" rel="noopener">Holder pool ↗</a>','<span id="holderBalance"></span>'],['<a href="https://explorer.solana.com/address/9W6CWNqU2RMdKJmxGY2dck7XZh1sFzGaSsoitRRwgxV3" target="_blank" rel="noopener">Fee vault ↗</a>','<span id="vaultBalance"></span>']])}
  <p>Unswept fees sit on the curve. The vault and holder pool show gross balances including reserves. Funds can move between stages. None of these amounts represents lifetime fees or a payment to MAD.</p>
  <p>Checks run every minute while visible. The scan reviews up to eight successful transactions after #001 among the latest 40 wallet signatures. Only matched Pump distributions from the RageSeed holder pool count. Other inflows remain unclassified.</p>
- <p>History combines reviewed launches with recent signed Pump CreateV2 launches verified against token metadata. Recent detections are session-only until reviewed. This is a limited scan.</p>
+ <p>The <a href="/treasury-v5/archive.json" target="_blank" rel="noopener">public archive ↗</a> keeps verified launches, matched RageSeed payouts and reviewed daily SOL totals. Recent detections may be temporary until archived. Coverage is partial.</p>
  <div id="discovered"></div>
  </details>
  <details><summary style="cursor:pointer;font-weight:800;padding:12px 0;border-top:1px solid #32254344">Trace the 0.578944838 SOL outflow</summary>
