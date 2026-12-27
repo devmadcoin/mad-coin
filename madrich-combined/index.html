@@ -149,8 +149,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* Mobile sequence: headline, MAD coin, contract, goal, wallet. Desktop keeps its established placement. */
 .experiment{margin-bottom:0}.treasury-hero>.launch-goal{margin:15px 0 15px}
 @media(max-width:800px){.treasury-hero>.launch-goal{order:-1;width:min(92%,450px);margin:0 auto 6px}}
-</style></head>
-<body><main id="home">
+
+/* First-visit cinematic signature. No network dependency or blocked interaction. */
+.mad-intro-splash{display:none;position:fixed;inset:0;z-index:100;pointer-events:none;place-items:center;background:radial-gradient(ellipse at 46% 45%,#292348 0,#17142b 47%,#0b0a19 100%);overflow:hidden}
+html.mad-intro-active .mad-intro-splash{display:grid;animation:mad-splash-fade 1.85s both ease-in-out}
+.mad-intro-signature{position:relative;max-width:94vw;transform:rotate(-4deg);color:#ffdfaa;filter:drop-shadow(0 2px 12px #e8b56d58);text-align:center}
+.mad-intro-ink{position:relative;display:inline-block;white-space:nowrap;font:700 clamp(31px,7.15vw,103px)/1.17 "MAD Hand","Segoe Script","Brush Script MT",cursive;letter-spacing:0}
+.mad-intro-text{display:block;clip-path:inset(0 100% 0 0);animation:mad-write 1.10s .07s cubic-bezier(.3,.05,.35,1) both}
+.mad-intro-ink:after{content:"";position:absolute;left:0;top:54%;height:.18em;width:.18em;border-radius:50%;background:#ffebba;box-shadow:0 0 12px 4px #ffcc7d80;animation:mad-ink-tip 1.10s .07s cubic-bezier(.3,.05,.35,1) both}
+.mad-intro-line{display:block;width:64%;height:.24em;margin:-.02em auto 0;font-size:clamp(31px,7.15vw,103px);overflow:visible;color:#ffb567}
+.mad-intro-line path{stroke-dasharray:105;stroke-dashoffset:105;animation:mad-underline .25s 1.03s ease-out both}
+@keyframes mad-write{to{clip-path:inset(0 0 0 0)}}
+@keyframes mad-ink-tip{0%{left:0;opacity:0}7%{opacity:1}93%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes mad-underline{to{stroke-dashoffset:0}}
+@keyframes mad-splash-fade{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){html.mad-intro-active .mad-intro-splash{display:none!important}}
+html:has([data-decorative-motion=paused]) .mad-intro-splash{display:none!important}
+</style><script>(()=>{try{if(!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('mad-signature-intro-v1')){sessionStorage.setItem('mad-signature-intro-v1','1');const root=document.documentElement;root.classList.add('mad-intro-active');setTimeout(()=>root.classList.remove('mad-intro-active'),2050);}}catch{}})();</script></head>
+<body><div class="mad-intro-splash" aria-hidden="true"><div class="mad-intro-signature"><div class="mad-intro-ink"><span class="mad-intro-text">This is the MADDEST</span></div><svg class="mad-intro-line" viewBox="0 0 100 12" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8Q45 1 99 4" pathLength="105" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div></div><main id="home">
 <header><strong>MAD<span> AI</span></strong><div class="network" title="Network only. No affiliation or endorsement."><img src="/treasury-v5/assets/solana.svg" width="25" height="22" alt="">On Solana</div><button id="motion">Ⅱ　Pause</button></header>
 <section id="studio" aria-label="Interactive MAD coin">
 <h1><span class="sr">MAD</span><svg aria-hidden="true" viewBox="0 0 1000 340"><path fill="currentColor" fill-rule="evenodd" d="M0 340V0H138L179 146 220 0H356V340H256V149L207 340H148L99 149V340ZM363 340L452 0H600L688 340H569L559 284H490L480 340ZM501 208H548L525 76ZM694 0H842Q1000 0 1000 170T842 340H694ZM808 90V250H827Q885 250 885 170T827 90Z"/></svg></h1>
@@ -162,7 +178,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <code id="mint">Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump</code>
 <button id="copyMint" aria-live="polite">Copy CA</button>
 </section>
-<div class="treasury-hero"><section class="experiment" aria-labelledby="experiment-title"><div class="tag"><span aria-hidden="true">●</span> SOLANA · AI-ASSISTED</div><h2 id="experiment-title"><span class="handwritten">This is the MADDEST</span>AI TOKEN LAUNCHER<span>.</span></h2><p>We research and create tokens. Follow each launch and its results. Human-approved transactions.</p></section><section class="launch-goal" aria-labelledby="launchGoalTitle"><div class="goal-top"><div><div class="goal-kicker">THE GOAL · NET LAUNCH PROFIT</div><strong id="launchGoalTitle">$10,000<span>.</span></strong></div><span class="goal-pill" id="goalLaunchCount" role="status">Checking launches…</span></div><div class="goal-track" role="progressbar" aria-label="Progress toward $10,000 net launch profit" aria-valuemin="0" aria-valuemax="10000" aria-valuetext="Net profit not yet verified"><i></i></div><div class="goal-foot"><b>Progress pending</b><span>Target $10,000</span></div><p>Only verified net launch profit counts. Deposits and owner trading do not.</p></section><section id="wallet" aria-label="MAD AI treasury">
+<div class="treasury-hero"><section class="experiment" aria-labelledby="experiment-title"><div class="tag"><span aria-hidden="true">●</span> SOLANA · AI-ASSISTED</div><h2 id="experiment-title"><span class="handwritten">This is the MADDEST</span>AI TOKEN LAUNCHER<span>.</span></h2><p>We research, create, and launch tokens. Human-approved transactions.</p></section><section class="launch-goal" aria-labelledby="launchGoalTitle"><div class="goal-top"><div><div class="goal-kicker">THE GOAL · NET LAUNCH PROFIT</div><strong id="launchGoalTitle">$10,000<span>.</span></strong></div><span class="goal-pill" id="goalLaunchCount" role="status">Checking launches…</span></div><div class="goal-track" role="progressbar" aria-label="Progress toward $10,000 net launch profit" aria-valuemin="0" aria-valuemax="10000" aria-valuetext="Net profit not yet verified"><i></i></div><div class="goal-foot"><b>Progress pending</b><span>Target $10,000</span></div><p>Only verified net launch profit counts. Deposits and owner trading do not.</p></section><section id="wallet" aria-label="MAD AI treasury">
 <div class="insert wallet-insert" aria-hidden="true"><span></span></div>
 <button id="open" type="button" class="leather wallet-trigger" aria-haspopup="dialog" aria-label="Open treasury">
 <span class="wallet-sheen" aria-hidden="true"></span>
