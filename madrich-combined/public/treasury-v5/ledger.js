@@ -1,6 +1,5 @@
 const $=s=>document.querySelector(s),vault=$('#vault'),address=$('#address').textContent
-let view='overview',days=1,refreshing=false,status=''
-let snapshot={sol:'0',stamp:'27 Dec 2026 · 11:06:55 UTC',slot:'486574337–486574356',accounts:[],tokenStamp:'27 Dec 2026 · 11:06:55 UTC',tokenSlots:'486574337–486574356'}
+let view='overview',days=1
 const date=ts=>new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 function stamp(ts){return date(ts)+' · '+new Date(ts).toISOString().slice(11,19)+' UTC'}
 function rows(data){return '<dl>'+data.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'}
@@ -34,38 +33,109 @@ function show(tab){
  sheet.innerHTML+='<h3>Launches &amp; fees</h3><strong class="total">0 launches</strong><p>No verified MAD AI launches in this ledger. There are no mint addresses, trading pairs or fee receipts to list.</p>'+
  rows([['Realized fees','$0.00'],['Verified expenses','$0.00'],['Net profit','$0.00']])+'<p>Only verified MAD AI launches count. Volume and liquidity do not count as earnings.</p>'
  }else{
- sheet.innerHTML+='<h3>Holdings</h3><strong class="total">'+snapshot.sol+' SOL</strong><p>'+snapshot.stamp+' · RPC slots '+snapshot.slot+'</p>'+
- rows([['SPL and Token-2022 accounts',snapshot.accounts.length]])+
- '<p>Token check · '+snapshot.tokenStamp+' · RPC slots '+snapshot.tokenSlots+'</p><div id="tokens"></div><button id="refresh">Refresh balances ↻</button><p role="status" id="status"></p><p>Read-only Solana RPC. On 27 Dec at 11:06:55 UTC, the account lookup returned no account. A query for up to 10 recent signatures returned none. That check cannot establish lifetime activity. A balance check does not update the earnings ledger. Solana identifies the network only. No affiliation or endorsement.</p>'
- for(const item of snapshot.accounts){const el=document.createElement('p');el.textContent=item.mint+' · '+item.tokenAmount.uiAmountString+' tokens';$('#tokens').append(el)}
- $('#status').textContent=status||'Saved snapshot. Refresh to check current holdings.'
- $('#refresh').disabled=refreshing;$('#refresh').onclick=refresh
+ sheet.innerHTML+='<h3>Holdings</h3><strong id="held" class="total"></strong><p id="solInfo"></p>'+
+ '<dl><div><dt>SPL and Token-2022 accounts</dt><dd id="tokenCount"></dd></div></dl>'+
+ '<p id="tokenInfo"></p><div id="tokens"></div><button id="refresh">Refresh balances ↻</button><p role="status" id="status"></p>'+
+ '<p>Read-only Solana RPC. Block times are UTC. Checked means the time of the RPC read if block time is unavailable. Balances are separate from the earnings ledger. Incoming funds do not establish profit.</p>'
+ $('#refresh').onclick=refresh
+ paint()
  }
 }
-async function rpc(method,params){
- const response=await fetch('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000),body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})})
- if(!response.ok)throw Error()
- const {result,error}=await response.json()
- if(error||result==null)throw Error()
- return result
+const fallback = {slot:486586431,checked:1798372244,time:1798372243}
+let sol={...fallback,lamports:7222077140}
+let tokens={slot:486586431,slots:[486586431,486586431],checked:1798372244,time:1798372243,accounts:[]}
+let solOK=false, tokensOK=false, timer, failures=0, pending, attempted=false
+const valid=n=>Number.isSafeInteger(n)&&n>=0
+const active=()=>!document.hidden && navigator.onLine
+const amount=(raw,dp)=>{
+ const digits=String(raw).padStart(dp+1,'0')
+ if(!dp)return digits
+ const fraction=digits.slice(-dp).replace(/0+$/,'')
+ return digits.slice(0,-dp)+(fraction?'.'+fraction:'')
+}
+const balanceText=()=>amount(sol.lamports,9)+' SOL'
+const when=r=>stamp((r.time??r.checked)*1000)
+const meta=r=>(r.time?'Block · ':'Checked · ')+when(r)
+const fresh=r=>Date.now()/1000-(r.time??r.checked)<125
+function usable(r,previous){
+ return r && valid(r.slot) && r.slot>=previous.slot && valid(r.checked) &&
+   (r.time===null || (valid(r.time)&&Math.abs(r.time-r.checked)<120)) &&
+   Math.abs(Date.now()/1000-r.checked)<180 && fresh(r)
+}
+function accountValid(a){
+ return a && typeof a.mint==='string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a.mint) &&
+   typeof a.amount==='string' && /^\d{1,20}$/.test(a.amount) && valid(a.decimals) &&
+   a.decimals<=255 && ['Token-2022','SPL'].includes(a.program)
+}
+function label(ok,r){
+ if(!navigator.onLine)return 'Offline · Last verified'
+ if(document.hidden)return 'Paused · Last verified'
+ if(pending)return 'Checking · Last verified'
+ if(ok && fresh(r))return 'Finalized · Auto 60s'
+ return attempted?'Stale · Last verified':'Saved snapshot'
+}
+function paint(){
+ const text=balanceText()
+ $('.balance').textContent=text
+ $('.balance').style.fontSize='min('+Math.min(46,Math.floor(420/text.length))+'px,'+(104/text.length)+'cqw)'
+ $('.stamp').textContent=when(sol)
+ $('#sync').textContent=label(solOK,sol)+(sol.time?' · Block':' · Checked')
+ if(view!=='holdings')return
+ $('#held').textContent=text
+ $('#solInfo').textContent=meta(sol)+' · Slot '+sol.slot
+ $('#tokenCount').textContent=tokens.accounts.length
+ $('#tokenInfo').textContent=label(tokensOK,tokens)+' · '+meta(tokens)+' · Slots '+tokens.slots.join(' / ')
+ $('#tokens').replaceChildren(...tokens.accounts.map(a=>{
+   const el=document.createElement('p')
+   el.style.overflowWrap='anywhere'
+   el.textContent=a.program+' · '+a.mint+' · '+amount(a.amount,a.decimals)+' tokens'
+   return el
+ }))
+ $('#refresh').disabled=!!pending || !active()
+ $('#status').textContent=!active()?'Updates paused. Showing saved balances.':pending?'Checking finalized blocks…':
+  [solOK&&fresh(sol)?'SOL verified.':'SOL unavailable. Showing last verified balance.',
+   tokensOK&&fresh(tokens)?'Token accounts verified.':'Token refresh unavailable. Showing last verified accounts.',
+   failures?'Retry scheduled.':'Checks every minute while visible.'].join(' ')
 }
 async function refresh(){
- if(refreshing)return
- refreshing=true;status='Checking finalized blocks…';show(view)
+ clearTimeout(timer)
+ if(!active()||pending){paint();return}
+ const controller=new AbortController()
+ pending=controller
+ const timeout=setTimeout(()=>controller.abort(),11000)
+ paint()
+ let data
  try{
- const config={commitment:'finalized'}
- const [bal,...tokens]=await Promise.all([rpc('getBalance',[address,config]),...['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'].map(programId=>rpc('getTokenAccountsByOwner',[address,{programId},{...config,encoding:'jsonParsed'}]))])
- if(!Number.isSafeInteger(bal.value)||bal.value<0||tokens.some(t=>!Array.isArray(t.value)))throw Error()
- const slots=tokens.map(t=>t.context.slot),times=await Promise.all([bal.context.slot,Math.min(...slots)].map(s=>rpc('getBlockTime',[s])))
- if(times.some(t=>!Number.isSafeInteger(t))||bal.context.slot<486574356||Math.min(...slots)<486574356)throw Error()
- const accounts=tokens.flatMap(t=>t.value.map(x=>x.account.data.parsed.info))
- if(accounts.some(a=>!a?.mint||typeof a.tokenAmount?.uiAmountString!=='string'))throw Error()
- snapshot={sol:(bal.value/1e9).toLocaleString('en-US',{maximumFractionDigits:9}),stamp:stamp(times[0]*1000),slot:bal.context.slot,accounts,tokenStamp:stamp(times[1]*1000),tokenSlots:[...new Set(slots)].join(' / ')}
- $('.stamp').textContent=snapshot.stamp;$('.balance').textContent=snapshot.sol+' SOL'
- status='Updated from Solana RPC. Times refer to finalized blocks.'
- }catch{status='Refresh failed. Showing the last verified snapshot. Check Explorer for current balances.'}
- finally{refreshing=false;if(view==='holdings')show(view)}
+   const response=await fetch('/api/treasury',{cache:'no-store',credentials:'omit',signal:controller.signal})
+   if(response.ok)data=await response.json()
+ }catch{}finally{clearTimeout(timeout)}
+ if(pending!==controller)return
+ pending=null
+ attempted=true
+ const s=data?.wallet===address && data.sol,t=data?.wallet===address && data.tokens
+ solOK=usable(s,sol)&&valid(s.lamports)
+ tokensOK=usable(t,tokens)&&Array.isArray(t.slots)&&t.slots.length===2&&t.slots.every(valid)&&
+   Math.min(...t.slots)===t.slot&&Array.isArray(t.accounts)&&t.accounts.every(accountValid)
+ if(solOK)sol=s
+ if(tokensOK)tokens=t
+ failures=solOK||tokensOK?0:Math.min(4,failures+1)
+ paint()
+ if(active())timer=setTimeout(refresh,failures?Math.min(240000,30000*2**(failures-1)):60000)
 }
+function visibility(){
+ clearTimeout(timer)
+ if(active())return refresh()
+ pending?.abort()
+ pending=null
+ paint()
+}
+for(const event of ['offline','online','pageshow'])window.addEventListener(event,e=>{
+ if(event==='pageshow'&&!e.persisted)return
+ visibility()
+})
+document.addEventListener('visibilitychange',visibility)
+refresh()
+
 $('#open').onclick=()=>{const rect=$('#wallet').getBoundingClientRect()
  vault.style.setProperty('--dx',rect.x+rect.width/2-innerWidth/2+'px')
  vault.style.setProperty('--dy',rect.y+rect.height/2-innerHeight/2+'px')
