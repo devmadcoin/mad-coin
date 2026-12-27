@@ -71,3 +71,47 @@
 @media(max-width:680px){.mai-heritage{scroll-margin-top:105px}.mai-origin-body{grid-template-columns:1fr;padding:20px;gap:18px}.mai-origin-banner{height:128px}.mai-origin-copy h3{font-size:36px}.mai-origin-copy .mai-actions a{flex-grow:1}.mai-culture-grid{grid-template-columns:1fr;gap:12px;margin-top:12px}.mai-feature{grid-template-columns:42% minmax(0,1fr);min-height:200px}.mai-feature h3{font-size:27px}.mai-ecosystem{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mai-heritage-note{padding:0 3px}}
 
 .mai-chronicle{scroll-margin-top:112px}
+
+/* Art is an integrated part of the official MAD identity. */
+.mai-nav nav a[aria-current=page]{color:#fff;border-bottom-color:var(--mai-red)}
+.mai-art-preview{border:1px solid var(--mai-border);border-radius:12px;background:var(--mai-card);padding:18px;margin-top:16px}
+.mai-art-preview-title{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:14px}
+.mai-art-preview-title h2,.mai-art-preview-title h3,.mai-art-submit h2{font-family:Anton,Impact,sans-serif;font-size:clamp(26px,3.4vw,40px);line-height:1.15;font-weight:400;margin-top:5px;letter-spacing:.6px}
+.mai-art-preview-title h2 span,.mai-art-preview-title h3 span,.mai-art-submit h2 span,.mai-art-hero h1 span{color:var(--mai-red)}
+.mai-art-preview-title>a{color:#f5f2ee;font-size:13px;font-weight:750;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.mai-art-preview-title>a:hover{color:var(--mai-red)}
+.mai-art-preview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mai-art-preview-grid>a{border:1px solid #353138;border-radius:8px;overflow:hidden;display:block;background:#101013}
+.mai-art-preview-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .2s}
+.mai-art-preview-grid>a:hover img{transform:scale(1.035)}
+.mai-art-preview-grid>a>span{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#e7e4e7;font-size:12px;font-weight:700;padding:10px}
+.mai-art-preview-grid svg{color:#ec6970;flex-shrink:0}
+.mai-art-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);overflow:hidden;background:radial-gradient(ellipse at 15% 0%,#35141d99,transparent 68%),#151518;border:1px solid #383036;border-radius:14px}
+.mai-art-hero-img{min-height:330px;position:relative;overflow:hidden;background:#111}
+.mai-art-hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.mai-art-hero-copy{padding:32px;align-self:center}.mai-art-back{display:inline-flex;gap:7px;align-items:center;color:#d2c8ce;font-size:13px;font-weight:700;margin-bottom:20px}
+.mai-art-back:hover{color:#fff}.mai-art-hero h1{font:400 clamp(48px,7vw,85px)/1.1 Anton,Impact,sans-serif;letter-spacing:1px;margin:6px 0 10px}
+.mai-art-hero-copy>.mai-secondary{margin-top:14px}.mai-art-stats{display:flex;gap:15px;flex-wrap:wrap;margin-top:20px;font-size:12px;color:#c1bbc1}.mai-art-stats b{color:#fff;font-size:17px}
+.mai-art-credit{font-size:11px!important;margin-top:12px!important}
+.mai-art-library{min-width:0;padding:10px 0}.mai-art-count{font-size:13px;color:#bbb6bf}
+.mai-art-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.mai-art-filters button{display:inline-flex;align-items:center;gap:6px;border:1px solid #39343b;border-radius:7px;background:#141417;color:#bab5bf;font-size:13px;font-weight:700;padding:10px 14px;cursor:pointer}
+.mai-art-filters button:hover,.mai-art-filters button[aria-pressed=true]{color:#fff;background:#a9232c;border-color:#dd3d47}
+.mai-art-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mai-art-card{overflow:hidden;border:1px solid #353138;border-radius:10px;background:#151518;min-width:0}
+.mai-art-thumb{border:none;background:#0c0b10;padding:0;display:block;width:100%;aspect-ratio:1/1;cursor:pointer;overflow:hidden}
+.mai-art-thumb>img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
+.mai-art-thumb:hover>img{transform:scale(1.035)}
+.mai-art-card-copy{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;min-height:64px}
+.mai-art-card-copy h3{font-size:14px;margin-top:4px;line-height:1.3}.mai-art-card-copy .mai-eyebrow{font-size:10px;letter-spacing:1px}
+.mai-art-card-copy>a,.mai-art-dialog-top button{border:1px solid #40363d;background:#221b20;border-radius:7px;color:#f4777e;padding:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.mai-art-card-copy>a:hover,.mai-art-dialog-top button:hover{background:#ad2831;color:#fff}
+.mai-motion-tile{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative;background:radial-gradient(ellipse at center,#48202c,#120e16 75%)}
+.mai-motion-tile>img{width:60%;max-width:130px;opacity:.45;object-fit:contain}.mai-motion-tile>span{position:absolute;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#d82c35db;color:white;box-shadow:0 0 32px #ed3d4466}.mai-motion-tile small{font-size:10px;letter-spacing:2px;color:#c7b0b8}
+.mai-art-submit{display:flex;justify-content:space-between;align-items:center;gap:20px;border:1px solid #3d292e;background:linear-gradient(110deg,#21141b,#141417);border-radius:12px;padding:24px}.mai-art-submit p{margin-top:7px}
+.mai-art-dialog{border:1px solid #4a3841;border-radius:12px;margin:auto;max-width:min(92vw,980px);width:auto;max-height:92vh;background:#171319;color:#f8f4ef;overflow:auto;padding:0}.mai-art-dialog::backdrop{background:#080609dc;backdrop-filter:blur(7px)}
+.mai-art-dialog-inner{padding:14px;display:grid;gap:12px;justify-items:center}.mai-art-dialog-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px}.mai-art-dialog-top h2{font-size:19px}.mai-art-dialog-inner>img,.mai-art-dialog-inner>video{display:block;max-width:100%;max-height:70vh;object-fit:contain;border-radius:5px}.mai-art-dialog-inner>a{justify-self:end}
+@media(max-width:920px){.mai-art-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mai-art-hero-copy{padding:24px}.mai-art-hero-img{min-height:300px}}
+@media(max-width:680px){.mai-nav nav{gap:2px}.mai-nav nav a{font-size:11px;padding:9px 3px}.mai-art-preview{padding:12px}.mai-art-preview-grid,.mai-art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mai-art-hero{grid-template-columns:1fr}.mai-art-hero-img{min-height:156px;aspect-ratio:3/1}.mai-art-hero-copy{padding:20px}.mai-art-hero h1{font-size:52px}.mai-art-stats{gap:10px}.mai-art-card-copy{padding:9px}.mai-art-card-copy h3{font-size:12px}.mai-art-card-copy>a{padding:6px}.mai-art-filters button{padding:8px 10px;font-size:12px}.mai-art-submit{align-items:flex-start;flex-direction:column;padding:18px}.mai-art-preview-title>a{font-size:12px}}
+
+.mai-motion-tile>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.mai-motion-tile>span{z-index:1}.mai-motion-tile>small{position:absolute;bottom:12px;z-index:1;background:#0d0c10b0;border-radius:5px;padding:5px 8px}

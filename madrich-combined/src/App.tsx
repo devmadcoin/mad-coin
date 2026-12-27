@@ -27,7 +27,7 @@ function ScrollToTop() {
 
 export default function App() {
   const { pathname } = useLocation();
-  const standalone = ["/about", "/community", "/mad-art", "/map", "/game", "/merch", "/tools", "/grok-desk"].includes(pathname.toLowerCase().replace(/\/$/, ""));
+  const standalone = ["/about", "/community", "/map", "/game", "/merch", "/tools", "/grok-desk"].includes(pathname.toLowerCase().replace(/\/$/, ""));
   return (
     <>
       {standalone && <Intro />}

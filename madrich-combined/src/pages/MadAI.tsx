@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { useState } from "react";
 import { ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleCheck, FlaskConical, ShieldCheck, Wallet, Gamepad2, Palette, Users, ShoppingBag, Play, Compass, Flame, Focus } from "lucide-react";
 import { LINKS, EPISODES } from "@/lib/data";
+import { ARTWORKS, LOOPS } from "@/lib/pages-data";
 import { snapshot, ledger, launches, periods, report, type Period } from "@/lib/mad-ai-ledger";
 import "./MadAI.css";
 
@@ -36,6 +37,7 @@ export default function MadAI() {
             <a href="#launches">Launches</a>
             <a href="#performance">Performance</a>
             <a href="#culture">Culture</a>
+            <Link to="/mad-art">Art</Link>
           </nav>
           <a href="https://x.com/devmadcoin" target="_blank" rel="noopener noreferrer" className="mai-follow">Follow MAD <ArrowUpRight size={15} /></a>
         </div>
@@ -131,11 +133,22 @@ export default function MadAI() {
               <div className="mai-feature-art"><img src="/mad-art/mad-attitude.png" alt="Original red MAD character in a blue hoodie" loading="lazy"/></div>
               <div className="mai-feature-copy">
                 <div className="mai-eyebrow">THE VISUAL CULTURE</div><h3>MAD Art<span>.</span></h3>
-                <p>Anime, memes, character art, stickers and moments from the original MAD archive.</p>
-                <Link to="/mad-art" className="mai-secondary">Explore the gallery <ArrowUpRight size={15}/></Link>
+                <p>The visual language of MAD: {ARTWORKS.length} artworks and {LOOPS.length} animated moments, all in one collection.</p>
+                <Link to="/mad-art" className="mai-secondary">Enter MAD Art <ArrowUpRight size={15}/></Link>
               </div>
             </article>
           </div>
+          <section className="mai-art-preview" aria-label="Featured MAD artwork">
+            <div className="mai-art-preview-title"><div><span className="mai-eyebrow">THE COLLECTION</span><h3>Art with attitude<span>.</span></h3></div><Link to="/mad-art">View all art <ArrowUpRight size={15}/></Link></div>
+            <div className="mai-art-preview-grid">
+              {[
+                {src:"/mad-art/mad-stay-mad-soldier.png",title:"STAY MAD Soldier"},
+                {src:"/mad-art/mad-this-is-fine.png",title:"This Is Fine"},
+                {src:"/memes/MAD-ART-1.png",title:"MAD Art #1"},
+                {src:"/mad-art/mad-jungle-pill.jpg",title:"Jungle Pill"}
+              ].map(art=><Link to="/mad-art" key={art.src}><img src={art.src} alt={art.title} loading="lazy"/><span>{art.title}<ArrowUpRight size={13}/></span></Link>)}
+            </div>
+          </section>
           <nav aria-label="MAD ecosystem" className="mai-ecosystem">
             {cultureLinks.map(({label,path,icon:Icon})=><Link to={path} key={path}><Icon size={19}/><span>{label}</span><ArrowUpRight size={14}/></Link>)}
           </nav>

@@ -309,6 +309,20 @@ export const ART_LOOPS = [
   { src: "/mad-art/loops/mad-excited.mp4", label: "MAD Excited" },
   { src: "/mad-art/loops/mad-spirit-bomb.mp4", label: "MAD Spirit Bomb" },
   { src: "/mad-art/loops/super-mad.mp4", label: "SUPER MAD" },
+  { src: "/mad-art/loops/mad-green-fart-cloud.mp4", label: "MAD Green Fart Cloud" },
+  { src: "/mad-art/loops/mad-pirate.mp4", label: "MAD Pirate" },
+  { src: "/mad-art/loops/mad-planning.mp4", label: "MAD Planning" },
+  { src: "/mad-art/loops/mad-regret.mp4", label: "MAD Regret" },
+  { src: "/mad-art/loops/mad-workout.mp4", label: "MAD Workout" },
+  { src: "/mad-art/loops/madly-positive.mp4", label: "MADly Positive" },
+  { src: "/mad-art/loops/stay-mad-sword.mp4", label: "Stay MAD Sword" },
+  { src: "/mad-art/mad-wealthy.mp4", label: "MAD Wealthy" },
+  { src: "/mad-art/stories/bullish-mad.mp4", label: "Bullish MAD" },
+  { src: "/mad-art/stories/im-mad-getting-rugged.mp4", label: "Im MAD Getting Rugged" },
+  { src: "/mad-art/stories/mad-dancing.mp4", label: "MAD Dancing" },
+  { src: "/mad-art/stories/mad-winning.mp4", label: "MAD Winning" },
+  { src: "/mad-art/stories/matrix-mad.mp4", label: "Matrix MAD" },
+  { src: "/mad-art/very-mad.mp4", label: "Very MAD" },
 ];
 
 export const GALLERY: { src: string; title: string; tag: string }[] = [
@@ -349,6 +363,20 @@ export const GALLERY: { src: string; title: string; tag: string }[] = [
   { src: "/mad-art/mad-donut-temptation.png", title: "Donut Temptation", tag: "Meme" },
   { src: "/mad-art/mad-stay-mad-soldier.png", title: "STAY $MAD Soldier", tag: "Character" },
   { src: "/mad-art/mad-car-wash-rain.png", title: "Car Wash Curse", tag: "Meme" },
+  { src: "/mad-art/mad-banner-everyone-getting-mad.png", title: "Everyone Getting MAD", tag: "Community" },
+  { src: "/mad-art/mad-morning-v3.jpg", title: "MAD Morning", tag: "Character" },
+  { src: "/memes/MAD-COLD-FRIES.png", title: "Cold Fries", tag: "Meme" },
+  { src: "/memes/MAD-KETCHUP-EXPLOSION.png", title: "Ketchup Explosion", tag: "Meme" },
+  { src: "/memes/MAD-MONTH.png", title: "MAD Month", tag: "Milestone" },
+  { src: "/memes/mad-launch-chart.png", title: "Launch Chart", tag: "Milestone" },
+  { src: "/memes/mad-meme-alarm.png", title: "The Alarm", tag: "Meme" },
+  { src: "/memes/mad-meme-chipsbagofair.png", title: "Bag of Air", tag: "Meme" },
+  { src: "/memes/mad-meme-coffeehot.png", title: "Coffee Too Hot", tag: "Meme" },
+  { src: "/memes/mad-meme-coldshower.png", title: "Cold Shower", tag: "Meme" },
+  { src: "/memes/mad-meme-lipbalm.png", title: "Lip Balm", tag: "Meme" },
+  { src: "/memes/mad-meme-nogym.png", title: "No Gym", tag: "Meme" },
+  { src: "/memes/mad-meme-toiletpaper.png", title: "Toilet Paper", tag: "Meme" },
+  { src: "/memes/mad-meme-wifibuffer.png", title: "Wi-Fi Buffer", tag: "Meme" },
 ];
 
 /* ---------------- REWARDS ---------------- */
