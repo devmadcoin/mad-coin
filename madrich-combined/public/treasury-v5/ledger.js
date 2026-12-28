@@ -568,6 +568,25 @@ function label(ok,r){
  if(ok && fresh(r))return 'Finalized · Auto 60s'
  return attempted?'Stale · Last verified':'Saved snapshot'
 }
+// Immutable finalized launch times from the append-only public archive; no inferred date for other tokens.
+const verifiedLaunchTimes=new Map([["4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump",1798373908],["Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump",1798378767],["ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump",1798383247],["D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump",1798411810]])
+const reviewInterval=7*24*60*60
+function holdingReviewTime(mint){
+ const event=accepted.find(e=>e.type==='launch'&&e.mint===mint)
+ return event?.time??verifiedLaunchTimes.get(mint)
+}
+function paintReviewClock(node,now=Math.floor(Date.now()/1000)){
+ const started=Number(node.dataset.reviewStart)
+ if(!Number.isSafeInteger(started)||started<=0||now<started){node.textContent='Review clock unavailable';return}
+ const elapsed=now-started,day=Math.floor(elapsed/86400)+1,left=Math.max(0,reviewInterval-elapsed)
+ if(!left){node.textContent=Math.floor(elapsed/86400)+' days elapsed · First review due';return}
+ const minutes=Math.ceil(left/60),d=Math.floor(minutes/1440),h=Math.floor(minutes%1440/60),m=minutes%60
+ node.textContent='Day '+day+'/7 · '+d+'d '+h+'h '+m+'m until first review'
+}
+function refreshReviewClocks(){
+ if(view==='holdings'&&!document.hidden)document.querySelectorAll('#tokens [data-review-start]').forEach(node=>paintReviewClock(node))
+}
+setInterval(refreshReviewClocks,30000)
 function paint(){
  const text=balanceText()
  $('.balance').textContent=text
@@ -602,6 +621,13 @@ function paint(){
    const mint=document.createElement('code')
    mint.textContent=a.mint;mint.style.cssText='font-size:10px;line-height:1.3;overflow-wrap:anywhere;word-break:break-all'
    details.append(name,document.createElement('br'),qty,document.createElement('br'),mint)
+   const reviewStart=holdingReviewTime(a.mint)
+   if(Number.isSafeInteger(reviewStart)&&reviewStart>0&&!/^0+$/.test(a.amount)){
+     const countdown=document.createElement('div')
+     countdown.dataset.reviewStart=String(reviewStart);countdown.title='Clock starts at the finalized launch; review only, not a sell timer.'
+     countdown.style.cssText='margin-top:6px;width:fit-content;max-width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid #a47d46;border-radius:7px;background:#f3dfb9;color:#3c2925;font:750 11px/1.35 system-ui'
+     paintReviewClock(countdown);details.append(countdown)
+   }
    if(unknownFrozen)details.append(document.createElement('br'),'Frozen at the first launch review. Third-party close authority. No value or earnings assigned.')
    el.append(details)
    return el
