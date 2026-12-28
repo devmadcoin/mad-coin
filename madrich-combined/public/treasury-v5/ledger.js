@@ -36,7 +36,8 @@ const launchPairProof=new Map([
  ['Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump',{signature:'5HBP8kukfQrxgDJfkw8A4Rn8KctVNyk2dUphGUd9TDhySHUVUT2sG41BN3AyEiRsaEA2EZ4NereWkLzjwc52AdZ8',name:'Individual Retirement Account',symbol:'IRA',quote:'DJT',quoteNote:'Tokenized stock',quoteMint:'DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF'}],
  ['ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump',{signature:'4xX1Sqgchbz2Si7BDe9Ni3VZVMmbsLTYnYAj8Wo92CJboBp3XqXicS5PuhkaBzyyJpeF2gqHixBygjpSAxr9nTXi',name:'Buy This Cat',symbol:'BTC',quote:'WBTC',quoteNote:'Wrapped Bitcoin',quoteMint:'3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh'}]
 ,
- ['D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump',{signature:'2417ou29Zs8A32GAFL1vsZs6rSJCxpMbbEFiMNAmvSYqMK4M5ESmfvnfdA2B1Ph1YyRgyCU3NKBaLjJNy64f1Bco',name:'HUMAN ERROR',symbol:'HUMANERR',quote:'PUMP',quoteMint:'pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn'}]
+ ['D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump',{signature:'2417ou29Zs8A32GAFL1vsZs6rSJCxpMbbEFiMNAmvSYqMK4M5ESmfvnfdA2B1Ph1YyRgyCU3NKBaLjJNy64f1Bco',name:'HUMAN ERROR',symbol:'HUMANERR',quote:'PUMP',quoteMint:'pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn'}],
+ ['GugJV33wRuBDcY9UWf5m5tWqQUJmh2sDJUDYaHXHpump',{signature:'5NR8jFCdwNZ5DWDhih3VYAkizemPjPVBdMmCLv5GhtLhVgCXuwxjjbkY7gk9HCW2nopqZEvUbWt11TdEFnHoBciX',name:'Dollar Sheep',symbol:'DOLLY',quote:'BABA',quoteNote:'Tokenized stock · eligibility restricted',launchNote:'Holder Rewards active · 1% (platform-reported)',quoteMint:'BABANGA4JE7Kkam4nTrALAwAVgsNJUuFJnnkF7S16BZp'}]
 ])
 
 // Artwork from exact-mint GeckoTerminal/CoinGecko token records, retrieved Dec 27 2026.
@@ -196,7 +197,7 @@ function paintLaunchTerminal(){
   const id=create('div','lt-id','#'+String(i+1).padStart(3,'0'))
   const token=create('div','lt-token'),name=create('strong',null,known?String.fromCharCode(36)+known.symbol:short(r.mint))
   const wrap=create('div','lt-token-wrap'),text=create('div','lt-token-text'),img=known?artwork(launchArt.get(r.mint),'lt-token-art'):null
-  text.append(name,create('small',null,known?known.name:'Mint verified · label pending'));if(img)wrap.append(img);wrap.append(text);token.append(wrap)
+  text.append(name,create('small',null,known?known.name:'Mint verified · label pending'));if(known?.launchNote)text.append(create('small',null,known.launchNote));if(img)wrap.append(img);wrap.append(text);token.append(wrap)
   const quote=create('div','lt-quote')
   if(known){const link=create('a','lt-pair',known.quote);link.href='https://explorer.solana.com/address/'+known.quoteMint;link.target='_blank';link.rel='noopener noreferrer';link.title='Verify launch quote asset '+known.quoteMint;const pairWrap=create('div','lt-pair-wrap'),pairImg=artwork(quoteArt.get(known.quoteMint),'lt-pair-art');if(pairImg)pairWrap.append(pairImg);pairWrap.append(link);quote.append(pairWrap);if(known.quoteNote)quote.append(create('small',null,known.quoteNote))}
   else quote.append(create('span','lt-pending','Pending'))
@@ -583,7 +584,7 @@ function label(ok,r){
  return attempted?'Stale · Last verified':'Saved snapshot'
 }
 // Immutable finalized launch times from the append-only public archive; no inferred date for other tokens.
-const verifiedLaunchTimes=new Map([["4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump",1798373908],["Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump",1798378767],["ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump",1798383247],["D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump",1798411810]])
+const verifiedLaunchTimes=new Map([["4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump",1798373908],["Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump",1798378767],["ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump",1798383247],["D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump",1798411810],["GugJV33wRuBDcY9UWf5m5tWqQUJmh2sDJUDYaHXHpump",1798435388]])
 const reviewInterval=7*24*60*60
 function holdingReviewTime(mint){
  const event=accepted.find(e=>e.type==='launch'&&e.mint===mint)
