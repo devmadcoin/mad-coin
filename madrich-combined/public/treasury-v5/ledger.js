@@ -582,12 +582,28 @@ function paint(){
  $('#tokenCount').textContent=tokens.accounts.length
  $('#tokenInfo').textContent=label(tokensOK,tokens)+' · '+meta(tokens)+' · Slots '+tokens.slots.join(' / ')
  $('#tokens').replaceChildren(...tokens.accounts.map(a=>{
-   const el=document.createElement('p')
-   el.style.overflowWrap='anywhere'
+   const el=document.createElement('div')
+   el.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #32254322;min-width:0;overflow-wrap:anywhere'
+   const details=document.createElement('div')
+   details.style.cssText='flex:1;min-width:0;line-height:1.4'
    const name=document.createElement('b')
-   name.textContent=a.mint===rage?'RageSeed · #001':a.mint==='3qo5Eg4ndG8Chru96KnPRpPCjkakzHBC7krPvV9nwbCb'?'Unrelated asset · Unverified':'Unverified asset'
-   el.append(name,document.createElement('br'),amount(a.amount,a.decimals)+' tokens · '+a.program,document.createElement('br'),a.mint)
-   if(a.mint==='3qo5Eg4ndG8Chru96KnPRpPCjkakzHBC7krPvV9nwbCb')el.append(document.createElement('br'),'Frozen at the first launch review. Third-party close authority. No value or earnings assigned.')
+   const known=launchPairProof.get(a.mint)
+   const unknownFrozen=a.mint==='3qo5Eg4ndG8Chru96KnPRpPCjkakzHBC7krPvV9nwbCb'
+   name.textContent=known?known.name+' · $'+known.symbol:unknownFrozen?'Unrelated asset · Unverified':'Unverified asset'
+   if(known&&launchArt.has(a.mint)){
+     const img=document.createElement('img')
+     img.src=launchArt.get(a.mint);img.alt=known.name+' token artwork';img.decoding='async';img.width=48;img.height=48
+     img.style.cssText='width:48px;height:48px;flex:none;object-fit:contain;background:#271f36;border:1px solid #b68b57;border-radius:10px;box-shadow:0 3px 9px #311f281e'
+     img.addEventListener('error',()=>{img.remove()},{once:true})
+     el.append(img)
+   }
+   const qty=document.createElement('span')
+   qty.textContent=amount(a.amount,a.decimals)+' tokens · '+a.program
+   const mint=document.createElement('code')
+   mint.textContent=a.mint;mint.style.cssText='font-size:10px;line-height:1.3;overflow-wrap:anywhere;word-break:break-all'
+   details.append(name,document.createElement('br'),qty,document.createElement('br'),mint)
+   if(unknownFrozen)details.append(document.createElement('br'),'Frozen at the first launch review. Third-party close authority. No value or earnings assigned.')
+   el.append(details)
    return el
  }))
  $('#refresh').disabled=!!pending || !active()
