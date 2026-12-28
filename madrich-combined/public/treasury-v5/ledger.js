@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s),vault=$('#vault'),address=$('#address').textContent
 if(address!=='AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW')throw Error('Treasury address mismatch')
+const wvStyle=document.createElement('style');wvStyle.textContent="/* MAD wallet guide — visual-first screens, evidence stays available. */\n#vault .paper{background:radial-gradient(ellipse at 100% 0%,#ffe8c5 0,transparent 42%),linear-gradient(92deg,#cbbda9,#fff8ea 4%,#f5ecd9);min-width:0}\n#vault nav button{display:flex;align-items:center;gap:9px;position:relative;transition:background .22s,transform .2s;border:1px solid transparent}#vault nav button::before{display:grid;place-items:center;width:25px;height:25px;flex:none;border:1px solid #d6b98d36;border-radius:7px;background:#ffffff09;font:800 15px/1 system-ui;color:#f3c989}#vault nav button[data-tab=overview]::before{content:\"◈\"}#vault nav button[data-tab=holdings]::before{content:\"▤\"}#vault nav button[data-tab=launches]::before{content:\"✦\"}#vault nav button[data-tab=performance]::before{content:\"↗\"}#vault nav button[data-tab=predictions]::before{content:\"◎\"}#vault nav [aria-pressed=true]{box-shadow:0 3px 12px #0a081d66;border-color:#ffe0ad}#vault nav [aria-pressed=true]::before{background:#291c36;color:#ffdc96;border-color:#8a5c45}\n#vault .wv-transition{animation:wv-reveal .38s cubic-bezier(.21,.85,.28,1) both}\n@keyframes wv-reveal{from{opacity:.22;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}\n#vault .wv-kicker{font:850 10px/1.45 monospace;letter-spacing:.09em;text-transform:uppercase;color:#947052}\n#vault .wv-treasury-hero{position:relative;overflow:hidden;isolation:isolate;border-radius:19px;border:1px solid #6c5a7b;color:#fff7e4;padding:17px 19px 15px;background:radial-gradient(ellipse at 95% 5%,#694b62 0,transparent 50%),linear-gradient(125deg,#26213e,#151326);box-shadow:0 6px 16px #2b1b382d;margin:0 0 11px}\n#vault .wv-treasury-hero::before{content:\"\";position:absolute;inset:-30%;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse at 84% 24%,transparent 0 14px,#ffce9420 15px 16px,transparent 17px 24px);mask-image:linear-gradient(90deg,transparent 26%,#0007 100%)}\n#vault .wv-treasury-hero .wv-kicker{color:#ffcf8e}#vault .wv-header-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}#vault .wv-header-line img{width:34px;height:29px;object-fit:contain;filter:drop-shadow(0 0 10px #8cffcb55)}#vault .wv-treasury-hero strong{display:block;letter-spacing:-.055em;color:#fff6dd;font:950 clamp(26px,4.4vw,44px)/1.15 system-ui;overflow-wrap:anywhere}\n#vault .wv-treasury-hero #sharedTime,#vault .wv-treasury-hero #solInfo{color:#e1d1d5;font:650 11px/1.4 monospace;margin:7px 0 9px}\n#vault .wv-hero-tag{display:inline-flex;align-items:center;gap:6px;background:#ffffff09;border:1px solid #ffdab43f;border-radius:999px;color:#f5d5a6;padding:4px 9px;font:650 11px/1.35 system-ui}\n#vault .wv-evidence{border:1px solid #aa917452;border-radius:12px;padding:8px 12px;margin:12px 0;color:#47394a;background:#ffffff29}\n#vault .wv-evidence summary{cursor:pointer;font:750 13px/1.4 system-ui;color:#624531;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;border:0!important;padding:5px 0!important}#vault .wv-evidence summary::-webkit-details-marker{display:none}#vault .wv-evidence summary::after{content:\"＋\";font:900 16px/1 system-ui;color:#9a5937}#vault .wv-evidence[open] summary::after{content:\"−\"}#vault .wv-evidence p{font:13px/1.48 system-ui;color:#524452;margin:8px 0 12px}\n#vault .wv-evidence #review{margin:8px 0;color:#55435c;font-size:11px}\n#vault .wv-compare-visual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:13px 0}\n#vault .wv-metric{position:relative;border-radius:15px;padding:13px 12px;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:5px;box-shadow:0 6px 12px #26162d20}\n#vault .wv-owner{background:linear-gradient(145deg,#302840,#141326);color:#fff5e3;border:1px solid #6c5874}#vault .wv-mad{background:linear-gradient(145deg,#ffe7bb,#fff2d8);color:#5a322b;border:1px solid #c38d68}\n#vault .wv-metric .wv-kicker{margin-top:31px;color:#e6c28e}#vault .wv-mad .wv-kicker{color:#8c4b32}\n#vault .wv-metric strong{font:900 clamp(18px,2.5vw,29px)/1.15 system-ui;letter-spacing:-.045em;overflow-wrap:anywhere}#vault .wv-metric strong.wv-loss{color:#ffaaa0}#vault .wv-metric strong.wv-gain{color:#a0e9bd}#vault .wv-metric small{font:600 11px/1.35 system-ui;color:#e0cfd9}#vault .wv-mad small{color:#754f43}\n#vault .wv-icon,#vault .wv-mad-mark{position:absolute;left:12px;top:12px;height:25px;width:25px;display:grid;place-items:center;border-radius:8px;background:#ffda9b20;color:#ffd38f;border:1px solid #ffd39d4c;font:900 18px/1 system-ui}#vault .wv-mad-mark{object-fit:contain;background:#ffe7b6;border:1px solid #be8f61}\n#vault .wv-cash-bars{margin-top:9px;padding-top:8px;border-top:1px solid #f4dfbd25}#vault .wv-cash-bars>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 6px;margin:0 0 8px;font:650 10px/1.3 system-ui}#vault .wv-cash-bars span{text-align:right;overflow-wrap:anywhere;color:#e7dbd6}#vault .wv-cash-bars i{grid-column:1/-1;height:7px;background:#ffffff1a;border-radius:99px;overflow:hidden}#vault .wv-cash-bars em{display:block;height:100%;background:#f8c083;border-radius:inherit}#vault .wv-cash-bars>div+div em{background:#d8b6d9}#vault .wv-empty-line{border-top:1px solid #fff3;padding-top:10px;margin-top:8px;font:650 11px/1.35 system-ui;color:#dfd2dc}\n#vault .wv-mini-receipt{margin-top:8px;border-top:1px solid #ac794440;padding-top:7px;display:grid;gap:3px}#vault .wv-mini-receipt span{font:650 10px/1.3 system-ui;color:#74544a}#vault .wv-mini-receipt b{font:800 14px/1.3 system-ui;color:#67382e}\n#vault .wv-status-banner{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid #e2bd8b;background:#f8e4c6;color:#5e3a2e;line-height:1.3;margin:12px 0}#vault .wv-status-banner>span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #c99f70;border-radius:50%;font:900 24px/1 system-ui}#vault .wv-status-banner div{min-width:0}#vault .wv-status-banner b{display:block;font:800 14px/1.3 system-ui}#vault .wv-status-banner small{display:block;color:#775b4c;font:600 11px/1.4 system-ui;margin-top:3px}\n#vault .wv-prediction-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:16px 0 10px}#vault .wv-prediction-head h3{margin:3px 0;color:#2d2234;font:950 clamp(25px,3.5vw,35px)/1.08 system-ui;letter-spacing:-.06em}#vault .wv-prediction-head small{font:600 10px/1.4 monospace;color:#74614d}#vault .wv-pill{border:1px solid #b28e62;padding:5px 8px;border-radius:999px;background:#ffe7bd;color:#785136;font:800 9px/1.2 monospace;text-align:center;max-width:98px}\n#vault .wv-prediction-card{display:flex;align-items:center;gap:14px;background:radial-gradient(ellipse at 15% 50%,#574566,#211b34 60%);padding:15px;border-radius:17px;color:#fff4dc;box-shadow:0 5px 13px #2f1d3b33;border:1px solid #6c5979}\n#vault .wv-empty-orbit{width:104px;height:104px;flex:none;border:2px dashed #ebcaa575;border-radius:50%;display:grid;place-items:center;position:relative;isolation:isolate;background:radial-gradient(circle,#2b233e 51%,transparent 53%)}#vault .wv-empty-orbit::before{content:\"\";position:absolute;inset:6px;border:1px solid #c2a0784d;border-radius:50%;z-index:-1}#vault .wv-empty-orbit div{text-align:center}#vault .wv-empty-orbit strong{font:950 25px/1 system-ui;display:block;color:#ffdda8}#vault .wv-empty-orbit span{font:700 10px/1.3 system-ui;color:#cfc1cc}#vault .wv-prediction-copy{display:flex;flex-direction:column;gap:6px;min-width:0}#vault .wv-prediction-copy .wv-kicker{color:#ffcc93}#vault .wv-prediction-copy strong{font:900 19px/1.15 system-ui}#vault .wv-prediction-copy small{font:600 11px/1.4 system-ui;color:#e1d2df}#vault .wv-prediction-owner{margin-top:4px;border-top:1px solid #fcdfb62d;padding-top:5px;font:650 10px/1.35 system-ui;color:#c9bcc9}\n#vault .wv-step-row{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:5px;align-items:center;margin:12px 0}#vault .wv-step-row>div{display:grid;align-content:start;gap:4px;text-align:center;border:1px solid #c6a27b66;border-radius:10px;padding:10px 6px;min-width:0;background:#fffaef}#vault .wv-step-row span{margin:auto;background:#4e3855;border-radius:6px;color:#ffca90;font:800 12px/1.2 monospace;padding:4px 6px}#vault .wv-step-row b{font:800 11px/1.2 system-ui;color:#302634}#vault .wv-step-row small{font:550 10px/1.25 system-ui;color:#775f55}#vault .wv-step-row i{font:900 13px/1 system-ui;color:#ab7652}\n@media(max-width:800px){#vault nav button{justify-content:center;gap:4px}#vault nav button::before{width:20px;height:20px;font-size:12px}#vault nav button:nth-child(n+4){flex-basis:35%}#vault .wv-treasury-hero{padding:13px 14px}#vault .wv-treasury-hero strong{font-size:32px}#vault .wv-kicker{font-size:9px}}\n@media(max-width:570px){#vault .wv-compare-visual{grid-template-columns:1fr}#vault .wv-metric strong{font-size:26px}#vault .wv-prediction-card{gap:9px;padding:12px}#vault .wv-empty-orbit{width:88px;height:88px}#vault .wv-prediction-copy strong{font-size:17px}#vault .wv-step-row{gap:3px}#vault .wv-step-row>div{padding:8px 3px}#vault .wv-step-row b{font-size:10px}}\n\n#vault .wv-viewhead{display:flex;flex-direction:column;margin:0 0 10px}#vault .wv-viewhead h3{margin:3px 0 0}\n#vault .wv-hold-heading{margin:16px 0 8px;font:850 15px/1.4 system-ui;letter-spacing:-.015em;color:#62432c}\n#vault .wv-hold-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n#vault .hc-card{position:relative;isolation:isolate;color:#fff1dc;background:radial-gradient(ellipse at 10% 0%,#66516a70,transparent 60%),linear-gradient(145deg,#282238,#111022);padding:13px;border:1px solid #b29572;border-radius:15px;box-shadow:0 7px 18px #221b3138;overflow:hidden;min-width:0}\n#vault .hc-top{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:9px}#vault .hc-art{width:64px;height:64px;display:grid;place-items:center;overflow:hidden;border-radius:13px;background:#0f0e1c;border:1px solid #deb38470;box-shadow:inset 0 1px 0 #fff2,0 5px 14px #0004}#vault .hc-art:empty:before{content:'◇';font-size:32px;color:#deb384}#vault .hc-art img{width:100%;height:100%;object-fit:contain;border-radius:12px}#vault .hc-title{display:flex;min-width:0;flex-direction:column;gap:3px}#vault .hc-kicker{font:750 10px/1.35 monospace;letter-spacing:.055em;color:#ffc789}#vault .hc-symbol{font:900 clamp(17px,2.2vw,22px)/1.1 system-ui;color:#fff1dc;overflow-wrap:anywhere}#vault .hc-name{font:600 12px/1.3 system-ui;color:#d5c5d0;overflow-wrap:anywhere}\n#vault .hc-balance{display:grid;gap:4px;margin-top:11px;padding:11px 0;border-top:1px solid #f0d4ac29;border-bottom:1px solid #f0d4ac29}#vault .hc-qty{font:850 clamp(16px,2.6vw,23px)/1.1 system-ui;letter-spacing:-.045em;color:#ffe0ab;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#vault .hc-meta{font:600 10px/1.35 system-ui;color:#c7b8c9;overflow-wrap:anywhere}\n#vault .hc-review{padding:10px 0 6px;display:flex;flex-direction:column;gap:7px}#vault .hc-review-label{font:750 12px/1.35 system-ui;color:#ffeed1;font-variant-numeric:tabular-nums}#vault .hc-rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#vault .hc-day{min-width:0;display:grid;gap:3px;text-align:center}#vault .hc-day i{height:9px;border-radius:3px;position:relative;background:#70607c5e;overflow:hidden}#vault .hc-day i:after{content:'';position:absolute;inset:0 auto 0 0;width:var(--fill,0%);border-radius:inherit;background:linear-gradient(90deg,#cb9147,#ffe1a9);box-shadow:0 0 8px #f5d18840;transition:width .45s ease-out}#vault .hc-day small{font:650 10px/1.2 monospace;color:#c9bad0}#vault .hc-review-note{font:500 10px/1.35 system-ui;color:#c7b8c9}\n#vault .hc-proof{border-top:1px solid #f0d4ac29;margin:6px 0 0;padding-top:8px;color:#d8c9d9;font:550 11px/1.4 system-ui;overflow-wrap:anywhere}#vault .hc-proof summary{cursor:pointer;font:750 11px/1.4 system-ui;color:#ffdc9d;padding:4px 0;min-height:24px}#vault .hc-proof code{display:block;font:10px/1.35 monospace;color:#eee0d2;word-break:break-all;margin:5px 0}#vault .hc-proof a{display:inline-block;color:#ffda96;text-decoration:underline;text-underline-offset:3px;margin-top:3px}#vault .hc-proof :focus-visible{outline:2px solid #ffda96;outline-offset:2px}\n#vault .wv-live-status{font:700 11px/1.5 system-ui;color:#64514f;margin:8px 0 10px}\n#vault .wv-transition .hc-art img{animation:hc-art-arrive .65s ease-out both}@keyframes hc-art-arrive{0%{opacity:.75;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}@media(max-width:600px){#vault .wv-hold-grid{grid-template-columns:1fr}#vault .hc-card{padding:12px}#vault .hc-art{width:64px;height:64px}#vault .hc-symbol{font-size:21px}#vault .hc-qty{font-size:23px}}\n[data-decorative-motion=paused] #vault .hc-card *,[data-decorative-motion=paused] #vault .hc-card *:after{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){#vault .hc-card *,#vault .hc-card *:after{animation:none!important;transition:none!important}}\n\n#vault .wv-transition .wv-cash-bars em{transform-origin:left center;animation:wv-bar-fill .7s .12s cubic-bezier(.2,.7,.2,1) both}@keyframes wv-bar-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}#vault .wv-transition .wv-empty-orbit::before{border-top-color:#ffda98;border-right-color:#e1ac81;animation:wv-orbit-once 1.15s ease-out both}@keyframes wv-orbit-once{from{transform:rotate(-60deg);opacity:.35}to{transform:rotate(60deg);opacity:1}}";document.head.append(wvStyle)
 let view='overview',days=1
+function restartWalletMotion(el){if(!el)return;el.classList.remove('wv-transition');void el.offsetWidth;el.classList.add('wv-transition')}
 const date=ts=>new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 function stamp(ts){return date(ts)+' · '+new Date(ts).toISOString().slice(11,19)+' UTC'}
 function rows(data){return '<dl>'+data.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'}
@@ -189,20 +191,24 @@ function paintLaunchTerminal(){
  target.replaceChildren()
  rows.forEach((r,i)=>{
   const x=launchPairProof.get(r.mint),known=x?.signature===r.signature?x:null
-  const tr=create('tr')
-  const id=create('td','lt-id','#'+String(i+1).padStart(3,'0'))
-  const token=create('td','lt-token'),name=create('strong',null,known?String.fromCharCode(36)+known.symbol:short(r.mint))
+  const tr=create('article','lt-launch-card');tr.setAttribute('role','listitem')
+  const top=create('div','lt-card-top')
+  const id=create('div','lt-id','#'+String(i+1).padStart(3,'0'))
+  const token=create('div','lt-token'),name=create('strong',null,known?String.fromCharCode(36)+known.symbol:short(r.mint))
   const wrap=create('div','lt-token-wrap'),text=create('div','lt-token-text'),img=known?artwork(launchArt.get(r.mint),'lt-token-art'):null
   text.append(name,create('small',null,known?known.name:'Mint verified · label pending'));if(img)wrap.append(img);wrap.append(text);token.append(wrap)
-  const quote=create('td','lt-quote')
+  const quote=create('div','lt-quote')
   if(known){const link=create('a','lt-pair',known.quote);link.href='https://explorer.solana.com/address/'+known.quoteMint;link.target='_blank';link.rel='noopener noreferrer';link.title='Verify launch quote asset '+known.quoteMint;const pairWrap=create('div','lt-pair-wrap'),pairImg=artwork(quoteArt.get(known.quoteMint),'lt-pair-art');if(pairImg)pairWrap.append(pairImg);pairWrap.append(link);quote.append(pairWrap);if(known.quoteNote)quote.append(create('small',null,known.quoteNote))}
   else quote.append(create('span','lt-pending','Pending'))
-  const proof=create('td','lt-proof'),a=create('a','lt-verified','✓ Verify');a.href='https://solscan.io/tx/'+r.signature;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Verify launch '+(known?.name||short(r.mint))+' on Solscan');proof.append(a)
-  tr.append(id,token,quote,proof);target.append(tr)
-  const caRow=create('tr','lt-ca-row'),cell=create('td','lt-ca');cell.colSpan=4
+  const proof=create('div','lt-proof'),a=create('a','lt-verified','✓ Verify');a.href='https://solscan.io/tx/'+r.signature;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Verify launch '+(known?.name||short(r.mint))+' on Solscan');proof.append(a)
+  const pairTitle=create('span','lt-card-arrow','↔');pairTitle.setAttribute('aria-hidden','true')
+  const quoteLabel=create('span','lt-quote-label','Paired with');quote.prepend(quoteLabel)
+  const pairBlock=create('div','lt-card-pair');pairBlock.append(token,pairTitle,quote)
+  top.append(id,proof);tr.append(top,pairBlock);target.append(tr)
+  const cell=create('div','lt-card-bottom')
   const box=create('div','lt-ca-line'),label=create('span','lt-ca-label','CA'),field=create('code','lt-ca-code',r.mint),copy=create('button','lt-copy','Copy CA')
   copy.type='button';copy.setAttribute('aria-label','Copy contract address for '+(known?.name||short(r.mint)));copy.setAttribute('aria-live','polite')
-  bindCopy(copy,field);box.append(label,field,copy);const market=create('div','lt-market-line');market.dataset.mint=r.mint;cell.append(market,box);caRow.append(cell);target.append(caRow)
+  bindCopy(copy,field);box.append(label,field,copy);const market=create('div','lt-market-line');market.dataset.mint=r.mint;cell.append(market,box);tr.append(cell)
  })
  paintLaunchMarket();refreshLaunchMarket(rows)
 }
@@ -358,6 +364,8 @@ function comparison(start,end,label){
  const owner=closedResults(start,end)
  const scope=tradeScope(owner)
  const row=(metric,owner,launch)=>'<tr><th scope="row">'+metric+'</th><td>'+owner+'</td><td>'+launch+'</td></tr>'
+ const ownerValue=owner?signedSOL(owner.net):'Unknown',ownerColor=owner?(owner.net<0n?'wv-loss':owner.net>0n?'wv-gain':''):'',denom=owner?Number(owner.cost>owner.proceeds?owner.cost:owner.proceeds):0
+ const bars=owner&&denom>0?'<div class="wv-cash-bars"><div><b>Cost</b><span>'+solText(owner.cost)+'</span><i><em style="width:'+Math.min(100,Number(owner.cost)/denom*100)+'%"></em></i></div><div><b>Receipts</b><span>'+solText(owner.proceeds)+'</span><i><em style="width:'+Math.min(100,Number(owner.proceeds)/denom*100)+'%"></em></i></div></div>':'<div class="wv-empty-line">Waiting for verified closed trades</div>'
  const report=$('#report')
  const expanded=report.querySelector('details')?.open
  const focused=document.activeElement===report.querySelector('summary')
@@ -365,6 +373,9 @@ function comparison(start,end,label){
  <section class="compare" aria-labelledby="compareTitle">
  <h3 id="compareTitle">${label} comparison</h3>
  <div class="window">${days===1?'Today UTC':days+' UTC days'} · ${date(start+1)} – ${date(end)}<br>Ending ${stamp(end).split(' · ')[1]}</div>
+ <div class="wv-compare-visual"><article class="wv-metric wv-owner"><span class="wv-icon" aria-hidden="true">↗</span><div class="wv-kicker">COFFEE TRADING</div><strong class="${ownerColor}">${ownerValue}</strong><small>${owner?owner.count+' reviewed closed '+(owner.count===1?'trade':'trades'):'No verified closes'}</small>${bars}</article><article class="wv-metric wv-mad"><img src="/mad-logo.png" class="wv-mad-mark" alt=""><div class="wv-kicker">MAD AI LAUNCHES</div><strong>Pending</strong><small>Net launch profit not verified</small><div class="wv-mini-receipt"><span>RageSeed matched payouts</span><b>${paid}</b></div><div class="wv-mini-receipt"><span>Recorded launches in window</span><b>${count}</b></div></article></div>
+ <div class="wv-status-banner"><span aria-hidden="true">◎</span><div><b>Not enough data to rank results</b><small>Reviewed trades, launch costs and cross-chain records are incomplete.</small></div></div>
+ <details class="wv-evidence"${expanded?' open':''}><summary>Detailed comparison &amp; evidence</summary>
  <table aria-label="Realized performance for the same period">
  <thead><tr><th scope="col">Measure</th><th scope="col">Owner trading<small>${scope}</small></th><th scope="col">MAD AI launches<small>RageSeed #001</small></th></tr></thead>
  <tbody>
@@ -373,9 +384,8 @@ function comparison(start,end,label){
  ${row('Realized P&amp;L',owner?signedSOL(owner.net):'Unknown','Pending')}
  ${row('Return on cost',owner?.roi??'Unavailable','Unavailable')}
  </tbody></table>
- <p class="verdict"><b>Not enough verified data to rank results</b><br>Reviewed trades alone cannot establish an overall lead. Cross-chain records and launch expenses are incomplete.</p>
  <p class="coverage">Owner · reviewed SOL closes only<br>Baseline through 27 Dec 2026 · 13:23 UTC<br>${archiveStatus}<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
- <details${expanded?' open':''}><summary>What counts toward profit?</summary>
+ <h4>What counts toward profit?</h4>
  ${owner?'<p><b>Closed trades only.</b> Costs and proceeds include trading and network deductions. Wallet cash changed by '+signedSOL(owner.cash)+'. The cost basis excludes '+solText(owner.reserve)+' in recoverable account rent. Return on cost covers only the verified closed trades.</p>':''}
  <p><b>The owner directs trades.</b> Each cycle counts once on its final sale date. Separate holder rewards and failed attempts are excluded from closed-trade results. Swaps and bridges stay open or count as transfers until purchase costs, exit proceeds and fees can be matched across chains.</p>
  <p><b>MAD AI launches.</b> Receipts here include verified RageSeed payouts to MAD in the archive and recent scan. Vault balances and unsold tokens are excluded. The network fee is only one known cost.</p>
@@ -392,7 +402,7 @@ function sharedBalance(){
  $('#sharedTime').textContent=label(solOK,sol)+' · '+when(sol)
 }
 function overview(){
- $('#sheet').innerHTML='<div class="shared"><div class="eyebrow">Shared treasury · Solana</div><strong id="sharedSOL"></strong><div id="sharedTime"></div></div>'
+ $('#sheet').innerHTML='<div class="shared wv-treasury-hero"><div class="wv-header-line"><span class="wv-kicker">SHARED TREASURY</span><img src="/treasury-v5/assets/solana.svg" alt="Solana"></div><strong id="sharedSOL"></strong><div id="sharedTime"></div><div class="wv-hero-tag"><span aria-hidden="true">◈</span> Wallet balance · separate from profit</div></div>'
  sharedBalance()
  $('#report').innerHTML=`
  <div class="switches" role="group" aria-label="Strategy metric">
@@ -412,8 +422,8 @@ function overview(){
  <span class="basis"></span><strong></strong><span class="scope"></span>
  <span class="go"></span></button>
  </div>
- <div id="review"></div>
- <div class="illustration">Strategy records • Illustrative</div>`
+ <details class="wv-evidence"><summary>Data coverage &amp; methodology</summary><div id="review"></div></details>
+ <div class="illustration">Strategy records • Illustrative design</div>`
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
   if(metric===b.dataset.mode)return
   metric=b.dataset.mode
@@ -455,17 +465,21 @@ function period(animate=false){
  const label={1:'Daily',7:'Weekly',30:'Monthly',365:'Yearly'}[days]
  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
  if(view==='overview')return strategyPeriod(start,end,label,animate)
- if(view==='performance')return comparison(start,end,label)
+ if(view==='performance'){comparison(start,end,label);if(animate)restartWalletMotion($('#report'));return}
  const ticks=Array.from({length:5},(_,i)=>{
  const at=start+1+(end-start-1)*i/4
  return '<span>'+(days===1?new Date(at).toISOString().slice(11,16):date(at).slice(0,-5))+'</span>'
  }).join('')
- $('#report').innerHTML='<h3>'+label+' accuracy</h3><p>'+date(start+1)+' – '+stamp(end)+'</p>'+
- rows([['Resolved predictions','0'],['MAD AI accuracy','N/A'],['Owner predictions','Not tracked']])+
- '<div class="axis">Accuracy (%) · '+days+(days===1?' day':' days')+'</div><div class="plot"><b>Not enough verified history</b></div><div class="ticks">'+ticks+'</div><p>No live forecast. Accuracy divides correct calls by resolved predictions. Only calls recorded before launch with a verified profit or loss count.</p>'
+ const report=$('#report'),prevOpen=report.querySelector('details')?.open===true
+ report.innerHTML='<div class="wv-prediction-head"><div><div class="wv-kicker">PREDICTION LAB</div><h3>'+label+' accuracy</h3><small>'+date(start+1)+' – '+stamp(end)+'</small></div><span class="wv-pill">NO LIVE FORECAST</span></div>'+
+ '<div class="wv-prediction-card"><div class="wv-empty-orbit" role="img" aria-label="Accuracy not available"><div><strong>N/A</strong><span>Accuracy</span></div></div><div class="wv-prediction-copy"><span class="wv-kicker">WAITING FOR RESULTS</span><strong>0 resolved predictions</strong><small>Accuracy needs verified outcomes, not guesses.</small><span class="wv-prediction-owner">Owner predictions · Not tracked</span></div></div>'+
+ '<div class="wv-step-row" aria-label="How prediction accuracy is calculated"><div><span>01</span><b>Record call</b><small>Before launch</small></div><i aria-hidden="true">→</i><div><span>02</span><b>Verify outcome</b><small>Profit or loss</small></div><i aria-hidden="true">→</i><div><span>03</span><b>Measure</b><small>Correct / resolved</small></div></div>'+
+ '<details class="wv-evidence"'+(prevOpen?' open':'')+'><summary>Accuracy methodology &amp; coverage</summary>'+rows([['Resolved predictions','0'],['MAD AI accuracy','N/A'],['Owner predictions','Not tracked']])+'<div class="axis">Accuracy (%) · '+days+(days===1?' day':' days')+'</div><div class="plot"><b>Not enough verified history</b></div><div class="ticks">'+ticks+'</div><p>No live forecast. Accuracy divides correct calls by resolved predictions. Only calls recorded before launch with a verified profit or loss count.</p></details>'
+ if(animate)restartWalletMotion(report)
 }
 function show(tab){
  view=tab
+ vault.dataset.view=tab
  vault.scrollTop=0
  vault.classList.toggle("strategies",tab==="overview")
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
@@ -473,7 +487,7 @@ function show(tab){
  const sheet=$('#sheet')
  sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':tab==='performance'?'Trading vs. launches':'MAD AI · Launch ledger')+'</div>'
  if(tab==='overview')overview()
- if(!$('#chart').hidden){period();return}
+ if(!$('#chart').hidden){period();restartWalletMotion(sheet);restartWalletMotion($('#report'));return}
  if(tab!=='holdings')sheet.innerHTML+='<b id="summary"></b>'
  if(tab==='launches'){
  sheet.innerHTML+=`
@@ -492,9 +506,10 @@ function show(tab){
  .launch-terminal .lt-ca-row td{padding:0 4px 11px;border-top:0}.lt-ca-line{display:flex;gap:6px;align-items:center;min-width:0;background:#ffffff08;border:1px solid #f8d8a320;border-radius:7px;padding:5px 6px}.lt-ca-label{font:800 10px monospace;color:#ffcc94}.lt-ca-code{min-width:0;flex:1;font:10px/1.3 monospace!important;word-break:break-all;color:#d9d0df}.launch-terminal .lt-copy{min-height:34px;flex:none;border:1px solid #ffcd8940;padding:4px 7px;border-radius:6px;color:#ffdcab;font:700 10px monospace;white-space:nowrap}
  .launch-terminal .lt-note{margin:9px 0 0;color:#c8bed1;font:11px/1.4 system-ui}
  @media(max-width:390px){.launch-terminal{padding:10px}.launch-terminal th{font-size:9px}.launch-terminal td{padding:9px 2px}.launch-terminal .lt-token strong{font-size:12px}.launch-terminal .lt-verified{font-size:10px}.launch-terminal .lt-top b,.launch-terminal .lt-top span{font-size:9px}.launch-terminal .lt-pair{font-size:11px}}
+.launch-terminal #launchTerminalRows{display:grid;gap:10px;margin:12px 0}.launch-terminal .lt-launch-card{background:linear-gradient(140deg,#24233b,#121427 72%);border:1px solid #89719c55;border-radius:12px;padding:11px;min-width:0;box-shadow:inset 0 1px #e7c7a818;position:relative}.launch-terminal .lt-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.launch-terminal .lt-id{background:#f7c48e18;border:1px solid #f7c48e38;color:#ffd5a0;border-radius:6px;display:inline-block;padding:4px 7px;font:800 12px/1.2 monospace}.launch-terminal .lt-proof a{display:inline-flex;align-items:center;min-height:36px;padding:6px 9px;border:1px solid #a5e4b750;border-radius:7px;text-decoration:none}.launch-terminal .lt-card-pair{display:grid;grid-template-columns:minmax(0,1.5fr) 24px minmax(0,1fr);align-items:center;gap:8px;padding-bottom:11px;border-bottom:1px solid #f8d8a32b}.launch-terminal .lt-card-pair>*{min-width:0}.launch-terminal .lt-token-wrap{flex-wrap:nowrap}.launch-terminal .lt-token-art{width:62px;height:62px;border-radius:13px}.launch-terminal .lt-pair-art{width:38px;height:38px;border-radius:10px}.launch-terminal .lt-token-text{overflow-wrap:anywhere}.launch-terminal .lt-token strong{font-size:17px}.launch-terminal .lt-token small,.launch-terminal .lt-quote small{display:block;font:500 11px/1.25 system-ui;color:#cdc3d7;margin-top:3px}.launch-terminal .lt-pair{font-size:15px}.launch-terminal .lt-quote-label{display:block;color:#d5bdab;font:700 10px/1.2 monospace;margin-bottom:6px}.launch-terminal .lt-card-arrow{text-align:center;color:#ffc989;font:800 23px/1.2 system-ui}.launch-terminal .lt-card-bottom{display:grid;gap:7px;padding-top:9px}.launch-terminal .lt-market-line{margin:0;min-width:0;padding:8px}.launch-terminal .lt-market-value{min-width:0}.launch-terminal .lt-market-value strong{font-size:15px}.launch-terminal .lt-spark{flex:1 1 100%;min-width:0;justify-content:space-between;gap:10px;padding:5px 8px}.launch-terminal .lt-spark svg{width:min(100%,190px);height:44px;flex:1 1 90px;min-width:0}.launch-terminal .lt-spark small{max-width:82px;flex:none}.launch-terminal .lt-ca-line{min-width:0}.launch-terminal .lt-copy{min-height:40px}@media(max-width:480px){.launch-terminal .lt-launch-card{padding:8px}.launch-terminal .lt-card-pair{grid-template-columns:minmax(0,1.5fr) 16px minmax(0,1fr);gap:4px}.launch-terminal .lt-token-art{width:42px;height:42px}.launch-terminal .lt-token-wrap{gap:5px;flex-wrap:wrap}.launch-terminal .lt-token strong{font-size:14px}.launch-terminal .lt-pair-art{width:29px;height:29px}.launch-terminal .lt-pair{font-size:13px}.launch-terminal .lt-card-arrow{font-size:18px}.launch-terminal .lt-market-value strong{font-size:13px}.launch-terminal .lt-spark svg{height:36px}}@media(prefers-reduced-motion:no-preference){.launch-terminal .lt-launch-card{animation:lt-card-arrive .32s ease-out both}@keyframes lt-card-arrive{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}}[data-decorative-motion=paused] .launch-terminal .lt-launch-card{animation:none!important}
  </style>
  <div class="lt-top"><b id="lt-label"><i class="lt-dot"></i>MAD / LAUNCH TERMINAL</b><span id="launchTerminalStatus" role="status">Checking archive…</span></div>
- <table aria-label="Verified MAD token launches and quote assets"><thead><tr><th scope="col">ID</th><th scope="col">TOKEN</th><th scope="col">PAIRED WITH</th><th scope="col">PROOF</th></tr></thead><tbody id="launchTerminalRows"></tbody></table><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending. Market data: GeckoTerminal, checked approximately every minute while open. FDV is fully diluted valuation, not market capitalization or earnings. Mini charts show available traded 5-minute USD closes in the past 24 hours, checked about every 3 minutes; quiet pools may have sparse history.</p>
+ <div id="launchTerminalRows" role="list" aria-label="Verified MAD token launches and quote assets"></div><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending. Market data: GeckoTerminal, checked approximately every minute while open. FDV is fully diluted valuation, not market capitalization or earnings. Mini charts show available traded 5-minute USD closes in the past 24 hours, checked about every 3 minutes; quiet pools may have sparse history.</p>
  </section>
  <details><summary style="cursor:pointer;font-weight:800;padding:12px 0;border-top:1px solid #32254344">RageSeed #001 · detailed evidence</summary>
  <h3>RageSeed <span style="color:#ac3021">#001</span></h3>
@@ -523,14 +538,13 @@ function show(tab){
  <p><a href="https://pump.fun/docs/fees" target="_blank" rel="noopener">Pump.fun fee documentation ↗</a></p>
  </details></details>`
  }else{
- sheet.innerHTML+='<h3>Holdings</h3><strong id="held" class="total"></strong><p id="solInfo"></p>'+
- '<dl><div><dt>SPL and Token-2022 accounts</dt><dd id="tokenCount"></dd></div></dl>'+
- '<p id="tokenInfo"></p><div id="tokens"></div><button id="refresh">Refresh balances ↻</button><p role="status" id="status"></p>'+
- '<p>Read-only Solana RPC. Block times are UTC. Checked means the time of the RPC read if block time is unavailable. Balances are separate from the earnings ledger. Incoming funds do not establish profit.</p>'
+ sheet.innerHTML='<div class="wv-viewhead"><span class="wv-kicker">SOLANA MAINNET · FINALIZED</span><h3>Holdings</h3></div><section class="wv-treasury-hero"><div class="wv-header-line"><span class="wv-kicker">NATIVE WALLET BALANCE</span><img src="/treasury-v5/assets/solana.svg" alt="Solana"></div><strong id="held"></strong><div class="wv-hero-tag">SOL · separate from earnings</div></section><div id="tokens"></div><button id="refresh">Refresh balances ↻</button><p role="status" id="status" class="wv-live-status"></p>'+
+ '<details class="wv-evidence"><summary>Balance sources &amp; technical details</summary><p id="solInfo"></p><dl><div><dt>SPL and Token-2022 accounts</dt><dd id="tokenCount"></dd></div></dl><p id="tokenInfo"></p><p>Read-only Solana RPC. Block times are UTC. Checked means the time of the RPC read if block time is unavailable. Balances are separate from the earnings ledger. Incoming funds do not establish profit.</p></details>'
  $('#refresh').onclick=refresh
  paint()
  }
  syncLedger()
+ restartWalletMotion(sheet)
 }
 const fallback = {slot:486595243,checked:1798374150,time:1798374150}
 let sol={...fallback,lamports:6643052302}
@@ -576,12 +590,24 @@ function holdingReviewTime(mint){
  return event?.time??verifiedLaunchTimes.get(mint)
 }
 function paintReviewClock(node,now=Math.floor(Date.now()/1000)){
- const started=Number(node.dataset.reviewStart)
- if(!Number.isSafeInteger(started)||started<=0||now<started){node.textContent='Review clock unavailable';return}
- const elapsed=now-started,day=Math.floor(elapsed/86400)+1,left=Math.max(0,reviewInterval-elapsed)
- if(!left){node.textContent=Math.floor(elapsed/86400)+' days elapsed · First review due';return}
- const minutes=Math.ceil(left/60),d=Math.floor(minutes/1440),h=Math.floor(minutes%1440/60),m=minutes%60
- node.textContent='Day '+day+'/7 · '+d+'d '+h+'h '+m+'m until first review'
+ const started=Number(node.dataset.reviewStart),target=node.querySelector('.hc-review-label')||node,rail=node.querySelector('.hc-rail');
+ if(!Number.isSafeInteger(started)||started<=0||now<started){target.textContent='Review clock unavailable';if(rail){rail.removeAttribute('aria-valuenow');rail.setAttribute('aria-valuetext','Review clock unavailable');[...rail.children].forEach(seg=>seg.style.setProperty('--fill','0%'))}return}
+ const elapsed=now-started,day=Math.floor(elapsed/86400)+1,left=Math.max(0,reviewInterval-elapsed);
+ const minutes=Math.ceil(left/60),d=Math.floor(minutes/1440),h=Math.floor(minutes%1440/60),m=minutes%60;
+ target.textContent=!left?Math.floor(elapsed/86400)+' days elapsed · First review due':'Day '+day+'/7 · '+d+'d '+h+'h '+m+'m until review';
+ if(rail){rail.setAttribute('aria-valuenow',Math.min(7,Math.floor(elapsed/86400)));rail.setAttribute('aria-valuetext',target.textContent);[...rail.children].forEach((seg,i)=>seg.style.setProperty('--fill',100*Math.min(1,Math.max(0,elapsed/86400-i))+'%'))}
+}
+const hcEl=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
+function formattedAccount(raw,dp){const parts=amount(raw,dp).split('.');return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',')+(parts[1]?'.'+parts[1]:'')}
+function holdingCard(a,start){
+ const known=launchPairProof.get(a.mint),card=hcEl('article','hc-card'),top=hcEl('div','hc-top'),art=hcEl('div','hc-art'),txt=hcEl('div','hc-title');card.dataset.holdingMint=a.mint;
+ if(known&&launchArt.has(a.mint)){const img=hcEl('img');img.src=launchArt.get(a.mint);img.alt=known.name+' artwork';img.decoding='async';img.width=76;img.height=76;img.addEventListener('error',()=>img.remove(),{once:true});art.append(img)}
+ txt.append(hcEl('span','hc-kicker','VERIFIED LAUNCH'),hcEl('b','hc-symbol',known?'$'+known.symbol:'Verified token'),hcEl('span','hc-name',known?.name||'Launch label pending'));top.append(art,txt);
+ const bal=hcEl('div','hc-balance');bal.append(hcEl('span','hc-kicker','TOKEN ACCOUNT BALANCE'),hcEl('b','hc-qty',formattedAccount(a.amount,a.decimals)),hcEl('span','hc-meta',label(tokensOK,tokens)));
+ const clock=hcEl('div','hc-review');clock.dataset.reviewStart=String(start);clock.title='First review is seven elapsed days after verified launch, not a sale timer.';
+ const rail=hcEl('div','hc-rail');rail.setAttribute('role','progressbar');rail.setAttribute('aria-label','Elapsed time to first seven-day review');rail.setAttribute('aria-valuemin','0');rail.setAttribute('aria-valuemax','7');for(let i=1;i<=7;i++){const seg=hcEl('span','hc-day');seg.setAttribute('aria-hidden','true');seg.append(hcEl('i'),hcEl('small',null,String(i)));rail.append(seg)}
+ clock.append(hcEl('span','hc-kicker','FIRST 7-DAY REVIEW'),hcEl('b','hc-review-label'),rail,hcEl('small','hc-review-note','Review only · no automatic sale'));paintReviewClock(clock);
+ const proof=hcEl('details','hc-proof');proof.open=[...document.querySelectorAll('#tokens [data-holding-mint]')].some(old=>old.dataset.holdingMint===a.mint&&old.querySelector('details')?.open);const mint=hcEl('code',null,a.mint);const link=hcEl('a',null,'Verify mint ↗');link.href='https://explorer.solana.com/address/'+a.mint;link.target='_blank';link.rel='noopener noreferrer';proof.append(hcEl('summary',null,'Technical evidence'),hcEl('div',null,a.program+' · '+meta(tokens)+' · Slots '+tokens.slots.join(' / ')),hcEl('div',null,'Finalized launch: '+stamp(start*1000)),mint,link);card.append(top,bal,clock,proof);return card;
 }
 function refreshReviewClocks(){
  if(view==='holdings'&&!document.hidden)document.querySelectorAll('#tokens [data-review-start]').forEach(node=>paintReviewClock(node))
@@ -603,6 +629,8 @@ function paint(){
  const tokenList=$('#tokens'),otherWasOpen=tokenList.querySelector('#otherAccounts')?.open===true
  const launchHoldings=[],otherAccounts=[]
  tokens.accounts.forEach(a=>{
+   const start=holdingReviewTime(a.mint)
+   if(Number.isSafeInteger(start)&&start>0&&!/^0+$/.test(a.amount)){launchHoldings.push({start,el:holdingCard(a,start)});return}
    const el=document.createElement('div')
    el.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #32254322;min-width:0;overflow-wrap:anywhere'
    const details=document.createElement('div')
@@ -635,13 +663,14 @@ function paint(){
    if(Number.isSafeInteger(reviewStart)&&reviewStart>0&&!/^0+$/.test(a.amount)){if(!known)name.textContent='Verified launch · label pending';launchHoldings.push({start:reviewStart,el})}
    else otherAccounts.push(el)
  })
- const heading=document.createElement('h4');heading.textContent='MAD launch holdings · '+launchHoldings.length;heading.style.cssText='margin:14px 0 5px;font:800 15px/1.3 system-ui;color:#5e362c'
+ const heading=document.createElement('h4');heading.className='wv-hold-heading';heading.textContent='MAD launch holdings · '+launchHoldings.length
  const otherDetails=document.createElement('details');otherDetails.id='otherAccounts';otherDetails.open=otherWasOpen
  otherDetails.style.cssText='margin:14px 0 12px;padding:8px 10px;border:1px solid #a891724d;border-radius:9px'
  const otherSummary=document.createElement('summary');otherSummary.textContent='Other wallet accounts · '+otherAccounts.length;otherSummary.style.cssText='cursor:pointer;font:750 13px/1.5 system-ui;color:#49342f'
  otherDetails.append(otherSummary,...otherAccounts)
  const empty=document.createElement('p');empty.textContent='No verified MAD launch holdings found in the displayed balance snapshot.'
- tokenList.replaceChildren(heading,...(launchHoldings.length?launchHoldings.sort((a,b)=>a.start-b.start).map(x=>x.el):[empty]),...(otherAccounts.length?[otherDetails]:[]))
+ const grid=document.createElement('div');grid.className='wv-hold-grid';grid.append(...(launchHoldings.length?launchHoldings.sort((a,b)=>a.start-b.start).map(x=>x.el):[empty]))
+ tokenList.replaceChildren(heading,grid,...(otherAccounts.length?[otherDetails]:[]))
  $('#refresh').disabled=!!pending || !active()
  $('#status').textContent=!active()?'Updates paused. Showing saved balances.':pending?'Checking finalized blocks…':
   [solOK&&fresh(sol)?'SOL verified.':'SOL unavailable. Showing last verified balance.',
