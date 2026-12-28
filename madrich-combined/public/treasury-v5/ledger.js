@@ -600,7 +600,9 @@ function paint(){
  $('#solInfo').textContent=meta(sol)+' · Slot '+sol.slot
  $('#tokenCount').textContent=tokens.accounts.length
  $('#tokenInfo').textContent=label(tokensOK,tokens)+' · '+meta(tokens)+' · Slots '+tokens.slots.join(' / ')
- $('#tokens').replaceChildren(...tokens.accounts.map(a=>{
+ const tokenList=$('#tokens'),otherWasOpen=tokenList.querySelector('#otherAccounts')?.open===true
+ const launchHoldings=[],otherAccounts=[]
+ tokens.accounts.forEach(a=>{
    const el=document.createElement('div')
    el.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #32254322;min-width:0;overflow-wrap:anywhere'
    const details=document.createElement('div')
@@ -630,8 +632,16 @@ function paint(){
    }
    if(unknownFrozen)details.append(document.createElement('br'),'Frozen at the first launch review. Third-party close authority. No value or earnings assigned.')
    el.append(details)
-   return el
- }))
+   if(Number.isSafeInteger(reviewStart)&&reviewStart>0&&!/^0+$/.test(a.amount)){if(!known)name.textContent='Verified launch · label pending';launchHoldings.push({start:reviewStart,el})}
+   else otherAccounts.push(el)
+ })
+ const heading=document.createElement('h4');heading.textContent='MAD launch holdings · '+launchHoldings.length;heading.style.cssText='margin:14px 0 5px;font:800 15px/1.3 system-ui;color:#5e362c'
+ const otherDetails=document.createElement('details');otherDetails.id='otherAccounts';otherDetails.open=otherWasOpen
+ otherDetails.style.cssText='margin:14px 0 12px;padding:8px 10px;border:1px solid #a891724d;border-radius:9px'
+ const otherSummary=document.createElement('summary');otherSummary.textContent='Other wallet accounts · '+otherAccounts.length;otherSummary.style.cssText='cursor:pointer;font:750 13px/1.5 system-ui;color:#49342f'
+ otherDetails.append(otherSummary,...otherAccounts)
+ const empty=document.createElement('p');empty.textContent='No verified MAD launch holdings found in the displayed balance snapshot.'
+ tokenList.replaceChildren(heading,...(launchHoldings.length?launchHoldings.sort((a,b)=>a.start-b.start).map(x=>x.el):[empty]),...(otherAccounts.length?[otherDetails]:[]))
  $('#refresh').disabled=!!pending || !active()
  $('#status').textContent=!active()?'Updates paused. Showing saved balances.':pending?'Checking finalized blocks…':
   [solOK&&fresh(sol)?'SOL verified.':'SOL unavailable. Showing last verified balance.',
