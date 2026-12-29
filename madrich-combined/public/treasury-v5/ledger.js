@@ -381,7 +381,27 @@ function paintLaunchTerminal(){
  paintLaunchMarket();paintUnified();refreshLaunchMarket(rows);refreshScorecard();vault.scrollTop=oldScroll;if(focusMint)document.getElementById('launch-trigger-'+focusMint)?.focus({preventScroll:true})
 }
 
+function paintHQWall(){
+ const grid=$('#hqWallGrid'),status=$('#hqWallStatus');if(!grid||!status)return;
+ const rows=scoreRows(),latest=rows.slice(-6).reverse(),key=JSON.stringify(latest.map(r=>[r.mint,r.signature]));
+ status.textContent=rows.length+' verified launches · '+(accepted.length?'public archive':'saved verified baseline')+' · partial coverage';
+ if(grid.dataset.key===key)return;grid.dataset.key=key;grid.replaceChildren();
+ for(const row of latest){const known=launchPairProof.get(row.mint),x=known?.signature===row.signature?known:null,card=document.createElement('button');card.type='button';card.className='hq-plaque';card.setAttribute('aria-label','Open launch '+(x?.name||row.mint)+' in treasury');
+ const frame=document.createElement('span'),meta=document.createElement('span'),label=document.createElement('strong'),sub=document.createElement('small'),index=document.createElement('small'),arrow=document.createElement('span');
+ frame.className='hq-plaque-art';if(x&&launchArt.has(row.mint)){const img=document.createElement('img');img.src=launchArt.get(row.mint);img.alt='';img.width=96;img.height=96;img.loading='lazy';img.decoding='async';img.onerror=()=>img.remove();frame.append(img)}else frame.textContent='◇';
+ meta.className='hq-plaque-meta';label.textContent=x?'$'+x.symbol:row.mint.slice(0,5)+'…'+row.mint.slice(-5);sub.textContent=x?'Paired '+x.quote:'Pair pending';index.className='hq-plaque-index';index.textContent='RECORD '+String(rows.indexOf(row)+1).padStart(3,'0');arrow.className='hq-plaque-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
+ meta.append(index,label,sub);card.append(frame,meta,arrow);card.onclick=()=>openHQLaunch(row.mint,card);const item=document.createElement('div');item.className='hq-plaque-item';item.setAttribute('role','listitem');item.append(card);grid.append(item)}
+}
+let hqTrigger=null;
+function openHQLaunch(mint,trigger){
+ hqTrigger=trigger||null;
+ if(!vault.open)$('#open').click();
+ show('launches');
+ if(mint){const header=document.getElementById('launch-trigger-'+mint),card=header?.closest('.lt-launch-card');if(card){setLaunchExpanded(card,true);header.focus({preventScroll:true});header.scrollIntoView({block:'nearest',behavior:'instant'});return}}
+ $('nav [data-tab=launches]')?.focus({preventScroll:true});
+}
 function syncLedger(){
+ paintHQWall()
  if(view==='overview'&&!$('#sharedSOL'))return
  if(view==='overview'||view==='performance'){period();return}
  if(!$('#summary'))return
@@ -1134,3 +1154,4 @@ function bindCopy(button,field){
 }
 bindCopy($('#copy'),$('#address'))
 bindCopy($('#copyMint'),$('#mint'))
+const hqAll=$('#hqAllLaunches');if(hqAll)hqAll.onclick=()=>openHQLaunch(null,hqAll);const hqHeader=$('#hqHeaderVault');if(hqHeader)hqHeader.onclick=()=>{hqTrigger=hqHeader;if(!vault.open)$('#open').click()};vault.addEventListener('close',()=>{if(hqTrigger){hqTrigger.focus({preventScroll:true});hqTrigger=null}});paintHQWall()

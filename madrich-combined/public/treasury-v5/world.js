@@ -20,30 +20,12 @@ function resize(){
 resize();new ResizeObserver(resize).observe(stage)
 const {sin,cos,PI}=Math
 function background(t){
- const c=colors[palette],g=ctx
- g.clearRect(0,0,w,h)
- let seed=38
- function rnd(){return (seed=seed*16807%2147483647)/2147483647}
- for(let i=0;i<135;i++){
- const x=rnd()*w,y=rnd()*h*.76,r=rnd()*1.6+.3
- g.fillStyle='#fffade';g.globalAlpha=.65+.3*sin(i+t);g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()
- }
+ const g=ctx;g.clearRect(0,0,w,h);
+ // Transparent chamber atmosphere: no artificial landscape hiding the HQ architecture.
+ const glow=g.createRadialGradient(w*.5,h*.69,0,w*.5,h*.69,Math.max(w,h)*.43);glow.addColorStop(0,'#ffc47c18');glow.addColorStop(1,'#ffc47c00');g.fillStyle=glow;g.fillRect(0,0,w,h);
+ let seed=83;function rnd(){return (seed=seed*16807%2147483647)/2147483647}
+ for(let i=0;i<34;i++){const x=rnd()*w,y=rnd()*h*.78,r=rnd()*1.2+.25;g.fillStyle='#ffe2b1';g.globalAlpha=.18+.12*(1+sin(i+t*.7));g.beginPath();g.arc(x,y,r,0,PI*2);g.fill()}
  g.globalAlpha=1
- for(let j=0;j<4;j++){
- const base=h*(.68+j*.07),step=w/38
- g.beginPath();g.moveTo(-w,h)
- for(let i=-6;i<=45;i++){
- const x=step*i+sin(turn)*step*(j+1),y=base-h*(rnd()*.1+.18*Math.pow(Math.abs(i/19-1),2)+.038*sin(i*.6+j))
- g.lineTo(x,y)
- }
- g.lineTo(2*w,h);g.closePath()
- let grad=g.createLinearGradient(0,base-.27*h,0,base+.04*h)
- grad.addColorStop(0,j<2?c[3]:c[4]);grad.addColorStop(1,j<2?c[2]:'#100f28');g.fillStyle=grad;g.fill()
- }
- for(let i=0;i<26;i++){
- let x=rnd()*w,y=h*(.92-rnd()*.3)-t*9%(h*.14)
- g.fillStyle=c[5];g.fillRect(x,y,2,4)
- }
 }
 let expanded=false,split=0,flipStart=-3,from=0,target=0
 function label(){
