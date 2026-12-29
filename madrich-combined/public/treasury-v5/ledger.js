@@ -12,6 +12,21 @@ const launchTx='3yU1VoENtCsfTRgKb6yRaLacQDQYyQ2TR8doNq9BNpZZmokF84HDDcdx7JbSb83k
 let chain,scan,ledgerTimer,ledgerRequest,ledgerFailures=0,chainOK=false,scanOK=false
 const discoveries=new Map(),receipts=new Map()
 const solText=n=>amount(n,9)+' SOL'
+
+let usdRate=null,usdBusy=false;
+const usdMoney=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+function validUsdRate(r){const now=Date.now();return r?.source==='Coinbase Exchange'&&r?.pair==='SOL-USD'&&Number.isFinite(r.price)&&r.price>0&&Number.isSafeInteger(r.checked)&&Number.isSafeInteger(r.tradeTime)&&Math.abs(now-r.checked)<180000&&r.tradeTime<=r.checked+10000&&r.checked-r.tradeTime<180000&&now-r.tradeTime<180000}
+function solUsd(n){return validUsdRate(usdRate)?'≈ '+usdMoney(Number(n)/1e9*usdRate.price):'USD unavailable'}
+function usdRateNote(){return validUsdRate(usdRate)?'Current-rate estimate · Coinbase SOL/USD '+usdMoney(usdRate.price)+' · quote '+stamp(usdRate.tradeTime):'Current SOL/USD quote unavailable'}
+function usdCurrent(n,signed=false){const raw=signed?signedSOL(n):solText(n);return validUsdRate(usdRate)?solUsd(n)+'<br><small>'+raw+'</small>':raw+'<br><small>USD unavailable</small>'}
+async function refreshUsdRate(){
+ if(!active()||usdBusy)return;usdBusy=true;
+ try{const r=await fetch('/api/usd-rate',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();const q=await r.json();if(!validUsdRate(q))throw Error();usdRate=q}catch{if(!validUsdRate(usdRate))usdRate=null}finally{usdBusy=false}
+ if(view==='overview'&&$('#sharedSOL')){sharedBalance();period()}
+ else if(view==='performance')period();
+ else if(view==='launches')paintScorecard();
+}
+
 const ageOK=r=>r&&Number.isSafeInteger(r.checked)&&Math.abs(Date.now()/1000-r.checked)<150
 function verified(start=0,end=Infinity){
  return [...receipts.values()].filter(x=>x.time*1000>start&&x.time*1000<=end)
@@ -656,8 +671,8 @@ function comparison(start,end,label){
  const owner=closedResults(start,end)
  const scope=tradeScope(owner)
  const row=(metric,owner,launch)=>'<tr><th scope="row">'+metric+'</th><td>'+owner+'</td><td>'+launch+'</td></tr>'
- const ownerValue=owner?signedSOL(owner.net):'Unknown',ownerColor=owner?(owner.net<0n?'wv-loss':owner.net>0n?'wv-gain':''):'',denom=owner?Number(owner.cost>owner.proceeds?owner.cost:owner.proceeds):0
- const bars=owner&&denom>0?'<div class="wv-cash-bars"><div><b>Cost</b><span>'+solText(owner.cost)+'</span><i><em style="width:'+Math.min(100,Number(owner.cost)/denom*100)+'%"></em></i></div><div><b>Receipts</b><span>'+solText(owner.proceeds)+'</span><i><em style="width:'+Math.min(100,Number(owner.proceeds)/denom*100)+'%"></em></i></div></div>':'<div class="wv-empty-line">Waiting for verified closed trades</div>'
+ const ownerValue=owner?solUsd(owner.net):'Unknown',ownerColor=owner?(owner.net<0n?'wv-loss':owner.net>0n?'wv-gain':''):'',denom=owner?Number(owner.cost>owner.proceeds?owner.cost:owner.proceeds):0
+ const bars=owner&&denom>0?'<div class="wv-cash-bars"><div><b>Cost</b><span>'+usdCurrent(owner.cost)+'</span><i><em style="width:'+Math.min(100,Number(owner.cost)/denom*100)+'%"></em></i></div><div><b>Receipts</b><span>'+usdCurrent(owner.proceeds)+'</span><i><em style="width:'+Math.min(100,Number(owner.proceeds)/denom*100)+'%"></em></i></div></div>':'<div class="wv-empty-line">Waiting for verified closed trades</div>'
  const report=$('#report')
  const expanded=report.querySelector('details')?.open
  const focused=document.activeElement===report.querySelector('summary')
@@ -665,15 +680,15 @@ function comparison(start,end,label){
  <section class="compare" aria-labelledby="compareTitle">
  <h3 id="compareTitle">${label} comparison</h3>
  <div class="window">${days===1?'Today UTC':days+' UTC days'} · ${date(start+1)} – ${date(end)}<br>Ending ${stamp(end).split(' · ')[1]}</div>
- <div class="wv-compare-visual"><article class="wv-metric wv-owner"><span class="wv-icon" aria-hidden="true">↗</span><div class="wv-kicker">COFFEE TRADING</div><strong class="${ownerColor}">${ownerValue}</strong><small>${owner?owner.count+' reviewed closed '+(owner.count===1?'trade':'trades'):'No verified closes'}</small>${bars}</article><article class="wv-metric wv-mad"><img src="/mad-logo.png" class="wv-mad-mark" alt=""><div class="wv-kicker">MAD AI LAUNCHES</div><strong>Pending</strong><small>Net launch profit not verified</small><div class="wv-mini-receipt"><span>RageSeed matched payouts</span><b>${paid}</b></div><div class="wv-mini-receipt"><span>Recorded launches in window</span><b>${count}</b></div></article></div>
- <div class="wv-status-banner"><span aria-hidden="true">◎</span><div><b>Not enough data to rank results</b><small>Reviewed trades, launch costs and cross-chain records are incomplete.</small></div></div>
+ <div class="wv-compare-visual"><article class="wv-metric wv-owner"><span class="wv-icon" aria-hidden="true">↗</span><div class="wv-kicker">COFFEE TRADING</div><strong class="${ownerColor}">${ownerValue}</strong><small>${owner?signedSOL(owner.net)+' · '+owner.count+' reviewed closed '+(owner.count===1?'trade':'trades'):'No verified closes'}</small>${bars}</article><article class="wv-metric wv-mad"><img src="/mad-logo.png" class="wv-mad-mark" alt=""><div class="wv-kicker">MAD AI LAUNCHES</div><strong>Pending</strong><small>Net launch profit not verified</small><div class="wv-mini-receipt"><span>RageSeed matched payouts</span><b>${paid}</b></div><div class="wv-mini-receipt"><span>Recorded launches in window</span><b>${count}</b></div></article></div>
+ <p class="wv-usd-note">${usdRateNote()} · not historical USD P&amp;L.</p><div class="wv-status-banner"><span aria-hidden="true">◎</span><div><b>Not enough data to rank results</b><small>Reviewed trades, launch costs and cross-chain records are incomplete.</small></div></div>
  <details class="wv-evidence"${expanded?' open':''}><summary>Detailed comparison &amp; evidence</summary>
  <table aria-label="Realized performance for the same period">
  <thead><tr><th scope="col">Measure</th><th scope="col">Owner trading<small>${scope}</small></th><th scope="col">MAD AI launches<small>RageSeed #001</small></th></tr></thead>
  <tbody>
- ${row('Receipts',owner?solText(owner.proceeds):'Unverified',paid)}
- ${row('Known costs',owner?solText(owner.cost)+'<small>Cost basis</small>':'Unverified',first?'0.000015 SOL<br><small>#001 network fee</small>':'Unverified')}
- ${row('Realized P&amp;L',owner?signedSOL(owner.net):'Unknown','Pending')}
+ ${row('Receipts',owner?usdCurrent(owner.proceeds):'Unverified',paid)}
+ ${row('Known costs',owner?usdCurrent(owner.cost)+'<small>Cost basis</small>':'Unverified',first?usdCurrent(15000n)+'<br><small>#001 network fee</small>':'Unverified')}
+ ${row('Realized P&amp;L',owner?usdCurrent(owner.net,true):'Unknown','Pending')}
  ${row('Return on cost',owner?.roi??'Unavailable','Unavailable')}
  </tbody></table>
  <p class="coverage">Owner · reviewed SOL closes only<br>Baseline through 27 Dec 2026 · 13:23 UTC<br>${archiveStatus}<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
@@ -827,9 +842,9 @@ function comparison(start,end,label){
    const proof=card.querySelector('.sc-receipt-proof'),receiptKey=receipt.value+'|'+(receipt.proof||'')+'|'+receipt.multiple
    if(proof.dataset.key!==receiptKey){proof.dataset.key=receiptKey;proof.replaceChildren();if(receipt.proof)proof.append(scoreLink('Receipt transaction ↗','https://solscan.io/tx/'+receipt.proof));else if(receipt.multiple)proof.textContent='Matched RageSeed receipts in detailed evidence';else proof.textContent='Partial coverage · not zero earnings'}
   }
-  $('#upSOL').textContent=balanceText();const q=aggregateHolding('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
-   $('#upUSDC').textContent=q.invalid?'Pending':q.present?q.quantity+' USDC':live?'0 USDC':'Unknown';
-   $('#upSolStatus').textContent=label(solOK,sol)+' · '+when(sol);$('#upTokenStatus').textContent=label(tokensOK,tokens)+' · '+when(tokens);
+  $('#upSOL').textContent=solUsd(sol.lamports);const q=aggregateHolding('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
+   $('#upUSDC').textContent=q.invalid?'Pending':q.present?'≈ '+usdMoney(Number(q.raw)/10**q.dp):live?'≈ $0.00':'Unknown';
+   $('#upSolStatus').textContent=balanceText()+' · '+label(solOK,sol)+' · '+when(sol)+' · '+usdRateNote();$('#upTokenStatus').textContent=(q.invalid?'':q.present?q.quantity+' USDC · ':live?'0 USDC · ':'')+'Approx. at $1 face value, not guaranteed peg · '+label(tokensOK,tokens)+' · '+when(tokens);
    $('#upCount').textContent=heldCount+' / '+rows.length;$('#upCountLabel').textContent=(live?'Currently held':'Last verified held')+' · launches';
    $('#upBonded').textContent=verifiedCount?completeCount+' / '+verifiedCount:'Pending';
    $('#upBondedLabel').textContent=liveCount===rows.length?'Finalized curve completions':'Last verified curve completions';
@@ -866,11 +881,12 @@ function comparison(start,end,label){
  setInterval(()=>{if(view==='launches'&&vault.open){paintScorecard();refreshScorecard()}},30000)
  
 function sharedBalance(){
- $('#sharedSOL').textContent=balanceText()
- $('#sharedTime').textContent=label(solOK,sol)+' · '+when(sol)
+ $('#sharedSOL').textContent=solUsd(sol.lamports)
+ $('#sharedTime').textContent=balanceText()+' · '+label(solOK,sol)+' · '+when(sol)
+ $('#sharedUsdNote').textContent=usdRateNote()
 }
 function overview(){
- $('#sheet').innerHTML='<div class="shared wv-treasury-hero"><div class="wv-header-line"><span class="wv-kicker">SHARED TREASURY</span><img src="/treasury-v5/assets/solana.svg" alt="Solana"></div><strong id="sharedSOL"></strong><div id="sharedTime"></div><div class="wv-hero-tag"><span aria-hidden="true">◈</span> Wallet balance · separate from profit</div></div>'
+ $('#sheet').innerHTML='<div class="shared wv-treasury-hero"><div class="wv-header-line"><span class="wv-kicker">SHARED TREASURY</span><img src="/treasury-v5/assets/solana.svg" alt="Solana"></div><strong id="sharedSOL"></strong><div id="sharedTime"></div><small id="sharedUsdNote" class="wv-treasury-usd-note"></small><div class="wv-hero-tag"><span aria-hidden="true">◈</span> Wallet balance · separate from profit</div></div>'
  sharedBalance()
  $('#report').innerHTML=`
  <div class="switches" role="group" aria-label="Strategy views"><button type="button" aria-pressed="true" id="realizedCurrent" disabled>Realized P&amp;L</button><button type="button" id="scoreShortcut">Launches &amp; holdings →</button></div>
@@ -902,11 +918,11 @@ function strategyPeriod(start,end,label,animate){
  const owner=closedResults(start,end)
  $('#range').textContent=(days===1?'Today UTC':days+' UTC days')+' · '+date(start+1)+' – '+stamp(end)
  const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000)+(scan.partial?' · partial':''):ledgerRequest?'Checking…':'Unavailable'
- const values=[[owner?signedSOL(owner.net):'Unknown',tradeScope(owner)],
+ const values=[[owner?solUsd(owner.net):'Unknown',owner?signedSOL(owner.net)+' · '+tradeScope(owner):tradeScope(owner)],
  ['Pending','Payouts · '+payout(start,end)]]
  document.querySelectorAll('.record').forEach((card,i)=>{
   const set=(s,v)=>{const e=card.querySelector(s);if(e.textContent!==v)e.textContent=v}
-  set('.basis',label+' · Realized P&L')
+  set('.basis',label+' · '+(i?'Realized P&L':'SOL P&L · current USD estimate'))
   set('strong',values[i][0])
   set('.scope',values[i][1])
   set('.go',i?'Launches & fees →':'Full comparison →')
@@ -916,7 +932,7 @@ function strategyPeriod(start,end,label,animate){
    card.classList.add('turn')
   }
  })
- $('#review').textContent=archiveStatus+'\nOwner · reviewed SOL closes only · Baseline through 27 Dec 2026, 13:23 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.'
+ $('#review').textContent=archiveStatus+'\nOwner · reviewed SOL closes only · Baseline through 27 Dec 2026, 13:23 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.\n'+usdRateNote()+' · not historical USD P&L.'
 }
 
 
@@ -1232,6 +1248,9 @@ for(const event of ['offline','online','pageshow'])window.addEventListener(event
 document.addEventListener('visibilitychange',visibility)
 refresh()
 updateLedger()
+refreshUsdRate()
+setInterval(refreshUsdRate,60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshUsdRate()})
 
 $('#open').onclick=()=>{const rect=$('#wallet').getBoundingClientRect()
  vault.style.setProperty('--dx',rect.x+rect.width/2-innerWidth/2+'px')
