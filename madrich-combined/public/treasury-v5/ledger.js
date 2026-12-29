@@ -267,20 +267,19 @@ async function refreshLaunchMarket(rows){
 }
 function paintLaunchTerminal(){
  const target=$('#launchTerminalRows');if(!target)return
- const rows=accepted.filter(e=>e.type==='launch').slice().sort((a,b)=>a.slot-b.slot)
- if(!rows.length)rows.push({mint:rage,signature:launchTx,time:1798373908,slot:486594130})
+ const rows=scoreRows()
  const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el}
  const short=s=>s.slice(0,5)+'…'+s.slice(-5)
  const artwork=(src,cls)=>{if(!src)return null;const img=create('img',cls);img.src=src;img.alt='';img.decoding='async';img.addEventListener('error',()=>{img.hidden=true},{once:true});return img}
  const rowKey=JSON.stringify(rows.map(r=>[r.mint,r.signature]))
  const msg=$('#launchTerminalStatus')
  msg.textContent=rows.length+' finalized launch'+(rows.length===1?'':'es')+' · '+(accepted.length?'archive':'verified baseline')+' · partial coverage'
- if(target.dataset.key===rowKey){paintLaunchMarket();refreshLaunchMarket(rows);return}
+ if(target.dataset.key===rowKey){paintLaunchMarket();paintUnified();refreshLaunchMarket(rows);refreshScorecard();return}
  target.dataset.key=rowKey
  target.replaceChildren()
  rows.forEach((r,i)=>{
   const x=launchPairProof.get(r.mint),known=x?.signature===r.signature?x:null
-  const tr=create('article','lt-launch-card');tr.setAttribute('role','listitem')
+  const tr=create('article','lt-launch-card');tr.setAttribute('role','listitem');tr.dataset.mint=r.mint
   const top=create('div','lt-card-top')
   const id=create('div','lt-id','#'+String(i+1).padStart(3,'0'))
   const token=create('div','lt-token'),name=create('strong',null,known?String.fromCharCode(36)+known.symbol:short(r.mint))
@@ -297,15 +296,13 @@ function paintLaunchTerminal(){
   const cell=create('div','lt-card-bottom')
   const box=create('div','lt-ca-line'),label=create('span','lt-ca-label','CA'),field=create('code','lt-ca-code',r.mint),copy=create('button','lt-copy','Copy CA')
   copy.type='button';copy.setAttribute('aria-label','Copy contract address for '+(known?.name||short(r.mint)));copy.setAttribute('aria-live','polite')
-  bindCopy(copy,field);box.append(label,field,copy);const market=create('div','lt-market-line');market.dataset.mint=r.mint;cell.append(market,box);tr.append(cell)
+  bindCopy(copy,field);box.append(label,field,copy);const market=create('div','lt-market-line');market.dataset.mint=r.mint;cell.append(unifiedHolding(),market,unifiedMilestones(r),box);tr.append(cell)
  })
- paintLaunchMarket();refreshLaunchMarket(rows)
+ paintLaunchMarket();paintUnified();refreshLaunchMarket(rows);refreshScorecard()
 }
 
 function syncLedger(){
- if(view==='holdings')return
  if(view==='overview'&&!$('#sharedSOL'))return
- if(view==='predictions'){paintScorecard();refreshScorecard();return}
  if(view==='overview'||view==='performance'){period();return}
  if(!$('#summary'))return
  const current=scanOK&&ageOK(scan)
@@ -555,13 +552,6 @@ function comparison(start,end,label){
  }
  function scoreEl(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el}
  function scoreLink(txt,url){const a=scoreEl('a',null,txt);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
- function scoreShell(){
-  const shell=scoreEl('section');shell.id='scoreView';shell.setAttribute('aria-label','Launch scorecard')
-  shell.innerHTML='<div class="sc-hero"><span class="sc-kicker">MAD AI · Launch scorecard</span><h3 class="sc-heading">Launch progress</h3><div class="sc-sub">Actual on-chain milestones and verified receipts, not price predictions.</div><div class="sc-summary"><div><div id="scCount" class="sc-count">—</div><div id="scCountLabel" class="sc-sub">Bonding curve completions</div></div><button type="button" class="sc-refresh" id="scRefresh">Refresh ↻</button></div><p class="sc-status" id="scStatus" role="status">Checking…</p></div><div class="sc-grid" id="scGrid" role="list" aria-label="Verified launch scorecards"></div><details class="sc-method"><summary>How progress and receipts are verified</summary><p>Bonding progress is the original real token reserve minus the current real token reserve, divided by the original reserve. Each denominator is taken from that launch’s finalized CreateEvent (793,100,000 tokens for the 13 verified launches). A complete flag, not a high percentage, establishes curve completion. Completion does not prove migrated trading liquidity. Saved readings are labeled and may be outdated; missing data is unknown. Seven-day clocks are review reminders only and do not imply a holding or automatic sale. Reward receipts are matched payments in their actual quote units; this partial ledger is not a guarantee of earnings, an investment return or a USD conversion.</p><a href="https://github.com/pump-fun/pump-public-docs/blob/main/idl/pump.json" target="_blank" rel="noopener noreferrer">Pump account definition ↗</a> · <a href="/treasury-v5/archive.json" target="_blank" rel="noopener noreferrer">Public archive ↗</a></details><p class="sc-detail">Current read-only Solana account checks every minute while open. New launches without a verified curve mapping show pending.</p>'
-  $('#sheet').append(shell)
-  $('#scRefresh').onclick=()=>refreshScorecard(true)
-  paintScorecard();refreshScorecard(true)
- }
  function scoreCard(row,index){
   const p=scoreProof(row),known=launchPairProof.get(row.mint)
   const x=known?.signature===row.signature?known:null
@@ -579,10 +569,29 @@ function comparison(start,end,label){
   const proof=scoreEl('div','sc-proof');proof.append(scoreLink('Launch proof ↗','https://solscan.io/tx/'+row.signature));if(p)proof.append(scoreLink('Curve proof ↗','https://explorer.solana.com/address/'+p.curve))
   card.append(review,receipt,proof);return card
  }
+
+ function unifiedHolding(){
+  const box=scoreEl('div','up-holding');box.append(scoreEl('span','up-kicker','TREASURY HOLDING'),scoreEl('strong','up-quantity','Checking…'),scoreEl('span','up-meta up-balance-meta'));return box
+ }
+ function unifiedMilestones(row){
+  const card=scoreCard(row,0),top=card.querySelector('.sc-card-top'),state=top.querySelector('.sc-state');state.className='sc-state up-meta';top.remove();
+  card.className='up-milestones';card.removeAttribute('role');card.querySelector('.sc-proof a')?.remove();card.querySelector('.sc-progress').append(state);
+  const review=card.querySelector('.sc-review');review.classList.add('hc-review');review.dataset.reviewStart=String(row.time);
+  const rail=scoreEl('div','hc-rail');rail.setAttribute('role','progressbar');rail.setAttribute('aria-label','Elapsed time to first seven-day review');rail.setAttribute('aria-valuemin','0');rail.setAttribute('aria-valuemax','7');
+  for(let i=1;i<=7;i++){const seg=scoreEl('span','hc-day');seg.setAttribute('aria-hidden','true');seg.append(scoreEl('i'),scoreEl('small',null,String(i)));rail.append(seg)}
+  review.querySelector('.sc-clock').classList.add('hc-review-label');review.append(rail,scoreEl('span','up-meta up-review-note'));
+  return card
+ }
+ function aggregateHolding(mint){
+  const accounts=tokens.accounts.filter(a=>a.mint===mint);if(!accounts.length)return {present:false};
+  const dp=accounts[0].decimals;if(accounts.some(a=>a.decimals!==dp))return {present:true,invalid:true};
+  const raw=accounts.reduce((sum,a)=>sum+BigInt(a.amount),0n);return {present:true,raw,dp,quantity:formattedAccount(raw,dp)}
+ }
+ function paintUnified(){paintScorecard()}
  function paintScorecard(){
-  const grid=$('#scGrid');if(!grid||view!=='predictions')return
+  const grid=$('#launchTerminalRows');if(!grid||view!=='launches')return
   const rows=scoreRows(),key=JSON.stringify(rows.map(r=>[r.mint,r.signature]))
-  if(grid.dataset.key!==key){grid.dataset.key=key;grid.replaceChildren(...rows.map(scoreCard))}
+  if(!$('#upSOL'))return;const live=tokensOK&&fresh(tokens)&&active()&&!pending;let heldCount=0
   let verifiedCount=0,completeCount=0,liveCount=0
   const now=Math.floor(Date.now()/1000)
   for(const r of rows){
@@ -594,19 +603,30 @@ function comparison(start,end,label){
    v.textContent=nice;bar.hidden=pct===null;if(pct!==null){bar.value=pct;bar.setAttribute('aria-valuetext',nice)}
    card.querySelector('.sc-state').textContent=!p?'Curve mapping pending':pct===null?'Curve unavailable':s.complete?'Curve complete':s.holderRewards?'Curve open · Holder Rewards':'Curve open · Rewards mode not verified'
    card.querySelector('.sc-checked').textContent=scoreStatus(pct===null?null:s)
-   const elapsed=now-r.time,left=Math.max(0,604800-elapsed),mins=Math.ceil(left/60)
-   const clock=card.querySelector('.sc-clock');clock.textContent=elapsed<0?'Review clock pending':left===0?'First review due · no auto sale':'Day '+(Math.floor(elapsed/86400)+1)+'/7 · '+Math.floor(mins/1440)+'d '+Math.floor(mins%1440/60)+'h '+mins%60+'m left'
+   const holding=aggregateHolding(r.mint),positive=holding.present&&!holding.invalid&&holding.raw>0n;
+   if(positive)heldCount++;card.dataset.held=String(positive);card.dataset.balanceCurrent=String(live);
+   card.querySelector('.up-quantity').textContent=holding.invalid?'Balance pending':positive?holding.quantity+' tokens':live?'Not currently held':'Holding unknown';
+   card.querySelector('.up-balance-meta').textContent=positive?(live?'Held · Finalized':'Last verified holding · not current')+' · '+when(tokens):live?'Finalized token accounts · '+when(tokens):'No current finalized balance available';
+   const review=card.querySelector('.sc-review'),clock=review.querySelector('.sc-clock'),rail=review.querySelector('.hc-rail'),note=review.querySelector('.up-review-note');
+   rail.hidden=!positive;if(positive){paintReviewClock(review);note.textContent=(live?'':'Saved holding · ')+(s&&pct!==null&&s.complete?'Bonded · hold policy; no automatic sale':'Review only · no automatic sale')}else {clock.textContent=live&&!holding.invalid?'Not held · no active review':'Review status unknown';note.textContent=''}
    const receipt=scoreReceipt(r.mint),value=card.querySelector('.sc-receipt');value.textContent=receipt.value
    const proof=card.querySelector('.sc-receipt-proof'),receiptKey=receipt.value+'|'+(receipt.proof||'')+'|'+receipt.multiple
-   if(proof.dataset.key!==receiptKey){proof.dataset.key=receiptKey;proof.replaceChildren();if(receipt.proof)proof.append(scoreLink('Receipt transaction ↗','https://solscan.io/tx/'+receipt.proof));else if(receipt.multiple)proof.textContent='Matched RageSeed receipts in Launches & fees';else proof.textContent='Partial coverage · not zero earnings'}
+   if(proof.dataset.key!==receiptKey){proof.dataset.key=receiptKey;proof.replaceChildren();if(receipt.proof)proof.append(scoreLink('Receipt transaction ↗','https://solscan.io/tx/'+receipt.proof));else if(receipt.multiple)proof.textContent='Matched RageSeed receipts in detailed evidence';else proof.textContent='Partial coverage · not zero earnings'}
   }
-  $('#scCount').textContent=verifiedCount?completeCount+' / '+verifiedCount:'Pending'
-  $('#scCountLabel').textContent=verifiedCount?(liveCount===rows.length?'Finalized curve completions':'Last verified curve completions'):'Curve completions unavailable'
-  $('#scStatus').textContent=rows.length+' verified launches · '+verifiedCount+' verified curve readings · '+(scoreBusy?'Checking…':!active()?'Updates paused':liveCount===rows.length?'Current finalized readings':scoreFailed?'RPC unavailable · saved readings':'Saved readings; pending current check')
-  $('#scRefresh').disabled=scoreBusy||!active()
+  $('#upSOL').textContent=balanceText();const q=aggregateHolding('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
+   $('#upUSDC').textContent=q.invalid?'Pending':q.present?q.quantity+' USDC':live?'0 USDC':'Unknown';
+   $('#upSolStatus').textContent=label(solOK,sol)+' · '+when(sol);$('#upTokenStatus').textContent=label(tokensOK,tokens)+' · '+when(tokens);
+   $('#upCount').textContent=heldCount+' / '+rows.length;$('#upCountLabel').textContent=(live?'Currently held':'Last verified held')+' · launches';
+   $('#upBonded').textContent=verifiedCount?completeCount+' / '+verifiedCount:'Pending';
+   $('#upBondedLabel').textContent=liveCount===rows.length?'Finalized curve completions':'Last verified curve completions';
+   $('#upCurveStatus').textContent=rows.length+' verified launches · '+verifiedCount+' verified curve readings · '+(scoreBusy?'Checking…':!active()?'Updates paused':liveCount===rows.length?'Current finalized readings':scoreFailed?'RPC unavailable · saved readings':'Saved readings; pending current check');
+   $('#upRefresh').disabled=!!pending||scoreBusy||!active();
+   const others=$('#upOther'),launchMints=new Set(rows.map(r=>r.mint)),accounts=tokens.accounts.filter(a=>!launchMints.has(a.mint)),accountKey=JSON.stringify(accounts);
+   $('#upOtherSummary').textContent='Other wallet accounts · '+accounts.length;
+   if(others.dataset.key!==accountKey){others.dataset.key=accountKey;others.replaceChildren();for(const a of accounts){const el=scoreEl('div','up-other-row');el.append(scoreEl('strong',null,formattedAccount(a.amount,a.decimals)+' · '+a.program),scoreEl('code',null,a.mint),scoreLink('Verify mint ↗','https://explorer.solana.com/address/'+a.mint));others.append(el)}}
  }
  async function refreshScorecard(force=false){
-  if(view!=='predictions'||!vault.open||!active()||scoreBusy||(!force&&Date.now()-scoreAttempt<55000))return
+  if(view!=='launches'||!vault.open||!active()||scoreBusy||(!force&&Date.now()-scoreAttempt<55000))return
   scoreAttempt=Date.now();scoreBusy=true;paintScorecard()
   let changed=false
   try{
@@ -629,7 +649,7 @@ function comparison(start,end,label){
   }catch{scoreFailed=true;for(const s of scoreStates.values())s.live=false}
   finally{scoreBusy=false;paintScorecard()}
  }
- setInterval(()=>{if(view==='predictions'&&vault.open){paintScorecard();refreshScorecard()}},30000)
+ setInterval(()=>{if(view==='launches'&&vault.open){paintScorecard();refreshScorecard()}},30000)
  
 function sharedBalance(){
  $('#sharedSOL').textContent=balanceText()
@@ -639,7 +659,7 @@ function overview(){
  $('#sheet').innerHTML='<div class="shared wv-treasury-hero"><div class="wv-header-line"><span class="wv-kicker">SHARED TREASURY</span><img src="/treasury-v5/assets/solana.svg" alt="Solana"></div><strong id="sharedSOL"></strong><div id="sharedTime"></div><div class="wv-hero-tag"><span aria-hidden="true">◈</span> Wallet balance · separate from profit</div></div>'
  sharedBalance()
  $('#report').innerHTML=`
- <div class="switches" role="group" aria-label="Strategy views"><button type="button" aria-pressed="true" id="realizedCurrent" disabled>Realized P&amp;L</button><button type="button" id="scoreShortcut">Launch Scorecard →</button></div>
+ <div class="switches" role="group" aria-label="Strategy views"><button type="button" aria-pressed="true" id="realizedCurrent" disabled>Realized P&amp;L</button><button type="button" id="scoreShortcut">Launches &amp; holdings →</button></div>
  <div id="range"></div>
  <div class="deck">
  <button class="record ebony" data-side="owner">
@@ -657,7 +677,7 @@ function overview(){
  </div>
  <details class="wv-evidence"><summary>Data coverage &amp; methodology</summary><div id="review"></div></details>
  <div class="illustration">Strategy records • Illustrative design</div>`
- $('#scoreShortcut').onclick=()=>selectLaunchMode('predictions',true)
+ $('#scoreShortcut').onclick=()=>{show('launches');$('nav [data-tab=launches]').focus({preventScroll:true})}
  document.querySelectorAll('.record').forEach(b=>b.onclick=()=>{
   const target=b.dataset.side==='owner'?'performance':'launches'
   show(target)
@@ -692,70 +712,69 @@ function period(animate=false){
  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
  if(view==='overview')return strategyPeriod(start,end,label,animate)
  if(view==='performance'){comparison(start,end,label);if(animate)restartWalletMotion($('#report'));return}
- if(view==='predictions')paintScorecard()
 }
 
- // Launches is one top-level destination. Keep internal view keys to preserve the
- // existing refresh, archive, chart caches, and scorecard data paths.
- let launchMode='launches'
- const launchNavView=tab=>tab==='predictions'?'launches':tab
- const launchModesCss=`
- #vault .lm-panel{min-width:0;max-width:100%;margin:10px 0 14px;color:#241d31}
- #vault .lm-heading{font:850 12px/1.4 system-ui;letter-spacing:.07em;text-transform:uppercase;color:#80523c;margin:0 0 7px}
- #vault .lm-segments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px;background:#e8dcc6;border:1px solid #c9b393;border-radius:12px;box-shadow:inset 0 1px 4px #62432918;max-width:100%}
- #vault .lm-segments button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:8px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#594337;font:750 13px/1.25 system-ui;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
- #vault .lm-segments button[aria-pressed=true]{background:linear-gradient(145deg,#31263f,#1b192d);color:#ffe0a8;border-color:#51415b;box-shadow:0 2px 5px #2a162941;font-weight:850}
- #vault .lm-segments button:focus-visible{outline:3px solid #aa5232;outline-offset:3px}
- #vault .lm-mode-icon{font:900 15px/1 system-ui;flex:none}
- #vault .lm-hint{font:550 11px/1.4 system-ui;color:#705746;margin:8px 2px 0;overflow-wrap:anywhere}
- @media(max-width:480px){#vault .lm-panel{margin:8px 0 11px}#vault .lm-segments{gap:3px;padding:4px}#vault .lm-segments button{font-size:12px;gap:4px;padding:7px 5px}}
- @media(prefers-reduced-motion:reduce){#vault .lm-segments button{transition:none!important}}
+ const portfolioCss=`
+ #vault .up-overview{padding:17px;border-radius:17px;background:radial-gradient(ellipse at top right,#624c5e88,transparent 55%),linear-gradient(145deg,#29233e,#151326);color:#fff2db;display:grid;gap:12px;min-width:0;border:1px solid #786186;box-shadow:0 6px 18px #21172a2b;margin:12px 0}
+ #vault .up-title{font:950 clamp(23px,4vw,34px)/1.15 system-ui;letter-spacing:-.04em;margin:0;color:#fff2d5}
+ #vault .up-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #vault .up-stat{display:grid;gap:5px;padding:10px;border:1px solid #e7c6a333;border-radius:10px;background:#ffffff08;min-width:0}
+ #vault .up-stat strong{font:850 clamp(15px,2.5vw,24px)/1.15 system-ui;color:#ffe0ae;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ #vault .up-kicker,#vault .up-milestones .sc-kicker{font:800 10px/1.35 monospace;color:#edbc85;letter-spacing:.035em}
+ #vault .up-meta,#vault .up-milestones .sc-small{display:block;font:550 10px/1.5 system-ui;color:#cfc2d6;overflow-wrap:anywhere}
+ #vault .up-refresh{border:1px solid #bb956748;border-radius:8px;padding:9px;color:#ffe0b2;font:750 12px/1.3 system-ui;min-height:44px;background:#ffffff08}
+ #vault .up-refresh:disabled{opacity:.6}
+ #vault .up-overview details{border-top:1px solid #f3d8ac28;padding-top:8px}
+ #vault .up-overview summary{cursor:pointer;font:750 12px/1.4 system-ui;color:#ffe0b2}
+ #vault .up-other-row{display:grid;gap:4px;padding:9px 0;border-bottom:1px solid #f3d8ac28;overflow-wrap:anywhere;font:600 11px/1.4 system-ui}
+ #vault .up-other-row code{word-break:break-all}
+ #vault .up-other-row a,#vault .up-milestones a{color:#ffda99;font-size:11px;text-decoration:underline}
+ #vault .up-holding{display:grid;gap:4px;background:#ffffff05;padding:9px 10px;border:1px solid #f4d7aa20;border-radius:9px;min-width:0}
+ #vault .up-holding strong{font:850 clamp(17px,3vw,23px)/1.2 system-ui;letter-spacing:-.025em;color:#ffe4bc;overflow-wrap:anywhere}
+ #vault .lt-launch-card[data-held=true][data-balance-current=true] .up-holding{border-color:#a0dfb859;background:#7fe4ad0c}
+ #vault .lt-launch-card[data-held=true][data-balance-current=true] .up-holding strong{color:#a8edbd}
+ #vault .up-milestones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0}
+ #vault .up-milestones .sc-progress,#vault .up-milestones .sc-review,#vault .up-milestones .sc-reward{border:1px solid #eed2af26;background:#ffffff05;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+ #vault .up-milestones .sc-progress-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}
+ #vault .up-milestones .sc-number,#vault .up-milestones .sc-receipt{font:850 17px/1.25 system-ui;color:#ffe0aa}
+ #vault .up-milestones progress{width:100%;height:10px;accent-color:#edbb72;border-radius:999px;background:#74617d66;overflow:hidden}
+ #vault .up-milestones progress::-webkit-progress-bar{background:#74617d66;border-radius:999px}
+ #vault .up-milestones progress::-webkit-progress-value{background:linear-gradient(90deg,#cc934c,#ffe5ae);border-radius:999px}
+ #vault .up-milestones progress::-moz-progress-bar{background:#e8b66c;border-radius:999px}
+ #vault .up-milestones .sc-reward,#vault .up-milestones .sc-proof{grid-column:1/-1}
+ #vault .up-milestones .sc-proof{display:flex;flex-wrap:wrap;gap:12px}
+ #vault .up-milestones .hc-rail[hidden],#vault .up-milestones progress[hidden]{display:none!important}
+ #vault .up-method{padding:10px 0;color:#d8c8d5;font:550 11px/1.5 system-ui}
+ #vault .up-method summary{color:#ffe0ad;cursor:pointer;font-weight:800}
+ #vault .up-method a{color:#ffda99}
+ #vault .up-overview :focus-visible,#vault .up-milestones :focus-visible{outline:2px solid #ffdc9d;outline-offset:3px}
+ @media(max-width:480px){#vault .up-overview{padding:12px}#vault .up-milestones{grid-template-columns:1fr}#vault .up-stat{padding:8px}#vault .up-stat strong{font-size:16px}#vault nav button{flex-basis:30%!important;min-width:0!important}}
+ @media(prefers-reduced-motion:reduce){#vault .up-overview *,#vault .up-milestones *{animation:none!important;transition:none!important}}
  `;
- wvStyle.textContent+=launchModesCss
- function launchModeFocus(mode){$('#launchMode-'+mode)?.focus({preventScroll:true})}
- function selectLaunchMode(mode,focus=false){
-  if(!['launches','predictions'].includes(mode))return
-  if(view!==mode)show(mode)
-  if(focus)launchModeFocus(mode)
- }
- function renderLaunchModes(){
-  const sheet=$('#sheet'),panel=document.createElement('section')
-  panel.className='lm-panel';panel.id='launchModes';panel.setAttribute('aria-label','Launches view')
-  const title=document.createElement('div');title.className='lm-heading';title.textContent='Launches';panel.append(title)
-  const group=document.createElement('div');group.className='lm-segments';group.setAttribute('role','group');group.setAttribute('aria-label','Choose launch view')
-  const modes=[['launches','Live Charts','↗'],['predictions','Scorecard','◎']]
-  modes.forEach(([mode,label,icon],i)=>{
-   const button=document.createElement('button');button.type='button';button.id='launchMode-'+mode;button.dataset.launchMode=mode
-   button.setAttribute('aria-pressed',String(view===mode))
-   const glyph=document.createElement('span');glyph.className='lm-mode-icon';glyph.setAttribute('aria-hidden','true');glyph.textContent=icon
-   const text=document.createElement('span');text.textContent=label;button.append(glyph,text)
-   button.onclick=()=>selectLaunchMode(mode,true)
-   button.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const index=e.key==='Home'?0:e.key==='End'?1:(i+(e.key==='ArrowLeft'?-1:1)+2)%2;selectLaunchMode(modes[index][0],true)}
-   group.append(button)
-  })
-  panel.append(group)
-  const hint=document.createElement('p');hint.className='lm-hint';hint.textContent=view==='launches'?'Price charts, exact pairings, contract addresses and fee evidence.':'Finalized bonding milestones, review clocks and verified reward receipts.'
-  panel.append(hint)
-  const eyebrow=sheet.querySelector('.eyebrow');if(eyebrow)eyebrow.after(panel);else sheet.prepend(panel)
- }
- 
-function show(tab){
- if(tab==='launches'||tab==='predictions')launchMode=tab
+ wvStyle.textContent+=portfolioCss;
+ function show(tab){
+ if(!['overview','launches','performance'].includes(tab))tab='launches'
  view=tab
  vault.dataset.view=tab
  vault.scrollTop=0
  vault.classList.toggle("strategies",tab==="overview")
- document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===launchNavView(tab)))
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
  $('#chart').hidden=!['overview','performance'].includes(tab)
  const sheet=$('#sheet')
  sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':tab==='performance'?'Trading vs. launches':'MAD AI · Launch ledger')+'</div>'
- if(tab==='predictions'){renderLaunchModes();scoreShell();restartWalletMotion(sheet);return}
+ 
  if(tab==='overview')overview()
  if(!$('#chart').hidden){period();restartWalletMotion(sheet);restartWalletMotion($('#report'));return}
  if(tab!=='holdings')sheet.innerHTML+='<b id="summary"></b>'
  if(tab==='launches'){
  sheet.innerHTML+=`
- <section class="launch-terminal" aria-labelledby="lt-label">
+ <section class="up-overview" aria-label="Launch portfolio overview"><h3 class="up-title">Launches &amp; holdings</h3><div class="up-overview-grid">
+<div class="up-stat"><span class="up-kicker">SOL BALANCE</span><strong id="upSOL">Checking…</strong><small class="up-meta" id="upSolStatus"></small></div>
+<div class="up-stat"><span class="up-kicker">USDC BALANCE</span><strong id="upUSDC">Checking…</strong><small class="up-meta" id="upTokenStatus"></small></div>
+<div class="up-stat"><span class="up-kicker" id="upCountLabel">Held launches</span><strong id="upCount">—</strong></div>
+<div class="up-stat"><span class="up-kicker" id="upBondedLabel">Curve completions</span><strong id="upBonded">—</strong></div>
+</div><small class="up-meta" id="upCurveStatus">Checking finalized data…</small><button type="button" class="up-refresh" id="upRefresh">Refresh portfolio ↻</button><details><summary id="upOtherSummary">Other wallet accounts</summary><small class="up-meta">Read-only token accounts outside verified launches; no value or earnings assigned. Balances are separate from profit.</small><div id="upOther"></div></details></section>
+<section class="launch-terminal" aria-labelledby="lt-label">
  <style>
  .launch-terminal{margin:10px 0 18px;padding:14px;background:linear-gradient(145deg,#18182b,#0e1020);border:1px solid #645073;border-radius:13px;color:#f8ead5;box-shadow:0 8px 18px #251b3438;overflow:hidden}
  .launch-terminal .lt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid #e2d1b42d}
@@ -773,7 +792,7 @@ function show(tab){
 .launch-terminal #launchTerminalRows{display:grid;gap:10px;margin:12px 0}.launch-terminal .lt-launch-card{background:linear-gradient(140deg,#24233b,#121427 72%);border:1px solid #89719c55;border-radius:12px;padding:11px;min-width:0;box-shadow:inset 0 1px #e7c7a818;position:relative}.launch-terminal .lt-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.launch-terminal .lt-id{background:#f7c48e18;border:1px solid #f7c48e38;color:#ffd5a0;border-radius:6px;display:inline-block;padding:4px 7px;font:800 12px/1.2 monospace}.launch-terminal .lt-proof a{display:inline-flex;align-items:center;min-height:36px;padding:6px 9px;border:1px solid #a5e4b750;border-radius:7px;text-decoration:none}.launch-terminal .lt-card-pair{display:grid;grid-template-columns:minmax(0,1.5fr) 24px minmax(0,1fr);align-items:center;gap:8px;padding-bottom:11px;border-bottom:1px solid #f8d8a32b}.launch-terminal .lt-card-pair>*{min-width:0}.launch-terminal .lt-token-wrap{flex-wrap:nowrap}.launch-terminal .lt-token-art{width:62px;height:62px;border-radius:13px}.launch-terminal .lt-pair-art{width:38px;height:38px;border-radius:10px}.launch-terminal .lt-token-text{overflow-wrap:anywhere}.launch-terminal .lt-token strong{font-size:17px}.launch-terminal .lt-token small,.launch-terminal .lt-quote small{display:block;font:500 11px/1.25 system-ui;color:#cdc3d7;margin-top:3px}.launch-terminal .lt-pair{font-size:15px}.launch-terminal .lt-quote-label{display:block;color:#d5bdab;font:700 10px/1.2 monospace;margin-bottom:6px}.launch-terminal .lt-card-arrow{text-align:center;color:#ffc989;font:800 23px/1.2 system-ui}.launch-terminal .lt-card-bottom{display:grid;gap:7px;padding-top:9px}.launch-terminal .lt-market-line{margin:0;min-width:0;padding:8px}.launch-terminal .lt-market-value{min-width:0}.launch-terminal .lt-market-value strong{font-size:15px}.launch-terminal .lt-spark{flex:1 1 100%;min-width:0;justify-content:space-between;gap:10px;padding:5px 8px}.launch-terminal .lt-spark svg{width:min(100%,190px);height:44px;flex:1 1 90px;min-width:0}.launch-terminal .lt-spark small{max-width:82px;flex:none}.launch-terminal .lt-ca-line{min-width:0}.launch-terminal .lt-copy{min-height:40px}@media(max-width:480px){.launch-terminal .lt-launch-card{padding:8px}.launch-terminal .lt-card-pair{grid-template-columns:minmax(0,1.5fr) 16px minmax(0,1fr);gap:4px}.launch-terminal .lt-token-art{width:42px;height:42px}.launch-terminal .lt-token-wrap{gap:5px;flex-wrap:wrap}.launch-terminal .lt-token strong{font-size:14px}.launch-terminal .lt-pair-art{width:29px;height:29px}.launch-terminal .lt-pair{font-size:13px}.launch-terminal .lt-card-arrow{font-size:18px}.launch-terminal .lt-market-value strong{font-size:13px}.launch-terminal .lt-spark svg{height:36px}}@media(prefers-reduced-motion:no-preference){.launch-terminal .lt-launch-card{animation:lt-card-arrive .32s ease-out both}@keyframes lt-card-arrive{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}}[data-decorative-motion=paused] .launch-terminal .lt-launch-card{animation:none!important}
  </style>
  <div class="lt-top"><b id="lt-label"><i class="lt-dot"></i>MAD / LAUNCH TERMINAL</b><span id="launchTerminalStatus" role="status">Checking archive…</span></div>
- <div id="launchTerminalRows" role="list" aria-label="Verified MAD token launches and quote assets"></div><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending. Market data: GeckoTerminal, checked approximately every minute while open. FDV is fully diluted valuation, not market capitalization or earnings. Mini charts show available traded 5-minute USD closes in the past 24 hours. Live checks rotate across launch pairs; captured charts and provider delays are explicitly labeled. DOLLY may show finalized BABA-per-DOLLY trades instead of USD candles during provider delays. Quiet pools may have sparse history.</p>
+ <div id="launchTerminalRows" role="list" aria-label="Verified MAD token launches and quote assets"></div><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending. Market data: GeckoTerminal, checked approximately every minute while open. FDV is fully diluted valuation, not market capitalization or earnings. Mini charts show available traded 5-minute USD closes in the past 24 hours. Live checks rotate across launch pairs; captured charts and provider delays are explicitly labeled. DOLLY may show finalized BABA-per-DOLLY trades instead of USD candles during provider delays. Quiet pools may have sparse history.</p><details class="up-method"><summary>How progress, holdings and receipts are verified</summary><p>Bonding progress uses the exact finalized launch’s initial real reserve minus current real reserve, divided by initial reserve. Only a complete flag establishes completion; migration liquidity is not implied. Missing or stale data is labeled. Review clocks are reminders, not automatic sales. Holder receipts are matched payments in their actual quote units; partial coverage is not zero earnings. Wallet balances and valuations are not profit.</p><a href="https://github.com/pump-fun/pump-public-docs/blob/main/idl/pump.json" target="_blank" rel="noopener noreferrer">Pump account definition ↗</a> · <a href="/treasury-v5/archive.json" target="_blank" rel="noopener noreferrer">Public archive ↗</a></details>
  </section>
  <details><summary style="cursor:pointer;font-weight:800;padding:12px 0;border-top:1px solid #32254344">RageSeed #001 · detailed evidence</summary>
  <h3>RageSeed <span style="color:#ac3021">#001</span></h3>
@@ -807,7 +826,7 @@ function show(tab){
  $('#refresh').onclick=refresh
  paint()
  }
- if(tab==='launches')renderLaunchModes()
+ if(tab==='launches')$('#upRefresh').onclick=()=>{refresh();refreshScorecard(true);refreshLaunchMarket(scoreRows())}
  syncLedger()
  restartWalletMotion(sheet)
 }
@@ -886,7 +905,7 @@ function holdingCard(a,start){
  const proof=hcEl('details','hc-proof');proof.open=[...document.querySelectorAll('#tokens [data-holding-mint]')].some(old=>old.dataset.holdingMint===a.mint&&old.querySelector('details')?.open);const mint=hcEl('code',null,a.mint);const link=hcEl('a',null,'Verify mint ↗');link.href='https://explorer.solana.com/address/'+a.mint;link.target='_blank';link.rel='noopener noreferrer';proof.append(hcEl('summary',null,'Technical evidence'),hcEl('div',null,a.program+' · '+meta(tokens)+' · Slots '+tokens.slots.join(' / ')),hcEl('div',null,'Finalized launch: '+stamp(start*1000)),mint,link);card.append(top,bal,clock,proof);return card;
 }
 function refreshReviewClocks(){
- if(view==='holdings'&&!document.hidden)document.querySelectorAll('#tokens [data-review-start]').forEach(node=>paintReviewClock(node))
+ if(view==='launches'&&!document.hidden)paintUnified()
 }
 setInterval(refreshReviewClocks,30000)
 function paint(){
@@ -1001,7 +1020,7 @@ $('#open').onclick=()=>{const rect=$('#wallet').getBoundingClientRect()
  show('overview');vault.showModal();vault.scrollTop=0;$('#shut').focus()}
 $('#shut').onclick=()=>vault.close()
 vault.onclick=e=>{if(e.target===vault)vault.close()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab==='launches'?launchMode:b.dataset.tab))
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab))
 document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{if(days!==+b.dataset.days){days=+b.dataset.days;period(true)}})
 function bindCopy(button,field){
  const initial=button.textContent
