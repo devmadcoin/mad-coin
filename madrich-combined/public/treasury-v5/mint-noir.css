@@ -1,0 +1,166 @@
+/* Mint Noir — an editorial, product-first skin over the verified MAD ledger.
+   All wallet state, source checks, chart rendering and keyboard behavior stay in ledger.js. */
+:root{--mn-bg:#100d14;--mn-ink:#17131c;--mn-cream:#fff3dc;--mn-gold:#e9bd80;--mn-muted:#b9aebc;--mn-line:#dcc3a424}
+body{background:var(--mn-bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html.mad-intro-active .mad-intro-splash{display:none!important}
+#home.midnight-mint{background:var(--mn-bg);color:var(--mn-cream)}
+#home.midnight-mint>header{height:60px;box-shadow:none;background:#110e16;border-color:#fff1dc20;padding:0 max(20px,5vw);gap:15px}
+#home.midnight-mint>header strong{font-size:28px}
+#home.midnight-mint .network{color:#c7bbc8;font-size:12px}
+#home.midnight-mint #motion,#home.midnight-mint #hqHeaderVault{border-radius:100px;min-height:44px;background:transparent;border:1px solid #f3d9b02e;padding-inline:15px}
+#home.midnight-mint #hqHeaderVault{color:#ffe6bc;background:#edd0a215}
+.hq-atrium{padding:36px max(24px,5vw) 34px;min-height:0;background:#120d16}
+.hq-scene-art{background-image:linear-gradient(90deg,#100b1400 0%,#130d1918 42%,#100d15bb 65%,#100d15 100%),linear-gradient(0deg,#100d14 0%,#100d1466 12%,#100d1400 68%,#110e1640),url('/treasury-v5/assets/hq-chamber.webp'),url('/treasury-v5/assets/hq-architecture.svg');background-position:center,center,center,center;background-size:cover}
+.hq-grain,.hq-floor,.hq-light{display:none}
+.hq-layout{max-width:1280px;grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);min-height:0;gap:clamp(24px,5vw,90px)}
+#home.midnight-mint #studio{height:clamp(490px,45vw,620px);min-height:0;align-self:center}
+#home.midnight-mint #studio h1{top:11%;left:11%;width:50%;opacity:.21;filter:none}
+.hq-ring{border-color:#e8b97737;box-shadow:0 0 42px #ffc6730e}
+.hq-ring-outer:before{animation:none;border-width:3px;opacity:.38}
+.hq-ring-inner{border-color:#e8b97732}
+#home.midnight-mint .play{bottom:1%}
+#home.midnight-mint .play #tip{background:transparent;border:0;font:550 11px/1.4 system-ui;text-transform:none;letter-spacing:0;color:#cdb7a6}
+#home.midnight-mint .play button{min-width:70px;min-height:44px;height:44px;border-radius:999px;background:#1b1522cc;box-shadow:none}
+#home.midnight-mint #jump{background:#e7c492;color:#2b1a20}
+#home.midnight-mint .treasury-hero{max-width:520px}
+#home.midnight-mint .experiment h2{margin:0 0 10px;font:940 clamp(40px,4.5vw,68px)/.94 system-ui;letter-spacing:-.07em;text-shadow:0 3px 20px #100a14;max-width:11ch;text-wrap:balance}
+#home.midnight-mint .experiment h2>.handwritten{font-size:clamp(26px,3.1vw,41px);margin-bottom:10px;color:#eabd85;max-width:none}
+#home.midnight-mint .experiment>p{font-size:15px;line-height:1.55;color:#d6cbd5;max-width:41ch}
+#home.midnight-mint .launch-goal{border:0;border-top:1px solid #f6d6a53a;border-bottom:1px solid #f6d6a53a;border-radius:0;background:none;padding:13px 0 12px;margin:22px 0 6px;box-shadow:none}
+#home.midnight-mint .goal-kicker{font:750 10px/1.3 system-ui;letter-spacing:.11em;color:#cfbda9}
+#home.midnight-mint .launch-goal strong{font-size:clamp(40px,4.6vw,61px);letter-spacing:-.06em;color:#79efae;text-shadow:none}
+#home.midnight-mint .launch-goal strong>span{color:inherit}
+#home.midnight-mint .goal-pill{border:0;color:#ddc5a4;font:650 11px/1.3 system-ui;max-width:120px;text-align:right;padding:0}
+#home.midnight-mint .goal-track{height:6px;border:0;background:#cbb4c022;margin:8px 0 4px}
+#home.midnight-mint .goal-foot{font:650 11px/1.4 system-ui;color:#d2c1c1}
+#home.midnight-mint .goal-foot b{color:#f3d7a9}
+#home.midnight-mint .launch-goal p{font-size:11px!important;margin:6px 0 0!important;color:#bcb0bd}
+#home.midnight-mint .hq-vault-station{padding:0;margin:0}
+#home.midnight-mint #wallet #open.wallet-trigger{min-height:0;gap:1px}
+#home.midnight-mint #wallet .hq-wallet-float{width:min(90%,330px);margin:-3px auto 1px}
+#home.midnight-mint #wallet .wallet-wordmark{font-size:42px}
+#home.midnight-mint #wallet .hq-open-label{border-radius:999px;min-width:190px;min-height:46px;padding:10px 22px;background:#f3d39c;border:1px solid #ffe6ba;box-shadow:0 3px 0 #926b42,0 10px 26px #08050e9c;font-size:14px;left:auto;right:auto}
+#home.midnight-mint #wallet #open.wallet-trigger:hover .hq-open-label{background:#ffe7bc}
+.hq-hero-actions{justify-content:center;gap:8px 15px;margin:6px 0 0;text-align:center}
+.hq-hero-actions .hq-link{min-height:36px;font-weight:700;font-size:12px}
+.hq-hero-actions>span{font-size:11px;color:#bcaebd}
+.hq-launch-wall{max-width:1320px;padding:62px max(24px,5vw) 36px;background:transparent}
+.hq-wall-heading{align-items:center;margin-bottom:10px}
+.hq-wall-heading h2,.hq-reference-head h2{font-size:clamp(35px,4.9vw,58px);letter-spacing:-.06em;font-weight:900;margin-bottom:7px}
+.hq-wall-heading p:not(.hq-kicker),.hq-reference-head p:not(.hq-kicker){font-size:15px;color:#c1b5c3}
+.hq-wall-cta{border-radius:999px;border:1px solid #e2bb8058;color:#f1d5aa;background:#d8b8830d;padding:10px 19px}
+.hq-wall-status{font:600 12px/1.4 system-ui;color:#c2b0bd;margin:0 0 13px}
+.hq-carousel-stage{border:1px solid #c7a77b31;border-radius:26px;background:radial-gradient(ellipse at 50% 40%,#392738,#1b1622 55%,#151119);padding:19px 0 13px;box-shadow:none}
+.hq-carousel-stage:before{display:none}
+.hq-carousel-wall .hq-plaque{border-radius:20px;background:linear-gradient(145deg,#35283b,#1c1723 75%);border-color:#d0ad7966;box-shadow:0 8px 0 #4b372e,0 15px 26px #07030995}
+.hq-carousel-wall .hq-plaque:after{display:none}
+.hq-carousel-wall .hq-plaque:before{height:2px;opacity:.5}
+.hq-carousel-wall .hq-slide-selected .hq-plaque{box-shadow:0 8px 0 #ac8050,0 16px 35px #08050dec,0 0 26px #f1b8781b;border-color:#edc585}
+.hq-carousel-wall .hq-plaque-action{border-radius:999px;min-height:36px}
+.hq-carousel-view{border-radius:999px;background:#f0d19b;border-color:#ffe3ae;box-shadow:0 2px #805a3a}
+.hq-carousel-controls{margin:3px auto 0}
+.hq-carousel-help{color:#c7b8c7}
+.hq-wall-foot{font-size:12px;color:#b4a6b9;line-height:1.5}
+.hq-reference{max-width:1320px;padding:40px max(24px,5vw) 65px;border-top:1px solid #e8d6b81f}
+.hq-reference .mint{background:#19141e;border:1px solid #e0c3a934;border-radius:15px;box-shadow:none}
+.hq-reference .pow{background:#19141e;border-color:#e0c3a934;border-radius:13px;box-shadow:none}
+.hq-reference .pow summary{min-height:58px;font-size:14px}
+.hq-reference .pow-kicker{font:650 10px/1.4 system-ui;color:#e4b97d}
+.hq-reference #copyMint{border-radius:999px;background:#f2d29c}
+#home #vault{width:min(1000px,96vw);border-radius:22px;box-shadow:0 26px 90px #08050bda}
+#home #vault::backdrop{background:#100c17b8}
+#home #vault .book{grid-template-columns:23% 77%;gap:0;padding:6px;border-radius:22px;background:#17121c}
+#home #vault .spine{background:#1d1725;border-radius:17px 0 0 17px;border:0;box-shadow:none;padding:24px 15px}
+#home #vault .spine:after{display:none}
+#home #vault .row h2{font:850 21px/1.1 system-ui;letter-spacing:-.045em}
+#home #vault #shut{width:44px;flex:none;color:#f6dfba;border:1px solid #e8c99936;background:#ffffff06}
+#home #vault nav{gap:5px;margin-top:27px}
+#home #vault nav button{border-radius:12px;padding:8px 10px;font-weight:700;color:#decddd;min-height:46px}
+#home #vault nav button:before{background:none;border:0;color:#d2b082}
+#home #vault nav [aria-pressed=true]{background:#efd09c;color:#2d1c26;box-shadow:none;border-color:#f5daba}
+#home #vault nav [aria-pressed=true]:before{background:none;border:0;color:inherit}
+#home #vault .seal{width:43px;height:43px;font-size:22px;opacity:.68;margin-top:45px}
+#home #vault .paper{background:#f8f1e4;border-radius:0 17px 17px 0;padding:28px clamp(18px,4vw,44px);color:#291f2e}
+#home #vault .paper h3{font-size:clamp(27px,3.1vw,40px);letter-spacing:-.05em}
+#home #vault .eyebrow{font:700 10px/1.4 system-ui;letter-spacing:.08em;color:#80553c}
+#home #vault .wv-treasury-hero,#home #vault .up-overview{background:#221b2a;border:0;box-shadow:none;border-radius:15px;padding:19px}
+#home #vault .wv-treasury-hero:before{display:none}
+#home #vault .up-overview-grid{gap:4px}
+#home #vault .up-stat{background:none;border:0;border-radius:0;padding:12px 7px 9px;border-top:1px solid #e2cba82c}
+#home #vault .up-kicker,#home #vault .wv-kicker{letter-spacing:.05em}
+#home #vault .up-overview strong,#home #vault .wv-treasury-hero strong{letter-spacing:-.045em}
+#home #vault .wv-compare-visual{gap:9px}
+#home #vault .wv-metric{box-shadow:none;border-radius:13px}
+#home #vault .wv-owner{background:#2c2434;border:0}
+#home #vault .wv-mad{background:#efdfc2;border:1px solid #d4ad7a55}
+#home #vault .wv-evidence{background:none;border:0;border-bottom:1px solid #735e4733;border-radius:0;padding:0 3px 2px}
+#home #vault .wv-evidence summary{min-height:44px}
+#home #vault .launch-terminal{background:#1e1826;border:0;border-radius:16px;padding:10px;box-shadow:none}
+#home #vault .launch-terminal .lt-launch-card{background:#2a2231;border:1px solid #c5ae9529;border-radius:12px;box-shadow:none;margin-block:8px}
+#home #vault .launch-terminal .lt-launch-card.ac-open{background:#2d2635;border-color:#d7b78164}
+#home #vault .ac-trigger{padding:13px;gap:9px}
+#home #vault .ac-art{border-radius:10px;box-shadow:none}
+#home #vault .ac-action{border-radius:999px;box-shadow:none}
+#home #vault .ac-inner .lt-spark.chart-stage{background:#1a1521;border-color:#f5ddbc16;border-radius:12px;box-shadow:none}
+#home #vault .ac-inner .lt-spark.chart-stage svg{background:#241d2a}
+#home #vault .cp-evidence{border-top-color:#f5dcad1f}
+#home #vault #periods{background:#eadfcd;border-radius:999px;padding:3px}
+#home #vault #periods button{border-radius:999px}
+#home #vault #periods [aria-pressed=true]{background:#2f2539}
+#home #vault .wallet-account{margin-top:13px}
+#home #vault .sources{border-top:1px solid #755d4c25;margin-top:15px;font-size:12px}
+@media(min-width:801px) and (max-width:1050px){.hq-layout{grid-template-columns:1fr 1fr;gap:24px}#home.midnight-mint #studio{height:510px}#home.midnight-mint .experiment h2{font-size:48px}}
+@media(max-width:800px){
+#home.midnight-mint>header{height:54px;padding:0 13px;gap:8px}
+#home.midnight-mint>header strong{font-size:23px}
+#home.midnight-mint .network{font-size:10px}
+#home.midnight-mint #motion,#home.midnight-mint #hqHeaderVault{padding-inline:10px}
+.hq-atrium{padding:22px 16px 12px}
+.hq-scene-art{background-image:linear-gradient(0deg,#100d14 0%,#100d14c2 30%,#100d1444 75%,#100d14b0 100%),linear-gradient(90deg,#100d1444,#100d1440),url('/treasury-v5/assets/hq-chamber-mobile.webp'),url('/treasury-v5/assets/hq-architecture.svg');background-position:center,center,30% top,30% top;background-size:cover,cover,auto 650px,auto 650px}
+#home.midnight-mint .experiment{order:-5;width:min(100%,460px);margin:0 auto 0;text-align:center}
+#home.midnight-mint .experiment h2{font-size:clamp(34px,9.2vw,47px);max-width:13ch;margin:0 auto 6px}
+#home.midnight-mint .experiment h2>.handwritten{font-size:clamp(27px,7.8vw,36px);margin-bottom:5px}
+#home.midnight-mint .experiment>p{font-size:12px;line-height:1.4;max-width:40ch;margin:auto}
+#home.midnight-mint .launch-goal{order:-4;width:min(100%,460px);margin:13px auto 0;padding:9px 0}
+#home.midnight-mint .launch-goal strong{font-size:44px}
+#home.midnight-mint .hq-vault-station{order:-3;width:min(100%,460px);margin:2px auto 0;padding:0}
+#home.midnight-mint #wallet #open.wallet-trigger{min-height:0}
+#home.midnight-mint #wallet .hq-wallet-float{width:min(85%,272px);margin:0 auto 0}
+#home.midnight-mint #wallet .wallet-wordmark{font-size:35px}
+#home.midnight-mint #wallet .hq-open-label{min-height:44px;font-size:13px}
+#home.midnight-mint #studio{order:-2;height:238px;min-height:238px;max-width:380px;width:100%;margin:4px auto 0}
+#home.midnight-mint #studio h1{top:5%;left:23%;width:54%;opacity:.17}
+#home.midnight-mint #poster{margin:3% auto 0;height:53%;width:42%}
+.hq-ring{width:51%;top:42%;max-width:190px}
+.hq-ring-inner{width:43%;max-width:160px;top:42%}
+.hq-plinth{top:70%;width:52%}
+#home.midnight-mint .play{bottom:0}
+#home.midnight-mint .play #tip{font-size:10px}
+#home.midnight-mint .play div{margin-top:0}
+#home.midnight-mint .play button{min-width:65px;font-size:11px;min-height:44px;padding:0 10px}
+.hq-hero-actions{order:-1;width:min(100%,460px);margin:0 auto;gap:4px 10px}
+.hq-hero-actions>span{font-size:10px}
+.hq-launch-wall{padding:36px 16px 25px}
+.hq-wall-heading{align-items:flex-start;gap:10px}
+.hq-wall-heading h2,.hq-reference-head h2{font-size:37px}
+.hq-wall-heading p:not(.hq-kicker),.hq-reference-head p:not(.hq-kicker){font-size:13px}
+.hq-wall-cta{width:auto;font-size:12px;min-height:44px;padding:9px 15px}
+.hq-carousel-stage{border-radius:18px;padding:8px 0 10px}
+.hq-carousel-wall .hq-plaque{min-height:278px}
+.hq-carousel-wall .hq-plaque-art{width:min(100%,162px)}
+.hq-wall-foot{font-size:11px}
+.hq-reference{padding:27px 16px 40px}
+#home #vault{width:min(96vw,550px);max-height:96svh;border-radius:19px}
+#home #vault .book{display:block;padding:4px;border-radius:19px}
+#home #vault .spine{padding:9px 11px;border-radius:15px 15px 0 0}
+#home #vault .row h2{font-size:20px}
+#home #vault nav{margin-top:3px;gap:4px}
+#home #vault nav button{padding:5px 6px;justify-content:center;font-size:12px;gap:3px;min-height:44px}
+#home #vault nav button:before{width:18px;height:18px;font-size:13px}
+#home #vault .paper{border-radius:0 0 15px 15px;padding:18px 12px}
+#home #vault .wv-treasury-hero,#home #vault .up-overview{padding:13px}
+#home #vault .launch-terminal{padding:7px}
+#home #vault .ac-trigger{padding:10px}
+#home #vault .sources{font-size:11px}
+}
+@media(max-width:360px){#home.midnight-mint>header{gap:4px;padding-inline:9px}#home.midnight-mint #motion,#home.midnight-mint #hqHeaderVault{padding-inline:8px}#home.midnight-mint .experiment h2{font-size:31px}#home.midnight-mint #wallet .hq-wallet-float{width:min(82%,240px)}#home.midnight-mint #wallet .wallet-wordmark{font-size:30px}#home.midnight-mint #studio{height:216px;min-height:216px}#home #vault .paper{padding:16px 10px}#home #vault nav button{font-size:11px;padding:4px 2px}#home #vault nav button:before{width:14px}}
