@@ -392,12 +392,45 @@ function paintHQWall(){
  meta.className='hq-plaque-meta';label.textContent=x?'$'+x.symbol:row.mint.slice(0,5)+'…'+row.mint.slice(-5);sub.textContent=x?'Paired '+x.quote:'Pair pending';index.className='hq-plaque-index';index.textContent='RECORD '+String(rows.indexOf(row)+1).padStart(3,'0');arrow.className='hq-plaque-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
  meta.append(index,label,sub);card.append(frame,meta,arrow);card.onclick=()=>openHQLaunch(row.mint,card);const item=document.createElement('div');item.className='hq-plaque-item';item.setAttribute('role','listitem');item.append(card);grid.append(item)}
 }
-let hqTrigger=null;
+let hqTrigger=null,hqScrollJob=null;
+// The wallet book animates with transforms. Align the selected row once those transforms
+// finish, inside the dialog only. User input cancels any outstanding automatic scroll.
+function alignHQLaunch(mint){
+ hqScrollJob?.();
+ let cancelled=false,timer;
+ const stop=()=>{cancelled=true;clearTimeout(timer);for(const type of ['wheel','touchstart','pointerdown','keydown','close'])vault.removeEventListener(type,stop,true);if(hqScrollJob===stop)hqScrollJob=null};
+ hqScrollJob=stop;
+ for(const type of ['wheel','touchstart','pointerdown','keydown','close'])vault.addEventListener(type,stop,{capture:true,passive:true});
+ function align(){
+  if(cancelled)return;
+  const header=document.getElementById('launch-trigger-'+mint);
+  if(!vault.open||view!=='launches'||!header){stop();return}
+  const vr=vault.getBoundingClientRect(),hr=header.getBoundingClientRect(),spine=vault.querySelector('.spine');
+  const style=spine?getComputedStyle(spine):null,sr=spine?.getBoundingClientRect();
+  const sticky=style&&['sticky','fixed'].includes(style.position)&&sr&&sr.top<=vr.top+8&&sr.bottom>vr.top&&sr.right>hr.left&&sr.left<hr.right;
+  const top=sticky?Math.max(vr.top+12,sr.bottom+10):vr.top+12;
+  const bottom=vr.bottom-12;
+  // Keep an already-visible row in place; otherwise align its header just below any sticky nav.
+  if(hr.top<top||hr.bottom>bottom){
+   const desired=Math.max(0,Math.min(vault.scrollHeight-vault.clientHeight,vault.scrollTop+hr.top-top));
+   vault.scrollTop=desired;
+  }
+  stop();
+ }
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(cancelled)return;
+  const animations=[...vault.querySelectorAll('.book,.paper')].flatMap(el=>typeof el.getAnimations==='function'?el.getAnimations().filter(a=>a.playState==='running'||a.playState==='pending'):[]);
+  if(animations.length){
+   timer=setTimeout(align,1000);
+   Promise.allSettled(animations.map(a=>a.finished)).then(()=>requestAnimationFrame(align));
+  }else requestAnimationFrame(align);
+ }))
+}
 function openHQLaunch(mint,trigger){
  hqTrigger=trigger||null;
  if(!vault.open)$('#open').click();
  show('launches');
- if(mint){const header=document.getElementById('launch-trigger-'+mint),card=header?.closest('.lt-launch-card');if(card){setLaunchExpanded(card,true);header.focus({preventScroll:true});header.scrollIntoView({block:'nearest',behavior:'instant'});return}}
+ if(mint){const header=document.getElementById('launch-trigger-'+mint),card=header?.closest('.lt-launch-card');if(card){setLaunchExpanded(card,true);header.focus({preventScroll:true});alignHQLaunch(mint);return}}
  $('nav [data-tab=launches]')?.focus({preventScroll:true});
 }
 function syncLedger(){
