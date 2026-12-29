@@ -28,6 +28,16 @@ function background(t){
  g.globalAlpha=1
 }
 let expanded=false,split=0,flipStart=-3,from=0,target=0
+let showStep=0,nextShow=1.8,manualUntil=0;
+function manual(){introDone=true;showStep=0;nextShow=clock+20;manualUntil=nextShow;}
+function autoShow(){
+ if(paused||drag||clock<manualUntil||clock<nextShow)return;
+ // The illustrated coin opens, closes, flips to its reverse, then returns to the face.
+ if(showStep===0){if(expanded){nextShow=clock+5;return;}expanded=true;label();showStep=1;nextShow=clock+2.8;}
+ else if(showStep===1){expanded=false;label();showStep=2;nextShow=clock+1.65;}
+ else if(showStep===2){action('flip',true);showStep=3;nextShow=clock+2.8;}
+ else{action('flip',true);showStep=0;nextShow=clock+12;}
+}
 function label(){
  $('#spin').textContent=expanded?'Rejoin':'Layers'
  $('#spin').setAttribute('aria-pressed',expanded)
@@ -38,8 +48,8 @@ function facing(){
  const k=Math.min(1,(clock-flipStart)/1.09)
  return from+(target-from)*k*k*(3-2*k)
 }
-function action(a){
- introDone=true;
+function action(a,automatic=false){
+ if(!automatic)manual();introDone=true;
  if(a==='spin'){expanded=!expanded;label()}
  else{
  from=facing()+turn+.25;turn=-.25
@@ -49,15 +59,15 @@ function action(a){
  dirty=true
 }
 $('#spin').onclick=()=>action('spin');$('#jump').onclick=()=>action('flip')
-stage.onpointerdown=e=>{introDone=true;drag={x:e.clientX,y:e.clientY,start:turn};stage.setPointerCapture(e.pointerId)}
+stage.onpointerdown=e=>{manual();drag={x:e.clientX,y:e.clientY,start:turn};stage.setPointerCapture(e.pointerId)}
 stage.onpointermove=e=>{
- if(drag){turn=drag.start+7*(e.clientX-drag.x)/w;dirty=true}
+ if(drag){manual();turn=drag.start+7*(e.clientX-drag.x)/w;dirty=true}
  else if(!paused){look=(e.clientX-stage.getBoundingClientRect().left)/w-.5;lift=(e.clientY-stage.getBoundingClientRect().top)/h-.5}
 }
 stage.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)action('flip');drag=null}
 stage.onpointercancel=()=>drag=null
 stage.onpointerleave=()=>look=lift=0
-stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){introDone=true;turn+=e.key==='ArrowLeft'?-.32:.32;dirty=true}else if(['Enter',' '].includes(e.key))action('flip');else return;e.preventDefault()}
+stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){manual();turn+=e.key==='ArrowLeft'?-.32:.32;dirty=true}else if(['Enter',' '].includes(e.key))action('flip');else return;e.preventDefault()}
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;last=0;if(visible&&draw&&!started){started=true;requestAnimationFrame(frame)}}).observe(stage)
 let started=false,gaze=0,pitch=0
 function frame(now){
@@ -66,6 +76,7 @@ function frame(now){
  if($('#vault').open||modal.open|| (paused&&!dirty)||(!dirty&&now-last<1000/(w<800?30:50)))return
  if(!paused){clock+=Math.min(.06,(now-last)/1000);gaze+=(look-gaze)*.14;pitch+=(lift-pitch)*.14}
  last=now;dirty=false
+ autoShow();
  const t=clock,a=turn
  background(t)
  const delta=Number(expanded)-split
@@ -100,7 +111,7 @@ init()
 // Composite immediately after the WebGL draw while the drawing buffer is valid.
 let capture=false
 const modal=$('#print')
-$('#snap').onclick=()=>{if(draw){capture=dirty=true}}
+const snap=$('#snap');if(snap)snap.onclick=()=>{if(draw){capture=dirty=true}}
 $('#close').onclick=()=>modal.close()
 modal.onclose=()=>{last=0;dirty=true}
 function poster(){

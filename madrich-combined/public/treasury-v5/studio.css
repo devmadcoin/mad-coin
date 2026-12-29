@@ -206,3 +206,5 @@ html[data-decorative-motion="paused"] #proofWalkthrough .pow-steps button{transi
 .studio-art-coin .play button{min-height:44px;box-shadow:0 3px 0 #173c9533;padding:5px 12px}
 .studio-art-coin #poster{width:62%;height:68%;margin:0 auto;position:absolute;left:19%;top:0}
 @media(max-width:760px){.studio-art-coin .play{bottom:0}.studio-art-coin .play button{font-size:11px;padding:5px 10px}.studio-art-coin .play small{font-size:9px}.studio-art-coin #stage{bottom:24px;height:auto}}
+
+.story-icon.bulb-icon{background:#fff0b1;border-color:#fff8cb;box-shadow:0 5px 0 #c08b2055,0 0 18px #ffe47366}.story-icon.proof-icon{color:#167948;background:#e5fff0;font-size:34px;line-height:1}@media(max-width:760px){.story-icon.proof-icon{font-size:26px}}
