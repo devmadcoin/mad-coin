@@ -219,6 +219,7 @@ function parseLaunchMarket(data,rows,checked){
  return result
 }
 function paintLaunchMarket(){
+ paintAccordionMarkets()
  const areas=document.querySelectorAll('.lt-market-line')
  for(const el of areas){
   const x=marketForLaunch(el.dataset.mint)
@@ -265,6 +266,31 @@ async function refreshLaunchMarket(rows){
  }catch{for(const r of matching)if(launchMarketCache.has(r.mint))launchMarketCache.get(r.mint).stale=true}
  finally{launchMarketBusy=false;paintLaunchMarket();refreshLaunchCharts(rows)}
 }
+const expandedLaunches=new Set()
+function paintAccordionMarkets(){
+ for(const el of document.querySelectorAll('.ac-market')){
+  const x=marketForLaunch(el.dataset.mint),value=el.querySelector('strong'),status=el.querySelector('small');
+  if(!x||x.mcap===null&&x.fdv===null){value.textContent='—';status.textContent=launchMarketBusy?'Checking market':'Market unavailable';continue}
+  const isCap=x.mcap!==null,stale=x.stale||!x.checked||Date.now()-x.checked>150000;
+  value.textContent=marketUSD(isCap?x.mcap:x.fdv);
+  status.textContent=(stale?'Saved ':'')+(isCap?'Mkt cap':'FDV');
+ }
+}
+function compactHolding(q){
+ if(!q?.present||q.invalid||q.raw===0n)return '';
+ const base=10n**BigInt(q.dp);
+ for(const [size,suffix] of [[1000000000n,'B'],[1000000n,'M'],[1000n,'K']]){
+  const divisor=base*size;if(q.raw>=divisor){const t=q.raw*100n/divisor,frac=(t%100n).toString().padStart(2,'0').replace(/0+$/,'');
+   return (q.raw*100n%divisor?'~':'')+(t/100n).toString()+(frac?'.'+frac:'')+suffix}
+ }
+ return q.quantity
+}
+function setLaunchExpanded(card,open){
+ const header=card.querySelector('.ac-trigger'),body=card.querySelector('.ac-body');if(!header||!body)return;
+ if(!open&&body.contains(document.activeElement))header.focus({preventScroll:true});
+ card.classList.toggle('ac-open',open);header.setAttribute('aria-expanded',String(open));body.inert=!open;body.setAttribute('aria-hidden',String(!open));
+ if(open)expandedLaunches.add(card.dataset.mint);else expandedLaunches.delete(card.dataset.mint)
+}
 function paintLaunchTerminal(){
  const target=$('#launchTerminalRows');if(!target)return
  const rows=scoreRows()
@@ -276,6 +302,7 @@ function paintLaunchTerminal(){
  msg.textContent=rows.length+' finalized launch'+(rows.length===1?'':'es')+' · '+(accepted.length?'archive':'verified baseline')+' · partial coverage'
  if(target.dataset.key===rowKey){paintLaunchMarket();paintUnified();refreshLaunchMarket(rows);refreshScorecard();return}
  target.dataset.key=rowKey
+ const oldScroll=vault.scrollTop,focusMint=document.activeElement?.closest?.('.lt-launch-card')?.dataset.mint
  target.replaceChildren()
  rows.forEach((r,i)=>{
   const x=launchPairProof.get(r.mint),known=x?.signature===r.signature?x:null
@@ -292,13 +319,26 @@ function paintLaunchTerminal(){
   const pairTitle=create('span','lt-card-arrow','↔');pairTitle.setAttribute('aria-hidden','true')
   const quoteLabel=create('span','lt-quote-label','Paired with');quote.prepend(quoteLabel)
   const pairBlock=create('div','lt-card-pair');pairBlock.append(token,pairTitle,quote)
-  top.append(id,proof);tr.append(top,pairBlock);target.append(tr)
+  top.append(id,proof);target.append(tr)
   const cell=create('div','lt-card-bottom')
   const box=create('div','lt-ca-line'),label=create('span','lt-ca-label','CA'),field=create('code','lt-ca-code',r.mint),copy=create('button','lt-copy','Copy CA')
   copy.type='button';copy.setAttribute('aria-label','Copy contract address for '+(known?.name||short(r.mint)));copy.setAttribute('aria-live','polite')
-  bindCopy(copy,field);box.append(label,field,copy);const market=create('div','lt-market-line');market.dataset.mint=r.mint;cell.append(unifiedHolding(),market,unifiedMilestones(r),box);tr.append(cell)
+  bindCopy(copy,field);box.append(label,field,copy);const market=create('div','lt-market-line');market.dataset.mint=r.mint;cell.append(unifiedHolding(),market,unifiedMilestones(r),box);
+  const header=create('button','ac-trigger');header.type='button';header.id='launch-trigger-'+r.mint;header.setAttribute('aria-controls','launch-body-'+r.mint);
+  const art=create('span','ac-art'),thumb=known?artwork(launchArt.get(r.mint),'ac-image'):null;if(thumb)art.append(thumb);else art.textContent='◇';
+  const identity=create('span','ac-identity'),ticker=create('strong','ac-ticker',known?'$'+known.symbol:short(r.mint)),sub=create('span','ac-name','#'+String(i+1).padStart(3,'0')+' · '+(known?.name||'Label pending')),paired=create('span','ac-pair')
+  const pairLogo=known?artwork(quoteArt.get(known.quoteMint),'ac-pair-logo'):null;if(pairLogo)paired.append(pairLogo);paired.append(create('span',null,known?'Paired '+known.quote:'Pair pending'));identity.append(ticker,sub,paired);
+  const valuation=create('span','ac-market');valuation.dataset.mint=r.mint;valuation.append(create('strong',null,'—'),create('small',null,'Checking market'));
+  const chevron=create('span','ac-chevron','⌄');chevron.setAttribute('aria-hidden','true');
+  const heading=create('span','ac-heading');heading.append(art,identity,valuation,chevron);
+  const stats=create('span','ac-stats'),held=create('span','ac-held','Holding pending'),bond=create('span','ac-bond','Bonding pending');stats.append(held,bond);
+  const rail=create('span','ac-rail');rail.setAttribute('aria-hidden','true');rail.append(create('span','ac-fill'));
+  header.append(heading,stats,rail);
+  const body=create('div','ac-body');body.id='launch-body-'+r.mint;body.setAttribute('aria-labelledby',header.id);
+  const inner=create('div','ac-inner');inner.append(top,pairBlock,cell);body.append(inner);
+  tr.append(header,body);setLaunchExpanded(tr,expandedLaunches.has(r.mint));header.onclick=()=>setLaunchExpanded(tr,header.getAttribute('aria-expanded')!=='true')
  })
- paintLaunchMarket();paintUnified();refreshLaunchMarket(rows);refreshScorecard()
+ paintLaunchMarket();paintUnified();refreshLaunchMarket(rows);refreshScorecard();vault.scrollTop=oldScroll;if(focusMint)document.getElementById('launch-trigger-'+focusMint)?.focus({preventScroll:true})
 }
 
 function syncLedger(){
@@ -606,6 +646,10 @@ function comparison(start,end,label){
    const holding=aggregateHolding(r.mint),positive=holding.present&&!holding.invalid&&holding.raw>0n;
    if(positive)heldCount++;card.dataset.held=String(positive);card.dataset.balanceCurrent=String(live);
    card.querySelector('.up-quantity').textContent=holding.invalid?'Balance pending':positive?holding.quantity+' tokens':live?'Not currently held':'Holding unknown';
+   const summaryHeld=card.querySelector('.ac-held'),summaryBond=card.querySelector('.ac-bond'),fill=card.querySelector('.ac-fill');
+   summaryHeld.textContent=holding.invalid?'Holding pending':positive?(live?'Held ':'Saved held ')+compactHolding(holding):live?'Not held':'Holding unknown';
+   summaryHeld.title=positive?holding.quantity+' tokens · '+when(tokens):summaryHeld.textContent;summaryBond.textContent=pct===null?'Bonding pending':s.complete?(scoreFresh(s)?'Bonded · ':'Saved · Bonded ')+nice:(scoreFresh(s)?'Bonding ':'Saved bond ')+nice;
+   fill.style.width=pct===null?'0%':pct+'%';card.querySelector('.ac-rail').classList.toggle('ac-pending',pct===null);card.querySelector('.ac-rail').title=pct===null?'Bonding state unavailable':scoreStatus(s);
    card.querySelector('.up-balance-meta').textContent=positive?(live?'Held · Finalized':'Last verified holding · not current')+' · '+when(tokens):live?'Finalized token accounts · '+when(tokens):'No current finalized balance available';
    const review=card.querySelector('.sc-review'),clock=review.querySelector('.sc-clock'),rail=review.querySelector('.hc-rail'),note=review.querySelector('.up-review-note');
    rail.hidden=!positive;if(positive){paintReviewClock(review);note.textContent=(live?'':'Saved holding · ')+(s&&pct!==null&&s.complete?'Bonded · hold policy; no automatic sale':'Review only · no automatic sale')}else {clock.textContent=live&&!holding.invalid?'Not held · no active review':'Review status unknown';note.textContent=''}
@@ -752,6 +796,7 @@ function period(animate=false){
  @media(prefers-reduced-motion:reduce){#vault .up-overview *,#vault .up-milestones *{animation:none!important;transition:none!important}}
  `;
  wvStyle.textContent+=portfolioCss;
+ wvStyle.textContent+="\n #vault .launch-terminal{padding:12px}\n #vault .launch-terminal .lt-launch-card{padding:0;overflow:hidden;border-radius:14px;box-shadow:0 3px 11px #0e0c1940,inset 0 1px #f5d3af18}\n #vault .ac-trigger{display:grid;width:100%;min-width:0;gap:9px;text-align:left;padding:12px;border:0;border-radius:13px;color:#fff3db;background:transparent;cursor:pointer;box-sizing:border-box}\n #vault .ac-trigger:hover{background:#f3d9af08;text-decoration:none}\n #vault .ac-trigger:focus-visible{outline:2px solid #ffda9b;outline-offset:-3px}\n #vault .ac-heading{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(72px,auto) 24px;gap:9px;align-items:center;min-width:0}\n #vault .ac-art{width:54px;height:54px;display:grid;place-items:center;border:1px solid #ecd1a646;border-radius:11px;background:#08081177;color:#ebbb83;font-size:25px;overflow:hidden}\n #vault .ac-image{width:100%;height:100%;object-fit:contain}\n #vault .ac-identity{display:grid;gap:3px;min-width:0}\n #vault .ac-ticker{font:900 17px/1.1 system-ui;letter-spacing:-.025em;color:#fff1d9;overflow-wrap:anywhere}\n #vault .ac-name{font:550 11px/1.2 system-ui;color:#c9bfd2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n #vault .ac-pair{display:flex;gap:4px;align-items:center;font:700 10px/1.2 system-ui;color:#e7c08f;min-width:0;overflow-wrap:anywhere}\n #vault .ac-pair-logo{width:17px;height:17px;border-radius:4px;object-fit:contain;flex:none}\n #vault .ac-market{display:grid;gap:3px;text-align:right;min-width:0}\n #vault .ac-market strong{font:850 15px/1.15 system-ui;letter-spacing:-.02em;color:#a9edbf;overflow-wrap:anywhere}\n #vault .ac-market small{font:550 10px/1.15 system-ui;color:#c4b7cb;overflow-wrap:anywhere}\n #vault .ac-chevron{font:850 24px/1 system-ui;display:grid;place-items:center;color:#e1b780;transition:transform .2s ease}\n #vault .ac-open .ac-chevron{transform:rotate(180deg)}\n #vault .ac-stats{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}\n #vault .ac-held,#vault .ac-bond{font:750 11px/1.25 system-ui;color:#dbc7b6;border:1px solid #f4d2a52a;padding:4px 7px;border-radius:6px;overflow-wrap:anywhere}\n #vault .lt-launch-card[data-held=true][data-balance-current=true] .ac-held{background:#81e7ac13;color:#a8eabd;border-color:#a8eabd3d}\n #vault .ac-bond{color:#ffdaad;text-align:right}\n #vault .ac-rail{display:block;height:5px;background:#8b789650;border-radius:3px;overflow:hidden}\n #vault .ac-rail.ac-pending{background:repeating-linear-gradient(135deg,#8b789650 0 3px,#8b789622 3px 6px)}\n #vault .ac-fill{height:100%;display:block;background:linear-gradient(90deg,#d19450,#ffe1a6);border-radius:3px;transition:width .35s ease}\n #vault .ac-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s ease,opacity .18s ease;min-width:0}\n #vault .ac-open .ac-body{grid-template-rows:1fr;opacity:1}\n #vault .ac-inner{min-height:0;overflow:hidden;min-width:0;display:flow-root}\n #vault .ac-inner>div:first-child{margin-top:0}\n #vault .ac-open .ac-inner{padding:0 12px 12px;border-top:1px solid #f6dbb128}\n #vault .ac-open .ac-inner .lt-card-top{padding-top:12px}\n #vault .ac-hint{font:600 11px/1.4 system-ui;color:#cfc0d2;margin:8px 0 2px} body:has(#vault[open]){overflow:hidden} #vault{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}\n @media(max-width:480px){#vault .launch-terminal{padding:8px}#vault .ac-trigger{padding:9px;gap:7px}#vault .ac-heading{grid-template-columns:44px minmax(0,1fr) minmax(60px,auto) 16px;gap:6px}#vault .ac-art{width:44px;height:44px}#vault .ac-ticker{font-size:14px}#vault .ac-name{font-size:10px}#vault .ac-market strong{font-size:13px}#vault .ac-market small{font-size:9px}#vault .ac-pair{font-size:9px}#vault .ac-pair-logo{width:14px;height:14px}#vault .ac-chevron{font-size:19px}#vault .ac-held,#vault .ac-bond{font-size:10px;padding:3px 5px}#vault .ac-open .ac-inner{padding:0 8px 8px}}\n @media(prefers-reduced-motion:reduce){#vault .ac-body,#vault .ac-chevron,#vault .ac-fill{transition:none!important}}\n [data-decorative-motion=paused] #vault .ac-body,[data-decorative-motion=paused] #vault .ac-chevron,[data-decorative-motion=paused] #vault .ac-fill{transition:none!important}\n";
  function show(tab){
  if(!['overview','launches','performance'].includes(tab))tab='launches'
  view=tab
@@ -791,8 +836,8 @@ function period(animate=false){
  @media(max-width:390px){.launch-terminal{padding:10px}.launch-terminal th{font-size:9px}.launch-terminal td{padding:9px 2px}.launch-terminal .lt-token strong{font-size:12px}.launch-terminal .lt-verified{font-size:10px}.launch-terminal .lt-top b,.launch-terminal .lt-top span{font-size:9px}.launch-terminal .lt-pair{font-size:11px}}
 .launch-terminal #launchTerminalRows{display:grid;gap:10px;margin:12px 0}.launch-terminal .lt-launch-card{background:linear-gradient(140deg,#24233b,#121427 72%);border:1px solid #89719c55;border-radius:12px;padding:11px;min-width:0;box-shadow:inset 0 1px #e7c7a818;position:relative}.launch-terminal .lt-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.launch-terminal .lt-id{background:#f7c48e18;border:1px solid #f7c48e38;color:#ffd5a0;border-radius:6px;display:inline-block;padding:4px 7px;font:800 12px/1.2 monospace}.launch-terminal .lt-proof a{display:inline-flex;align-items:center;min-height:36px;padding:6px 9px;border:1px solid #a5e4b750;border-radius:7px;text-decoration:none}.launch-terminal .lt-card-pair{display:grid;grid-template-columns:minmax(0,1.5fr) 24px minmax(0,1fr);align-items:center;gap:8px;padding-bottom:11px;border-bottom:1px solid #f8d8a32b}.launch-terminal .lt-card-pair>*{min-width:0}.launch-terminal .lt-token-wrap{flex-wrap:nowrap}.launch-terminal .lt-token-art{width:62px;height:62px;border-radius:13px}.launch-terminal .lt-pair-art{width:38px;height:38px;border-radius:10px}.launch-terminal .lt-token-text{overflow-wrap:anywhere}.launch-terminal .lt-token strong{font-size:17px}.launch-terminal .lt-token small,.launch-terminal .lt-quote small{display:block;font:500 11px/1.25 system-ui;color:#cdc3d7;margin-top:3px}.launch-terminal .lt-pair{font-size:15px}.launch-terminal .lt-quote-label{display:block;color:#d5bdab;font:700 10px/1.2 monospace;margin-bottom:6px}.launch-terminal .lt-card-arrow{text-align:center;color:#ffc989;font:800 23px/1.2 system-ui}.launch-terminal .lt-card-bottom{display:grid;gap:7px;padding-top:9px}.launch-terminal .lt-market-line{margin:0;min-width:0;padding:8px}.launch-terminal .lt-market-value{min-width:0}.launch-terminal .lt-market-value strong{font-size:15px}.launch-terminal .lt-spark{flex:1 1 100%;min-width:0;justify-content:space-between;gap:10px;padding:5px 8px}.launch-terminal .lt-spark svg{width:min(100%,190px);height:44px;flex:1 1 90px;min-width:0}.launch-terminal .lt-spark small{max-width:82px;flex:none}.launch-terminal .lt-ca-line{min-width:0}.launch-terminal .lt-copy{min-height:40px}@media(max-width:480px){.launch-terminal .lt-launch-card{padding:8px}.launch-terminal .lt-card-pair{grid-template-columns:minmax(0,1.5fr) 16px minmax(0,1fr);gap:4px}.launch-terminal .lt-token-art{width:42px;height:42px}.launch-terminal .lt-token-wrap{gap:5px;flex-wrap:wrap}.launch-terminal .lt-token strong{font-size:14px}.launch-terminal .lt-pair-art{width:29px;height:29px}.launch-terminal .lt-pair{font-size:13px}.launch-terminal .lt-card-arrow{font-size:18px}.launch-terminal .lt-market-value strong{font-size:13px}.launch-terminal .lt-spark svg{height:36px}}@media(prefers-reduced-motion:no-preference){.launch-terminal .lt-launch-card{animation:lt-card-arrive .32s ease-out both}@keyframes lt-card-arrive{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}}[data-decorative-motion=paused] .launch-terminal .lt-launch-card{animation:none!important}
  </style>
- <div class="lt-top"><b id="lt-label"><i class="lt-dot"></i>MAD / LAUNCH TERMINAL</b><span id="launchTerminalStatus" role="status">Checking archive…</span></div>
- <div id="launchTerminalRows" role="list" aria-label="Verified MAD token launches and quote assets"></div><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending. Market data: GeckoTerminal, checked approximately every minute while open. FDV is fully diluted valuation, not market capitalization or earnings. Mini charts show available traded 5-minute USD closes in the past 24 hours. Live checks rotate across launch pairs; captured charts and provider delays are explicitly labeled. DOLLY may show finalized BABA-per-DOLLY trades instead of USD candles during provider delays. Quiet pools may have sparse history.</p><details class="up-method"><summary>How progress, holdings and receipts are verified</summary><p>Bonding progress uses the exact finalized launch’s initial real reserve minus current real reserve, divided by initial reserve. Only a complete flag establishes completion; migration liquidity is not implied. Missing or stale data is labeled. Review clocks are reminders, not automatic sales. Holder receipts are matched payments in their actual quote units; partial coverage is not zero earnings. Wallet balances and valuations are not profit.</p><a href="https://github.com/pump-fun/pump-public-docs/blob/main/idl/pump.json" target="_blank" rel="noopener noreferrer">Pump account definition ↗</a> · <a href="/treasury-v5/archive.json" target="_blank" rel="noopener noreferrer">Public archive ↗</a></details>
+ <div class="lt-top"><b id="lt-label"><i class="lt-dot"></i>MAD / LAUNCH PORTFOLIO</b><span id="launchTerminalStatus" role="status">Checking archive…</span></div>
+ <p class="ac-hint">Tap any token to reveal the chart, exact balance, fees and proof.</p><div id="launchTerminalRows" role="list" aria-label="Verified MAD token launches and quote assets"></div><p class="lt-note">MAD launches only. Public transaction proof, not trading recommendations. Pair labels follow the exact launch transaction; new unverified labels remain pending. Market data: GeckoTerminal, checked approximately every minute while open. FDV is fully diluted valuation, not market capitalization or earnings. Mini charts show available traded 5-minute USD closes in the past 24 hours. Live checks rotate across launch pairs; captured charts and provider delays are explicitly labeled. DOLLY may show finalized BABA-per-DOLLY trades instead of USD candles during provider delays. Quiet pools may have sparse history.</p><details class="up-method"><summary>How progress, holdings and receipts are verified</summary><p>Bonding progress uses the exact finalized launch’s initial real reserve minus current real reserve, divided by initial reserve. Only a complete flag establishes completion; migration liquidity is not implied. Missing or stale data is labeled. Review clocks are reminders, not automatic sales. Holder receipts are matched payments in their actual quote units; partial coverage is not zero earnings. Wallet balances and valuations are not profit.</p><a href="https://github.com/pump-fun/pump-public-docs/blob/main/idl/pump.json" target="_blank" rel="noopener noreferrer">Pump account definition ↗</a> · <a href="/treasury-v5/archive.json" target="_blank" rel="noopener noreferrer">Public archive ↗</a></details>
  </section>
  <details><summary style="cursor:pointer;font-weight:800;padding:12px 0;border-top:1px solid #32254344">RageSeed #001 · detailed evidence</summary>
  <h3>RageSeed <span style="color:#ac3021">#001</span></h3>
