@@ -3,9 +3,9 @@ const $=s=>document.querySelector(s),stage=$('#stage'),home=$('#home'),motion=$(
 const colors=[['#253583','#797afa','#ffc2ae','#393487','#191651','#ff9862'],['#871f49','#f35056','#ffd88b','#ac3644','#471539','#ffca69'],['#073b53','#17a398','#faffbb','#146465','#04283e','#54ffdd']]
 let w,h,u,cy,palette=0,turn=-.25,look=0,lift=0,drag,visible=true,dirty=true,clock=0,last=0,draw
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-let paused=reduce.matches
+let paused=reduce.matches,introDone=paused
 function pause(on){
- paused=on;dirty=true;motion.textContent=on?'▶　Play':'Ⅱ　Pause'
+ paused=on;if(on)introDone=true;dirty=true;motion.textContent=on?'▶　Play':'Ⅱ　Pause'
  document.documentElement.dataset.decorativeMotion=on?'paused':'running'
  document.dispatchEvent(new CustomEvent('mad-motion-change',{detail:{paused:on}}))
 }
@@ -39,6 +39,7 @@ function facing(){
  return from+(target-from)*k*k*(3-2*k)
 }
 function action(a){
+ introDone=true;
  if(a==='spin'){expanded=!expanded;label()}
  else{
  from=facing()+turn+.25;turn=-.25
@@ -48,7 +49,7 @@ function action(a){
  dirty=true
 }
 $('#spin').onclick=()=>action('spin');$('#jump').onclick=()=>action('flip')
-stage.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,start:turn};stage.setPointerCapture(e.pointerId)}
+stage.onpointerdown=e=>{introDone=true;drag={x:e.clientX,y:e.clientY,start:turn};stage.setPointerCapture(e.pointerId)}
 stage.onpointermove=e=>{
  if(drag){turn=drag.start+7*(e.clientX-drag.x)/w;dirty=true}
  else if(!paused){look=(e.clientX-stage.getBoundingClientRect().left)/w-.5;lift=(e.clientY-stage.getBoundingClientRect().top)/h-.5}
@@ -56,7 +57,7 @@ stage.onpointermove=e=>{
 stage.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)action('flip');drag=null}
 stage.onpointercancel=()=>drag=null
 stage.onpointerleave=()=>look=lift=0
-stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){turn+=e.key==='ArrowLeft'?-.32:.32;dirty=true}else if(['Enter',' '].includes(e.key))action('flip');else return;e.preventDefault()}
+stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){introDone=true;turn+=e.key==='ArrowLeft'?-.32:.32;dirty=true}else if(['Enter',' '].includes(e.key))action('flip');else return;e.preventDefault()}
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;last=0;if(visible&&draw&&!started){started=true;requestAnimationFrame(frame)}}).observe(stage)
 let started=false,gaze=0,pitch=0
 function frame(now){
@@ -70,8 +71,10 @@ function frame(now){
  const delta=Number(expanded)-split
  split=paused||Math.abs(delta)<.001?Number(expanded):split+delta*.14
  const arc=sin(PI*Math.min(1,(clock-flipStart)/1.09))
+ const entry=!introDone&&!paused?2.05*(1-Math.min(1,clock/1.12))**2.2:0;
+ if(clock>=1.12)introDone=true;
  const coin={
- angle:turn+facing()-.16+.165*sin(t*1.25)+gaze*.33-.48*split,
+ angle:turn+facing()-.16+entry+.165*sin(t*1.25)+gaze*.33-.48*split,
  tilt:-.22+.09*cos(t*1.6)+pitch*.27+arc*.33,
  roll:.09*sin(t*.92)-.11-.2*arc,
  y:.06+.075*sin(t*2.1)+arc*.48,

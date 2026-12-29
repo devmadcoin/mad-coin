@@ -111,3 +111,84 @@ html[data-decorative-motion="paused"] #proofWalkthrough .pow-steps button{transi
 @media(min-width:761px) and (max-height:780px){.press-cover{padding-top:22px;padding-bottom:21px}.press-machine-picture{width:min(94%,565px)}.press-copy h1{font-size:clamp(40px,5.25vw,76px)}.press-mission{margin:13px 0 8px}.press-cover-link{min-height:40px}.launch-goal{padding-top:14px}.receipt-head{margin-bottom:8px}}
 @media(max-width:760px){.press-machine-disc{width:83%;top:43%}.press-machine figcaption{font-size:7px;gap:3px;padding:3px 2px;margin-top:2px}.press-wallet{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}.press-wallet-object{max-width:195px}.press-open{max-width:182px}}
 @media(max-width:360px){.press-wallet-object{max-width:166px}}
+
+/* MAD Press: kinetic hero, live coin illustration with visible direct controls. */
+.press-coin-hero{min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;isolation:isolate}
+.press-coin-frame{width:100%;position:relative;overflow:hidden;isolation:isolate;min-width:0;display:grid;place-items:center}
+.coin-registration{position:absolute;left:50%;top:45%;width:min(78%,430px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 24%,#fa4a3f,#e3332b 54%,#c52621 100%);box-shadow:inset 0 0 0 2px #2317193a,0 18px 45px #a8271b22;z-index:-1;pointer-events:none}
+.coin-registration:before{content:"";position:absolute;inset:11%;border:1.5px solid #fff6e06b;border-radius:50%}
+.coin-registration:after{content:"";position:absolute;inset:25%;border:1px dashed #fff6e06b;border-radius:50%;animation:press-register 18s linear infinite}
+.coin-registration i{position:absolute;width:22px;height:22px;border:2px solid #22191a;border-radius:50%;left:50%;top:0;transform:translate(-50%,-50%);background:var(--paper)}
+.coin-registration i:before,.coin-registration i:after{content:"";position:absolute;width:12px;height:1px;background:var(--ink);top:50%;left:50%;transform:translate(-50%,-50%)}
+.coin-registration i:after{transform:translate(-50%,-50%) rotate(90deg)}
+.coin-registration i:nth-child(2){top:50%;left:100%}.coin-registration i:nth-child(3){top:100%;left:50%}.coin-registration i:nth-child(4){top:50%;left:0}
+@keyframes press-register{to{transform:rotate(360deg)}}@keyframes coin-register-enter{from{opacity:.25;transform:translate(-50%,-50%) rotate(-45deg) scale(.83)}to{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}}
+.coin-registration{animation:coin-register-enter .65s cubic-bezier(.18,.75,.28,1) both}
+.press-coin-hero #studio{width:100%;height:clamp(390px,36vw,470px);min-height:0;background:transparent;overflow:visible;isolation:isolate}
+.press-coin-hero #studio .coin-mark{top:13px;left:calc(50% - 84px);width:168px;color:#fff7e7;opacity:.23}
+.press-coin-hero #stage,.press-coin-hero #stage canvas{height:100%;width:100%;position:absolute;inset:0;touch-action:pan-y}
+.press-coin-hero #stage{border-radius:12px}
+.press-coin-hero #poster{height:55%;width:60%;margin:7% auto 0;filter:drop-shadow(0 14px 14px #25121450)}
+.press-coin-hero .play{bottom:2%;gap:4px;z-index:3;max-width:100%;width:max-content;white-space:nowrap}
+.press-coin-hero .play #tip{font:700 11px/1.35 system-ui;color:var(--ink);background:var(--paper);border:1px solid #21191a39;padding:3px 8px;text-shadow:none}
+.press-coin-hero .play div{display:flex;gap:6px;justify-content:center}
+.press-coin-hero .play button{padding:8px 14px;min-width:83px;min-height:44px;background:var(--cream);border:2px solid var(--ink);box-shadow:3px 3px 0 #23191a;font:850 12px/1.2 system-ui;transition:transform .13s,box-shadow .13s}
+.press-coin-hero .play button:hover{transform:translateY(-2px)}
+.press-coin-hero .play button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #23191a}
+.press-coin-hero .play #jump{background:var(--ink);color:var(--cream)}
+.press-coin-hero .play #spin[aria-pressed=true]{background:var(--red);color:var(--cream)}
+.press-coin-hero .play #snap{min-width:44px;padding:7px}
+.press-coin-hero figcaption{display:flex;align-items:center;justify-content:center;gap:7px;margin:7px auto 0;max-width:100%;width:max-content;font:700 10px/1.3 ui-monospace,monospace;color:var(--ink)}
+.press-coin-hero figcaption span{padding:2px 4px;border:1px solid var(--ink)}
+.press-coin-hero figcaption small{font-size:9px;color:var(--muted)}
+.press-copy h1{animation:press-type-in .48s cubic-bezier(.23,.8,.24,1) both}
+@keyframes press-type-in{from{opacity:.15;transform:translateY(9px)}to{opacity:1;transform:none}}
+.press-wallet-object{animation:press-wallet-buoy 3.8s ease-in-out infinite}
+@keyframes press-wallet-buoy{0%,100%{transform:translateY(3px) rotate(-1deg)}50%{transform:translateY(-11px) rotate(1deg)}}
+.wallet-clasp-cue{position:absolute;z-index:2;top:7%;left:57%;width:24%;display:none;align-items:flex-end;flex-direction:column;color:var(--ink);pointer-events:none;animation:press-clasp 2.3s ease-in-out infinite}
+.hq-wallet-photo-ready .wallet-clasp-cue{display:flex}.wallet-clasp-cue>span{display:block;font:900 9px/1.15 ui-monospace,monospace;background:var(--cream);border:1px solid var(--ink);padding:3px 5px;white-space:nowrap;transform:translateX(26%)}.wallet-clasp-cue svg{width:100%;height:auto;filter:drop-shadow(1px 1px 0 #fff9ed)}
+@keyframes press-clasp{0%,100%{transform:translate(0,0)}50%{transform:translate(-2px,4px)}}
+.edition-press-intro{float:right;width:210px;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:-18px 0 7px 20px;position:relative;min-width:0}
+.edition-press-art{position:relative;width:84px;aspect-ratio:1;flex:none;isolation:isolate}
+.edition-press-art .press-machine-picture{position:absolute;inset:0;background:none;width:100%;display:grid;place-items:center;animation:none}
+.edition-press-art .press-machine-picture img{width:105%;max-width:105%;filter:drop-shadow(0 3px 3px #3b211e33);transform-origin:center;animation:press-machine-stamp 3.6s ease-in-out infinite}
+.print-sample{position:absolute;width:37%;height:27%;left:37%;top:64%;background:var(--cream);border:1px solid var(--ink);box-shadow:1px 1px 0 #a12820;z-index:-1;display:grid;place-items:center;animation:press-sample-feed 3.6s ease-in-out infinite;transform-origin:center}
+.print-sample img{width:55%;height:auto}
+@keyframes press-sample-feed{0%,20%{transform:translateY(-10px) rotate(-3deg);opacity:.3}53%,80%{transform:translateY(12px) rotate(5deg);opacity:1}100%{transform:translateY(18px) rotate(7deg);opacity:0}}
+@keyframes press-machine-stamp{0%,100%,40%,55%{transform:translateY(0)}46%{transform:translateY(2px) scaleY(.985)}}
+.edition-press-note{min-width:0;display:grid;gap:2px}
+.edition-press-note span{font:750 8px/1.2 ui-monospace,monospace;color:var(--muted);letter-spacing:.035em}
+.edition-press-note b{font:900 13px/1.1 system-ui;letter-spacing:-.035em}
+.edition-press-note small{font:550 10px/1.3 system-ui;color:var(--muted)}
+.editions-heading{clear:none}
+#hqWallStatus{clear:both}
+.hq-slide-selected .hq-plaque{animation:press-edition-settle .3s cubic-bezier(.15,.78,.25,1) both}
+@keyframes press-edition-settle{0%{transform:scale(.94) rotate(-1.6deg);box-shadow:2px 2px 0 var(--red)}70%{transform:scale(1.012) rotate(.35deg)}100%{transform:none;box-shadow:5px 5px 0 var(--red)}}
+@media(min-width:761px) and (max-height:780px){.press-coin-hero #studio{height:min(390px,32vw);min-height:340px}.coin-registration{width:min(72%,350px)}}
+@media(max-width:760px){
+.press-cover{grid-template-columns:1fr;gap:0;padding:16px var(--pad) 12px;text-align:center}
+.press-copy .press-overline{justify-content:center;margin-bottom:7px}
+.press-copy h1{font-size:clamp(31px,8.4vw,46px);max-width:none;letter-spacing:-.09em}
+.press-copy h1>span{font-size:15px;margin-bottom:3px}
+.press-copy h1>b{font-size:1.12em}
+.press-copy h1>strong{margin-top:3px;font-size:1em;white-space:normal}
+.press-copy h1>strong br{display:none}
+.press-copy h1>strong br:after{content:" "}
+.press-mission{font-size:11px;line-height:1.4;margin:8px auto 0;max-width:39ch}
+.press-cover-link{min-height:34px;padding:2px 0;margin-bottom:3px}
+.press-coin-hero{width:100%;max-width:420px;margin:auto}
+.press-coin-hero #studio{height:253px;min-height:0}
+.coin-registration{width:206px;top:43%}
+.coin-registration i{width:15px;height:15px;border-width:1px}.coin-registration i:before,.coin-registration i:after{width:8px}
+.press-coin-hero #studio .coin-mark{width:105px;left:calc(50% - 52.5px);top:9px}
+.press-coin-hero #poster{height:52%;margin:5% auto 0;width:47%}
+.press-coin-hero .play{bottom:0;gap:3px}
+.press-coin-hero .play #tip{font-size:10px;padding:2px 6px}
+.press-coin-hero .play button{min-height:44px;min-width:73px;padding:5px 10px;font-size:11px;box-shadow:2px 2px 0 var(--ink)}
+.press-coin-hero .play #snap{min-width:44px}
+.press-coin-hero figcaption{font-size:8px;margin:7px auto 0;gap:4px}
+.press-coin-hero figcaption small{font-size:8px}
+.wallet-clasp-cue>span{font-size:7px;padding:2px 3px}
+.edition-press-intro{width:120px;margin:-7px 0 5px 6px;gap:2px;display:none}
+}
+@media(max-width:360px){.press-copy h1{font-size:29px}.press-coin-hero #studio{height:232px}.coin-registration{width:190px}.press-coin-hero figcaption{font-size:7px}.press-coin-hero figcaption small{font-size:7px}}
