@@ -305,7 +305,8 @@ function paintLaunchTerminal(){
 function syncLedger(){
  if(view==='holdings')return
  if(view==='overview'&&!$('#sharedSOL'))return
- if(view==='overview'||view==='performance'||view==='predictions'){period();return}
+ if(view==='predictions'){paintScorecard();refreshScorecard();return}
+ if(view==='overview'||view==='performance'){period();return}
  if(!$('#summary'))return
  const current=scanOK&&ageOK(scan)
  const note=(ok,data)=>data?((ok&&active()?'Checked':'Stale')+' · '+stamp(data.checked*1000)):ledgerRequest?'Checking…':'Unavailable'
@@ -485,7 +486,151 @@ function comparison(start,end,label){
 }
 
 
-let metric='realized'
+
+ // Launch Scorecard: exact verified CreateEvent denominators, finalized curve states.
+ const scoreProofs=new Map([["4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump",{"mint":"4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump","curve":"7d3hV8Ddmhf8AodwdcNHdKKo4UYPed8FmdwEUwxGBL92","time":1798373908,"quote":"So11111111111111111111111111111111111111112","slot":486594130,"signature":"3yU1VoENtCsfTRgKb6yRaLacQDQYyQ2TR8doNq9BNpZZmokF84HDDcdx7JbSb83kViSdKn5VXdUHsjqJUJ9b5doH","initial":"793100000000000"}],["Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump",{"mint":"Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump","curve":"3sxQRNCvFCZfQQo7PNJtASGuw8HERanVE6h1WjSkrKDD","time":1798378767,"quote":"DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF","slot":486616659,"signature":"5HBP8kukfQrxgDJfkw8A4Rn8KctVNyk2dUphGUd9TDhySHUVUT2sG41BN3AyEiRsaEA2EZ4NereWkLzjwc52AdZ8","initial":"793100000000000"}],["ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump",{"mint":"ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump","curve":"9AxSQoA4kMJE4od6cdvqv6VYqpzGZKivL7HfxcMP3LNp","time":1798383247,"quote":"3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh","slot":486637371,"signature":"4xX1Sqgchbz2Si7BDe9Ni3VZVMmbsLTYnYAj8Wo92CJboBp3XqXicS5PuhkaBzyyJpeF2gqHixBygjpSAxr9nTXi","initial":"793100000000000"}],["D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump",{"mint":"D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump","curve":"5K3t5Q2mXiNVBWC5fKJfLQRmhLih4TjCqr7noLoWmSNc","time":1798411810,"quote":"pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn","slot":486769374,"signature":"2417ou29Zs8A32GAFL1vsZs6rSJCxpMbbEFiMNAmvSYqMK4M5ESmfvnfdA2B1Ph1YyRgyCU3NKBaLjJNy64f1Bco","initial":"793100000000000"}],["GugJV33wRuBDcY9UWf5m5tWqQUJmh2sDJUDYaHXHpump",{"mint":"GugJV33wRuBDcY9UWf5m5tWqQUJmh2sDJUDYaHXHpump","curve":"2BAMRm8iYbWp8YAFkdkGLM23eA3oSZtVfKY3SYpHGTGC","time":1798435388,"quote":"BABANGA4JE7Kkam4nTrALAwAVgsNJUuFJnnkF7S16BZp","slot":486878360,"signature":"5NR8jFCdwNZ5DWDhih3VYAkizemPjPVBdMmCLv5GhtLhVgCXuwxjjbkY7gk9HCW2nopqZEvUbWt11TdEFnHoBciX","initial":"793100000000000"}],["CDBP64PLdCzMTMexbXTS8aCuFZbSBhJRdDZgsGAGpump",{"mint":"CDBP64PLdCzMTMexbXTS8aCuFZbSBhJRdDZgsGAGpump","curve":"GdAibrG2VkvkNTFR6uFunfLaz1kfFm45jYsZ9oXYGAEk","time":1798443848,"quote":"DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF","slot":486917518,"signature":"m6LTQwQ2YHsf6P6qvWbzC4mspi7tpzrn3RW5yDvvAsibbsuhvfBSeatYeMekuRNjmBsmFBq5RsNoyrNSmGoGzNj","initial":"793100000000000"}],["BjwEdX7xLi8s3RJQ9T5ehT78mf1VaHfFuedNPrWLpump",{"mint":"BjwEdX7xLi8s3RJQ9T5ehT78mf1VaHfFuedNPrWLpump","curve":"A8bajFpJRmrMSX53PRE9fHpgm4r2A4G5QPCAxF44dFJR","time":1798455005,"quote":"PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF","slot":486969050,"signature":"2WottHpUeHENDUKqywqzCJc14irbGkNhGg9aFHdAAXmn7U2sSb5LyW9YhLBN6kDyQPZLikrGfANAZrrNQYv7SKHx","initial":"793100000000000"}],["BCNFrEVy36mFkdq6p9Ay9e2XJKoyJG5fF6ekbzycpump",{"mint":"BCNFrEVy36mFkdq6p9Ay9e2XJKoyJG5fF6ekbzycpump","curve":"BgsbnsoYm5S8cHWb3Wc5nPYVjRW6WECsxrjwmHKPQQLh","time":1798456752,"quote":"ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe","slot":486977092,"signature":"3NM8LVjfQv2p6CdGCEniyxxvr1fwAaYFJKBjfhEDzBaGUPEbR7BHvvs8FVhr5FFbZ8wNhiMyyM3yz5z1DiXQhAY7","initial":"793100000000000"}],["G7mGb4RYZPgk66cSfwKauKPDEwwt7rGBVPRcmoUTpump",{"mint":"G7mGb4RYZPgk66cSfwKauKPDEwwt7rGBVPRcmoUTpump","curve":"CkZoBAYJLRCRhVeuywUEdyXRvLhuW3oj67jxEEjZNPgd","time":1798493611,"quote":"So11111111111111111111111111111111111111112","slot":487147297,"signature":"5ntwym9S4zm15pAZSMvkrjJA9uK7m7mzD8BR1JDXCYDGHQssgRFZWsFobPYkeP36jEbjndbEMTyVaFFQyZxyBAwK","initial":"793100000000000"}],["HphnSm4zZKzcER9ZYdrGgPiDSBDkMhPMhbie4Uc8pump",{"mint":"HphnSm4zZKzcER9ZYdrGgPiDSBDkMhPMhbie4Uc8pump","curve":"NeWzsEQ8LmkLddLNFfV4VuhRUKVUy65rrYYN3hRZsDY","time":1798494329,"quote":"DoGEV7LASBkQbibMc5k5vKnTZoMg423GpJ5QtJEGfm7R","slot":487150615,"signature":"swvh5jSGfPY3y2RSf8aEM47LXcxXzWZdKCajFyiY7Xou698fapHpTPtP4mG8TtWdD8yTHapQ7JV31jX5waC1qVe","initial":"793100000000000"}],["DT9C78XuwgQvD5hsVjfoJwKxKuTJcZZdeiZeV1kQpump",{"mint":"DT9C78XuwgQvD5hsVjfoJwKxKuTJcZZdeiZeV1kQpump","curve":"2XW2KmsyKZMpnvxUriTKPGv7nh3EgFYD1Z38QWvXiTg4","time":1798495714,"quote":"CRWVJeR2yEZuDUKYfGuKCHvLz8ywn4LGvovHfy5WiFmi","slot":487157022,"signature":"5UgZEhSLe6mUytwDYdm8EsZqkwiCTwonEvWveCgWrgGX5dE9uTRV15fF68rhLvqv9NJbmxWPeZVnY9LTfBqhog73","initial":"793100000000000"}],["DxfBbcs1VzRg3ZeuQNL7Hp3FVHCKCGJnUKHGKtddpump",{"mint":"DxfBbcs1VzRg3ZeuQNL7Hp3FVHCKCGJnUKHGKtddpump","curve":"8RQo493ZNuYoXP1UPn2v9JdKHVnYEdey9B73nn9bniXx","time":1798499558,"quote":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","slot":487174771,"signature":"4EBSMUoqukNbPkjgb4wazVYVL1gf45tB7At38U2uDMyigBPSv2tcnnyDiZXtJwCeK2runZgHZjMZgw5mrm8EbNqs","initial":"793100000000000"}],["5mcLjFXkquUTP2CQC5GdZ5d1DtR6nHYVJBQTvs19pump",{"mint":"5mcLjFXkquUTP2CQC5GdZ5d1DtR6nHYVJBQTvs19pump","curve":"GpnzYfPaLVXmJZFxPg3fw8J3k32CoiCNMKUHZ4QNYdex","quote":"PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF","time":1798502098,"slot":487186487,"signature":"2kjZJdUgYCUkwbnut1782WDFmLmT8oN1M618VNPiMixC77NGc8wVtsGH1NyjQoQakJUXnvK26eW85YKQBJKHisEf","initial":"793100000000000"}]])
+ const scoreSnapshot={"slot":487225496,"checked":1798510536,"curves":[{"mint":"4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump","remaining":"771513826726015","complete":false,"holderRewards":true},{"mint":"Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump","remaining":"793096881849963","complete":false,"holderRewards":true},{"mint":"ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump","remaining":"793100000000000","complete":false,"holderRewards":true},{"mint":"D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump","remaining":"785703870296058","complete":false,"holderRewards":true},{"mint":"GugJV33wRuBDcY9UWf5m5tWqQUJmh2sDJUDYaHXHpump","remaining":"782949548775749","complete":false,"holderRewards":true},{"mint":"CDBP64PLdCzMTMexbXTS8aCuFZbSBhJRdDZgsGAGpump","remaining":"784135375772300","complete":false,"holderRewards":true},{"mint":"BjwEdX7xLi8s3RJQ9T5ehT78mf1VaHfFuedNPrWLpump","remaining":"783450458584717","complete":false,"holderRewards":true},{"mint":"BCNFrEVy36mFkdq6p9Ay9e2XJKoyJG5fF6ekbzycpump","remaining":"758525784708883","complete":false,"holderRewards":true},{"mint":"G7mGb4RYZPgk66cSfwKauKPDEwwt7rGBVPRcmoUTpump","remaining":"775973411304326","complete":false,"holderRewards":true},{"mint":"HphnSm4zZKzcER9ZYdrGgPiDSBDkMhPMhbie4Uc8pump","remaining":"783969024351758","complete":false,"holderRewards":true},{"mint":"DT9C78XuwgQvD5hsVjfoJwKxKuTJcZZdeiZeV1kQpump","remaining":"784011400304531","complete":false,"holderRewards":true},{"mint":"DxfBbcs1VzRg3ZeuQNL7Hp3FVHCKCGJnUKHGKtddpump","remaining":"786508632071615","complete":false,"holderRewards":true},{"mint":"5mcLjFXkquUTP2CQC5GdZ5d1DtR6nHYVJBQTvs19pump","remaining":"769313168342961","complete":false,"holderRewards":true}]}
+ const scoreStates=new Map(scoreSnapshot.curves.map(r=>[r.mint,{...r,slot:scoreSnapshot.slot,checked:scoreSnapshot.checked,live:false}]))
+ let scoreBusy=false,scoreAttempt=0,scoreFailed=false
+ const simReward={mint:'BCNFrEVy36mFkdq6p9Ay9e2XJKoyJG5fF6ekbzycpump',quote:'ANT',received:'23935',decimals:6,signature:'JM2JVePWgZYeyekSfp5fNsQmzEsUCCQwnQr7TU9Xjnh6GSZZZh7opAur7hgDBzVT2bzCj4aMRW8KDnJ6S1QDCFy'}
+ const scoreCss=`
+ #scoreView{min-width:0;max-width:100%;color:#231c30}
+ #scoreView .sc-hero{background:linear-gradient(135deg,#29233d,#131326);color:#fff3d9;border-radius:14px;padding:17px;box-shadow:0 5px 16px #1a13292b;margin:8px 0 14px;border:1px solid #645078}
+ #scoreView .sc-kicker{font:800 10px/1.4 monospace;letter-spacing:.09em;color:#b66f48;text-transform:uppercase}
+ #scoreView .sc-hero .sc-kicker{color:#f0bd82}
+ #scoreView .sc-heading{font:900 clamp(25px,4cqw,42px)/1.08 system-ui;margin:4px 0 7px;letter-spacing:-.04em;color:inherit}
+ #scoreView .sc-summary{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:13px}
+ #scoreView .sc-count{font:900 clamp(28px,5cqw,45px)/1 system-ui;color:#ffdc9a}
+ #scoreView .sc-sub{font:650 12px/1.4 system-ui;color:#d7cbdf;max-width:100%;overflow-wrap:anywhere}
+ #scoreView .sc-summary>div{min-width:0}
+ #scoreView .sc-status{font:650 11px/1.5 monospace;color:#e7d3b4;margin:11px 0 0}
+ #scoreView .sc-detail{font:500 12px/1.45 system-ui;margin:10px 0;color:#5d483a}
+ #scoreView .sc-refresh{color:#f8e6c9;border:1px solid #ffda9860;border-radius:8px;background:#fff1d710;padding:8px 11px;min-height:40px;font:750 12px system-ui;max-width:100%;margin-left:auto}
+ #scoreView button:focus-visible,#scoreView a:focus-visible,#scoreView summary:focus-visible{outline:3px solid #aa5232;outline-offset:3px}
+ #scoreView .sc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+ #scoreView .sc-card{display:grid;gap:10px;min-width:0;padding:12px;border:1px solid #cbb38e;border-radius:12px;background:linear-gradient(155deg,#fff8ec,#f1e4cb);box-shadow:0 3px 9px #65452a16;overflow-wrap:anywhere}
+ #scoreView .sc-card-top{display:flex;gap:8px;align-items:center;min-width:0}
+ #scoreView .sc-art{width:45px;height:45px;object-fit:contain;flex:none;border-radius:9px;background:#e8d5b7;border:1px solid #c6a775}
+ #scoreView .sc-token{min-width:0;display:grid;gap:3px;flex:1}
+ #scoreView .sc-symbol{font:850 16px/1.25 system-ui;color:#291d32}
+ #scoreView .sc-state{font:750 10px/1.35 monospace;color:#806045;text-transform:uppercase}
+ #scoreView .sc-progress-head{display:flex;align-items:baseline;justify-content:space-between;gap:7px;flex-wrap:wrap}
+ #scoreView .sc-number{font:900 24px/1 system-ui;color:#973b25;font-variant-numeric:tabular-nums}
+ #scoreView progress{display:block;width:100%;height:10px;margin:6px 0 0;border:0;appearance:none;border-radius:7px;overflow:hidden;background:#e0cfb2;color:#a64931}
+ #scoreView progress::-webkit-progress-bar{background:#e0cfb2;border-radius:7px}
+ #scoreView progress::-webkit-progress-value{background:linear-gradient(90deg,#b04b35,#df9560);border-radius:7px}
+ #scoreView progress::-moz-progress-bar{background:#b04b35;border-radius:7px}
+ #scoreView progress[hidden]{display:none}
+ #scoreView .sc-review,#scoreView .sc-reward{display:grid;gap:3px;border-top:1px solid #ab8e6950;padding-top:8px}
+ #scoreView .sc-value{font:750 13px/1.4 system-ui;color:#291d32}
+ #scoreView .sc-proof{font:700 10px/1.4 monospace;color:#694c39;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+ #scoreView .sc-proof a{color:#825239;text-decoration:underline;text-underline-offset:2px}
+ #scoreView .sc-small{font:550 10px/1.4 system-ui;color:#6c5949}
+ #scoreView .sc-method{padding:9px 12px;border:1px solid #d0b997;border-radius:9px;margin:0;font:600 12px/1.5 system-ui;color:#574534}
+ #scoreView .sc-method summary{cursor:pointer;font-weight:800}
+ @media(max-width:700px){#scoreView .sc-grid{grid-template-columns:1fr;gap:9px}#scoreView .sc-hero{padding:14px}#scoreView .sc-card{padding:11px}}
+ @media(prefers-reduced-motion:reduce){#scoreView *,#scoreView *::before,#scoreView *::after{animation:none!important;transition:none!important}}
+ `;
+ wvStyle.textContent+=scoreCss;
+ function scoreRows(){
+  // Archive defines the public record. The immutable proof map doubles as a fallback
+  // if the archive is unavailable; a newly recorded mint without verified parameters remains pending.
+  const all=new Map([...scoreProofs].map(([mint,p])=>[mint,{mint,slot:p.slot,time:p.time,signature:p.signature}]))
+  for(const e of accepted.filter(e=>e.type==='launch'))all.set(e.mint,e)
+  return [...all.values()].sort((a,b)=>a.slot-b.slot)
+ }
+ function scoreProof(r){const p=scoreProofs.get(r.mint);return p?.signature===r.signature&&p.slot===r.slot&&p.time===r.time?p:null}
+ const scoreFresh=s=>!!(s?.live&&active()&&Date.now()/1000-s.checked<=150)
+ function scorePercent(p,s){
+  if(!p||!s)return null
+  const initial=BigInt(p.initial),remaining=BigInt(s.remaining)
+  if(remaining>initial||(s.complete&&remaining!==0n))return null
+  return Number(initial-remaining)*100/Number(initial)
+ }
+ function scoreStatus(s){return s?((scoreFresh(s)?'Finalized · ':'Last verified · ')+stamp(s.checked*1000)+' · Slot '+s.slot):'Curve state unavailable'}
+ function scoreReceipt(mint){
+  if(mint===simReward.mint)return {value:amount(simReward.received,simReward.decimals)+' ANT',proof:simReward.signature}
+  if(mint===rage){const paid=verified();if(paid.length)return {value:solText(paid.reduce((sum,r)=>sum+BigInt(r.received),0n)),proof:paid.length===1?paid[0].signature:null,multiple:paid.length>1}}
+  return {value:'No receipt verified',proof:null}
+ }
+ function scoreEl(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el}
+ function scoreLink(txt,url){const a=scoreEl('a',null,txt);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+ function scoreShell(){
+  const shell=scoreEl('section');shell.id='scoreView';shell.setAttribute('aria-label','Launch scorecard')
+  shell.innerHTML='<div class="sc-hero"><span class="sc-kicker">MAD AI · Launch scorecard</span><h3 class="sc-heading">Launch progress</h3><div class="sc-sub">Actual on-chain milestones and verified receipts, not price predictions.</div><div class="sc-summary"><div><div id="scCount" class="sc-count">—</div><div id="scCountLabel" class="sc-sub">Bonding curve completions</div></div><button type="button" class="sc-refresh" id="scRefresh">Refresh ↻</button></div><p class="sc-status" id="scStatus" role="status">Checking…</p></div><div class="sc-grid" id="scGrid" role="list" aria-label="Verified launch scorecards"></div><details class="sc-method"><summary>How progress and receipts are verified</summary><p>Bonding progress is the original real token reserve minus the current real token reserve, divided by the original reserve. Each denominator is taken from that launch’s finalized CreateEvent (793,100,000 tokens for the 13 verified launches). A complete flag, not a high percentage, establishes curve completion. Completion does not prove migrated trading liquidity. Saved readings are labeled and may be outdated; missing data is unknown. Seven-day clocks are review reminders only and do not imply a holding or automatic sale. Reward receipts are matched payments in their actual quote units; this partial ledger is not a guarantee of earnings, an investment return or a USD conversion.</p><a href="https://github.com/pump-fun/pump-public-docs/blob/main/idl/pump.json" target="_blank" rel="noopener noreferrer">Pump account definition ↗</a> · <a href="/treasury-v5/archive.json" target="_blank" rel="noopener noreferrer">Public archive ↗</a></details><p class="sc-detail">Current read-only Solana account checks every minute while open. New launches without a verified curve mapping show pending.</p>'
+  $('#sheet').append(shell)
+  $('#scRefresh').onclick=()=>refreshScorecard(true)
+  paintScorecard();refreshScorecard(true)
+ }
+ function scoreCard(row,index){
+  const p=scoreProof(row),known=launchPairProof.get(row.mint)
+  const x=known?.signature===row.signature?known:null
+  const title=x?'$'+x.symbol:row.mint.slice(0,5)+'…'+row.mint.slice(-5)
+  const card=scoreEl('article','sc-card');card.dataset.mint=row.mint;card.setAttribute('role','listitem')
+  const top=scoreEl('div','sc-card-top')
+  if(x&&launchArt.has(row.mint)){const img=scoreEl('img','sc-art');img.src=launchArt.get(row.mint);img.alt='';img.decoding='async';img.onerror=()=>img.remove();top.append(img)}
+  const token=scoreEl('div','sc-token');token.append(scoreEl('span','sc-kicker','#'+String(index+1).padStart(3,'0')),scoreEl('strong','sc-symbol',title),scoreEl('span','sc-state'));top.append(token);card.append(top)
+  const progress=scoreEl('div','sc-progress')
+  const head=scoreEl('div','sc-progress-head');head.append(scoreEl('span','sc-kicker','Bonding progress'),scoreEl('b','sc-number','Pending'))
+  const bar=scoreEl('progress');bar.max=100;bar.hidden=true;bar.setAttribute('aria-label',title+' bonding curve progress')
+  progress.append(head,bar,scoreEl('div','sc-small sc-checked'));card.append(progress)
+  const review=scoreEl('div','sc-review');review.append(scoreEl('span','sc-kicker','First 7-day review'),scoreEl('span','sc-value sc-clock'))
+  const receipt=scoreEl('div','sc-reward');receipt.append(scoreEl('span','sc-kicker','Verified holder receipts · all time'),scoreEl('span','sc-value sc-receipt'),scoreEl('span','sc-small sc-receipt-proof'))
+  const proof=scoreEl('div','sc-proof');proof.append(scoreLink('Launch proof ↗','https://solscan.io/tx/'+row.signature));if(p)proof.append(scoreLink('Curve proof ↗','https://explorer.solana.com/address/'+p.curve))
+  card.append(review,receipt,proof);return card
+ }
+ function paintScorecard(){
+  const grid=$('#scGrid');if(!grid||view!=='predictions')return
+  const rows=scoreRows(),key=JSON.stringify(rows.map(r=>[r.mint,r.signature]))
+  if(grid.dataset.key!==key){grid.dataset.key=key;grid.replaceChildren(...rows.map(scoreCard))}
+  let verifiedCount=0,completeCount=0,liveCount=0
+  const now=Math.floor(Date.now()/1000)
+  for(const r of rows){
+   const card=[...grid.children].find(el=>el.dataset.mint===r.mint);if(!card)continue
+   const p=scoreProof(r),s=p?scoreStates.get(r.mint):null,pct=scorePercent(p,s)
+   if(pct!==null){verifiedCount++;if(s.complete)completeCount++;if(scoreFresh(s))liveCount++}
+   const v=card.querySelector('.sc-number'),bar=card.querySelector('progress')
+   const nice=pct===null?'Pending':pct===0?'0%':pct<.01?'<0.01%':pct.toFixed(2)+'%'
+   v.textContent=nice;bar.hidden=pct===null;if(pct!==null){bar.value=pct;bar.setAttribute('aria-valuetext',nice)}
+   card.querySelector('.sc-state').textContent=!p?'Curve mapping pending':pct===null?'Curve unavailable':s.complete?'Curve complete':s.holderRewards?'Curve open · Holder Rewards':'Curve open · Rewards mode not verified'
+   card.querySelector('.sc-checked').textContent=scoreStatus(pct===null?null:s)
+   const elapsed=now-r.time,left=Math.max(0,604800-elapsed),mins=Math.ceil(left/60)
+   const clock=card.querySelector('.sc-clock');clock.textContent=elapsed<0?'Review clock pending':left===0?'First review due · no auto sale':'Day '+(Math.floor(elapsed/86400)+1)+'/7 · '+Math.floor(mins/1440)+'d '+Math.floor(mins%1440/60)+'h '+mins%60+'m left'
+   const receipt=scoreReceipt(r.mint),value=card.querySelector('.sc-receipt');value.textContent=receipt.value
+   const proof=card.querySelector('.sc-receipt-proof'),receiptKey=receipt.value+'|'+(receipt.proof||'')+'|'+receipt.multiple
+   if(proof.dataset.key!==receiptKey){proof.dataset.key=receiptKey;proof.replaceChildren();if(receipt.proof)proof.append(scoreLink('Receipt transaction ↗','https://solscan.io/tx/'+receipt.proof));else if(receipt.multiple)proof.textContent='Matched RageSeed receipts in Launches & fees';else proof.textContent='Partial coverage · not zero earnings'}
+  }
+  $('#scCount').textContent=verifiedCount?completeCount+' / '+verifiedCount:'Pending'
+  $('#scCountLabel').textContent=verifiedCount?(liveCount===rows.length?'Finalized curve completions':'Last verified curve completions'):'Curve completions unavailable'
+  $('#scStatus').textContent=rows.length+' verified launches · '+verifiedCount+' verified curve readings · '+(scoreBusy?'Checking…':!active()?'Updates paused':liveCount===rows.length?'Current finalized readings':scoreFailed?'RPC unavailable · saved readings':'Saved readings; pending current check')
+  $('#scRefresh').disabled=scoreBusy||!active()
+ }
+ async function refreshScorecard(force=false){
+  if(view!=='predictions'||!vault.open||!active()||scoreBusy||(!force&&Date.now()-scoreAttempt<55000))return
+  scoreAttempt=Date.now();scoreBusy=true;paintScorecard()
+  let changed=false
+  try{
+   const res=await fetch('/api/scorecard',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)})
+   if(!res.ok)throw Error()
+   const data=await res.json(),now=Math.floor(Date.now()/1000)
+   if(!Number.isSafeInteger(data.slot)||!Number.isSafeInteger(data.checked)||Math.abs(now-data.checked)>150||!Array.isArray(data.curves))throw Error()
+   const seen=new Set()
+   for(const r of data.curves){
+    if(!r||seen.has(r.mint))continue
+    seen.add(r.mint);const p=scoreProofs.get(r.mint),old=scoreStates.get(r.mint)
+    if(!p||data.slot<p.slot||data.slot<(old?.slot||0)||!/^\d{1,16}$/.test(r.remaining)||typeof r.complete!=='boolean'||typeof r.holderRewards!=='boolean')continue
+    const proposed={...r,slot:data.slot,checked:data.checked,live:true}
+    if(scorePercent(p,proposed)===null)continue
+    scoreStates.set(r.mint,proposed);changed=true
+   }
+   if(!changed)throw Error()
+   for(const [mint,s] of scoreStates)if(s.checked!==data.checked||s.slot!==data.slot)s.live=false
+   scoreFailed=false
+  }catch{scoreFailed=true;for(const s of scoreStates.values())s.live=false}
+  finally{scoreBusy=false;paintScorecard()}
+ }
+ setInterval(()=>{if(view==='predictions'&&vault.open){paintScorecard();refreshScorecard()}},30000)
+ 
 function sharedBalance(){
  $('#sharedSOL').textContent=balanceText()
  $('#sharedTime').textContent=label(solOK,sol)+' · '+when(sol)
@@ -494,8 +639,7 @@ function overview(){
  $('#sheet').innerHTML='<div class="shared wv-treasury-hero"><div class="wv-header-line"><span class="wv-kicker">SHARED TREASURY</span><img src="/treasury-v5/assets/solana.svg" alt="Solana"></div><strong id="sharedSOL"></strong><div id="sharedTime"></div><div class="wv-hero-tag"><span aria-hidden="true">◈</span> Wallet balance · separate from profit</div></div>'
  sharedBalance()
  $('#report').innerHTML=`
- <div class="switches" role="group" aria-label="Strategy metric">
- <button data-mode="realized">Realized P&amp;L</button><button data-mode="accuracy">Prediction accuracy</button></div>
+ <div class="switches" role="group" aria-label="Strategy views"><button type="button" aria-pressed="true" id="realizedCurrent" disabled>Realized P&amp;L</button><button type="button" id="scoreShortcut">Launch Scorecard →</button></div>
  <div id="range"></div>
  <div class="deck">
  <button class="record ebony" data-side="owner">
@@ -513,39 +657,32 @@ function overview(){
  </div>
  <details class="wv-evidence"><summary>Data coverage &amp; methodology</summary><div id="review"></div></details>
  <div class="illustration">Strategy records • Illustrative design</div>`
- document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-  if(metric===b.dataset.mode)return
-  metric=b.dataset.mode
-  period(true)
- })
+ $('#scoreShortcut').onclick=()=>{show('predictions');$('nav [data-tab="predictions"]').focus({preventScroll:true})}
  document.querySelectorAll('.record').forEach(b=>b.onclick=()=>{
-  const target=metric==='accuracy'?'predictions':b.dataset.side==='owner'?'performance':'launches'
+  const target=b.dataset.side==='owner'?'performance':'launches'
   show(target)
   $('nav [data-tab="'+target+'"]').focus({preventScroll:true})
  })
 }
 function strategyPeriod(start,end,label,animate){
- const prediction=metric==='accuracy',owner=closedResults(start,end)
- document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',metric===b.dataset.mode))
+ const owner=closedResults(start,end)
  $('#range').textContent=(days===1?'Today UTC':days+' UTC days')+' · '+date(start+1)+' – '+stamp(end)
  const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000)+(scan.partial?' · partial':''):ledgerRequest?'Checking…':'Unavailable'
- const values=prediction?
- [['N/A','Owner calls untracked'],['N/A','0 resolved calls']]:
- [[owner?signedSOL(owner.net):'Unknown',tradeScope(owner)],
+ const values=[[owner?signedSOL(owner.net):'Unknown',tradeScope(owner)],
  ['Pending','Payouts · '+payout(start,end)]]
  document.querySelectorAll('.record').forEach((card,i)=>{
   const set=(s,v)=>{const e=card.querySelector(s);if(e.textContent!==v)e.textContent=v}
-  set('.basis',label+' · '+(prediction?'Accuracy':'Realized P&L'))
+  set('.basis',label+' · Realized P&L')
   set('strong',values[i][0])
   set('.scope',values[i][1])
-  set('.go',prediction?'Prediction record →':i?'Launches & fees →':'Full comparison →')
+  set('.go',i?'Launches & fees →':'Full comparison →')
   if(animate){
    card.classList.remove('turn')
    void card.offsetWidth
    card.classList.add('turn')
   }
  })
- $('#review').textContent=prediction?'Accuracy requires resolved predictions recorded in advance. No live forecast.':''+archiveStatus+'\nOwner · reviewed SOL closes only · Baseline through 27 Dec 2026, 13:23 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.'
+ $('#review').textContent=archiveStatus+'\nOwner · reviewed SOL closes only · Baseline through 27 Dec 2026, 13:23 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.'
 }
 
 
@@ -555,16 +692,7 @@ function period(animate=false){
  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
  if(view==='overview')return strategyPeriod(start,end,label,animate)
  if(view==='performance'){comparison(start,end,label);if(animate)restartWalletMotion($('#report'));return}
- const ticks=Array.from({length:5},(_,i)=>{
- const at=start+1+(end-start-1)*i/4
- return '<span>'+(days===1?new Date(at).toISOString().slice(11,16):date(at).slice(0,-5))+'</span>'
- }).join('')
- const report=$('#report'),prevOpen=report.querySelector('details')?.open===true
- report.innerHTML='<div class="wv-prediction-head"><div><div class="wv-kicker">PREDICTION LAB</div><h3>'+label+' accuracy</h3><small>'+date(start+1)+' – '+stamp(end)+'</small></div><span class="wv-pill">NO LIVE FORECAST</span></div>'+
- '<div class="wv-prediction-card"><div class="wv-empty-orbit" role="img" aria-label="Accuracy not available"><div><strong>N/A</strong><span>Accuracy</span></div></div><div class="wv-prediction-copy"><span class="wv-kicker">WAITING FOR RESULTS</span><strong>0 resolved predictions</strong><small>Accuracy needs verified outcomes, not guesses.</small><span class="wv-prediction-owner">Owner predictions · Not tracked</span></div></div>'+
- '<div class="wv-step-row" aria-label="How prediction accuracy is calculated"><div><span>01</span><b>Record call</b><small>Before launch</small></div><i aria-hidden="true">→</i><div><span>02</span><b>Verify outcome</b><small>Profit or loss</small></div><i aria-hidden="true">→</i><div><span>03</span><b>Measure</b><small>Correct / resolved</small></div></div>'+
- '<details class="wv-evidence"'+(prevOpen?' open':'')+'><summary>Accuracy methodology &amp; coverage</summary>'+rows([['Resolved predictions','0'],['MAD AI accuracy','N/A'],['Owner predictions','Not tracked']])+'<div class="axis">Accuracy (%) · '+days+(days===1?' day':' days')+'</div><div class="plot"><b>Not enough verified history</b></div><div class="ticks">'+ticks+'</div><p>No live forecast. Accuracy divides correct calls by resolved predictions. Only calls recorded before launch with a verified profit or loss count.</p></details>'
- if(animate)restartWalletMotion(report)
+ if(view==='predictions')paintScorecard()
 }
 function show(tab){
  view=tab
@@ -572,9 +700,10 @@ function show(tab){
  vault.scrollTop=0
  vault.classList.toggle("strategies",tab==="overview")
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
- $('#chart').hidden=!['overview','performance','predictions'].includes(tab)
+ $('#chart').hidden=!['overview','performance'].includes(tab)
  const sheet=$('#sheet')
  sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':tab==='performance'?'Trading vs. launches':'MAD AI · Launch ledger')+'</div>'
+ if(tab==='predictions'){scoreShell();restartWalletMotion(sheet);return}
  if(tab==='overview')overview()
  if(!$('#chart').hidden){period();restartWalletMotion(sheet);restartWalletMotion($('#report'));return}
  if(tab!=='holdings')sheet.innerHTML+='<b id="summary"></b>'
