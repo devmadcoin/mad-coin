@@ -657,7 +657,7 @@ function overview(){
  </div>
  <details class="wv-evidence"><summary>Data coverage &amp; methodology</summary><div id="review"></div></details>
  <div class="illustration">Strategy records • Illustrative design</div>`
- $('#scoreShortcut').onclick=()=>{show('predictions');$('nav [data-tab="predictions"]').focus({preventScroll:true})}
+ $('#scoreShortcut').onclick=()=>selectLaunchMode('predictions',true)
  document.querySelectorAll('.record').forEach(b=>b.onclick=()=>{
   const target=b.dataset.side==='owner'?'performance':'launches'
   show(target)
@@ -694,16 +694,62 @@ function period(animate=false){
  if(view==='performance'){comparison(start,end,label);if(animate)restartWalletMotion($('#report'));return}
  if(view==='predictions')paintScorecard()
 }
+
+ // Launches is one top-level destination. Keep internal view keys to preserve the
+ // existing refresh, archive, chart caches, and scorecard data paths.
+ let launchMode='launches'
+ const launchNavView=tab=>tab==='predictions'?'launches':tab
+ const launchModesCss=`
+ #vault .lm-panel{min-width:0;max-width:100%;margin:10px 0 14px;color:#241d31}
+ #vault .lm-heading{font:850 12px/1.4 system-ui;letter-spacing:.07em;text-transform:uppercase;color:#80523c;margin:0 0 7px}
+ #vault .lm-segments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px;background:#e8dcc6;border:1px solid #c9b393;border-radius:12px;box-shadow:inset 0 1px 4px #62432918;max-width:100%}
+ #vault .lm-segments button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:8px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#594337;font:750 13px/1.25 system-ui;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+ #vault .lm-segments button[aria-pressed=true]{background:linear-gradient(145deg,#31263f,#1b192d);color:#ffe0a8;border-color:#51415b;box-shadow:0 2px 5px #2a162941;font-weight:850}
+ #vault .lm-segments button:focus-visible{outline:3px solid #aa5232;outline-offset:3px}
+ #vault .lm-mode-icon{font:900 15px/1 system-ui;flex:none}
+ #vault .lm-hint{font:550 11px/1.4 system-ui;color:#705746;margin:8px 2px 0;overflow-wrap:anywhere}
+ @media(max-width:480px){#vault .lm-panel{margin:8px 0 11px}#vault .lm-segments{gap:3px;padding:4px}#vault .lm-segments button{font-size:12px;gap:4px;padding:7px 5px}}
+ @media(prefers-reduced-motion:reduce){#vault .lm-segments button{transition:none!important}}
+ `;
+ wvStyle.textContent+=launchModesCss
+ function launchModeFocus(mode){$('#launchMode-'+mode)?.focus({preventScroll:true})}
+ function selectLaunchMode(mode,focus=false){
+  if(!['launches','predictions'].includes(mode))return
+  if(view!==mode)show(mode)
+  if(focus)launchModeFocus(mode)
+ }
+ function renderLaunchModes(){
+  const sheet=$('#sheet'),panel=document.createElement('section')
+  panel.className='lm-panel';panel.id='launchModes';panel.setAttribute('aria-label','Launches view')
+  const title=document.createElement('div');title.className='lm-heading';title.textContent='Launches';panel.append(title)
+  const group=document.createElement('div');group.className='lm-segments';group.setAttribute('role','group');group.setAttribute('aria-label','Choose launch view')
+  const modes=[['launches','Live Charts','↗'],['predictions','Scorecard','◎']]
+  modes.forEach(([mode,label,icon],i)=>{
+   const button=document.createElement('button');button.type='button';button.id='launchMode-'+mode;button.dataset.launchMode=mode
+   button.setAttribute('aria-pressed',String(view===mode))
+   const glyph=document.createElement('span');glyph.className='lm-mode-icon';glyph.setAttribute('aria-hidden','true');glyph.textContent=icon
+   const text=document.createElement('span');text.textContent=label;button.append(glyph,text)
+   button.onclick=()=>selectLaunchMode(mode,true)
+   button.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const index=e.key==='Home'?0:e.key==='End'?1:(i+(e.key==='ArrowLeft'?-1:1)+2)%2;selectLaunchMode(modes[index][0],true)}
+   group.append(button)
+  })
+  panel.append(group)
+  const hint=document.createElement('p');hint.className='lm-hint';hint.textContent=view==='launches'?'Price charts, exact pairings, contract addresses and fee evidence.':'Finalized bonding milestones, review clocks and verified reward receipts.'
+  panel.append(hint)
+  const eyebrow=sheet.querySelector('.eyebrow');if(eyebrow)eyebrow.after(panel);else sheet.prepend(panel)
+ }
+ 
 function show(tab){
+ if(tab==='launches'||tab==='predictions')launchMode=tab
  view=tab
  vault.dataset.view=tab
  vault.scrollTop=0
  vault.classList.toggle("strategies",tab==="overview")
- document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===launchNavView(tab)))
  $('#chart').hidden=!['overview','performance'].includes(tab)
  const sheet=$('#sheet')
  sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':tab==='performance'?'Trading vs. launches':'MAD AI · Launch ledger')+'</div>'
- if(tab==='predictions'){scoreShell();restartWalletMotion(sheet);return}
+ if(tab==='predictions'){renderLaunchModes();scoreShell();restartWalletMotion(sheet);return}
  if(tab==='overview')overview()
  if(!$('#chart').hidden){period();restartWalletMotion(sheet);restartWalletMotion($('#report'));return}
  if(tab!=='holdings')sheet.innerHTML+='<b id="summary"></b>'
@@ -761,6 +807,7 @@ function show(tab){
  $('#refresh').onclick=refresh
  paint()
  }
+ if(tab==='launches')renderLaunchModes()
  syncLedger()
  restartWalletMotion(sheet)
 }
@@ -954,7 +1001,7 @@ $('#open').onclick=()=>{const rect=$('#wallet').getBoundingClientRect()
  show('overview');vault.showModal();vault.scrollTop=0;$('#shut').focus()}
 $('#shut').onclick=()=>vault.close()
 vault.onclick=e=>{if(e.target===vault)vault.close()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab))
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab==='launches'?launchMode:b.dataset.tab))
 document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{if(days!==+b.dataset.days){days=+b.dataset.days;period(true)}})
 function bindCopy(button,field){
  const initial=button.textContent
