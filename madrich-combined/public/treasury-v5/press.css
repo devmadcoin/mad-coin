@@ -99,3 +99,15 @@ html[data-decorative-motion="paused"] #proofWalkthrough .pow-steps button{transi
 #treasuryPolicy .mps-fund{background:#3a2929;border-color:#dba19455}
 #proofWalkthrough .pow-steps button[aria-pressed=true]{box-shadow:none}
 #proofWalkthrough .pwm-card{fill:#442c30;stroke:#edaa95}#proofWalkthrough .pwm-accent-line{stroke:#ffac97}
+
+/* Final type, contrast and first-fold polish. */
+.press-machine-disc{width:71%;top:45%;transform:translate(-50%,-50%)}
+.press-machine figcaption{position:relative;width:max-content;max-width:100%;padding:5px 8px;margin:5px auto 0;background:var(--paper);color:var(--ink);gap:7px}
+.press-machine figcaption small{color:#514440}
+#home #vault .hc-day small,#home #vault .lt-market-change small,#home #vault .lt-market-muted{color:#62564f!important}
+#home #vault .lt-market-change.lt-rise{color:#117345}
+#home #vault .lt-market-change.lt-fall{color:#a7271f}
+@media(min-width:761px){.press-cover{padding-top:clamp(20px,2.6vw,42px);padding-bottom:clamp(20px,2.4vw,34px)}.press-copy h1{font-size:clamp(41px,5.6vw,84px)}.press-machine-picture{width:min(100%,600px)}.launch-goal{padding-top:17px}.receipt-head{margin-bottom:10px}}
+@media(min-width:761px) and (max-height:780px){.press-cover{padding-top:22px;padding-bottom:21px}.press-machine-picture{width:min(94%,565px)}.press-copy h1{font-size:clamp(40px,5.25vw,76px)}.press-mission{margin:13px 0 8px}.press-cover-link{min-height:40px}.launch-goal{padding-top:14px}.receipt-head{margin-bottom:8px}}
+@media(max-width:760px){.press-machine-disc{width:83%;top:43%}.press-machine figcaption{font-size:7px;gap:3px;padding:3px 2px;margin-top:2px}.press-wallet{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}.press-wallet-object{max-width:195px}.press-open{max-width:182px}}
+@media(max-width:360px){.press-wallet-object{max-width:166px}}
