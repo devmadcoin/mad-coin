@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "wallet": "AFGHHSj75mm6VNZpLCW2L12JQbX6ckDU13XVGvY6ryrW",
+  "coverage": "partial",
+  "scope": "verified-reward-claims",
+  "netStatus": "pending",
+  "receipts": [
+    {
+      "signature": "5NijV2MrCkaVeudVy431tEUn1St65FRxphVPb8vMsyCudNSGHyqNMVEF7pwnzaGqetNUTXio8Vo1YT9G2UMFbjKZ",
+      "slot": 486768322,
+      "time": 1798411582,
+      "asset": "USDC",
+      "amount": "2048575",
+      "feeLamports": "20000"
+    },
+    {
+      "signature": "2UTdSB7RJKQmJbv1PmKcTa6v143eQ2EoyG74DyWbCpTP82o3YuUXthaREvYEVotm729UNsiLjpKZr8AY7Q82coXZ",
+      "slot": 487577271,
+      "time": 1798586802,
+      "asset": "USDC",
+      "amount": "4554021",
+      "feeLamports": "20000"
+    }
+  ]
+}
