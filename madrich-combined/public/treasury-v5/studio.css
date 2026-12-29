@@ -208,3 +208,12 @@ html[data-decorative-motion="paused"] #proofWalkthrough .pow-steps button{transi
 @media(max-width:760px){.studio-art-coin .play{bottom:0}.studio-art-coin .play button{font-size:11px;padding:5px 10px}.studio-art-coin .play small{font-size:9px}.studio-art-coin #stage{bottom:24px;height:auto}}
 
 .story-icon.bulb-icon{background:#fff0b1;border-color:#fff8cb;box-shadow:0 5px 0 #c08b2055,0 0 18px #ffe47366}.story-icon.proof-icon{color:#167948;background:#e5fff0;font-size:34px;line-height:1}@media(max-width:760px){.story-icon.proof-icon{font-size:26px}}
+
+/* Equal resting surfaces, three tactile and clearly distinct actions. */
+.studio-actions .action-tile{background:linear-gradient(160deg,#fff,#eff5ff);color:#17235a;border-color:#fff}
+.studio-actions .action-tile small{color:#5c6680}
+.studio-actions .tile-icon svg{width:58px;height:51px;overflow:visible;filter:drop-shadow(0 2px 1px #1c37621a)}
+.studio-actions .action-tile:after{content:"";position:absolute;right:10px;bottom:10px;width:7px;height:7px;border-top:2px solid #4771cd;border-right:2px solid #4771cd;transform:rotate(45deg);opacity:.8}
+.studio-actions .action-tile:hover,.studio-actions .action-tile:focus-visible{background:#fff;outline-color:#ff9a9e}
+.studio-actions .tile-coins #goalLaunchCount{color:#173bba}
+@media(max-width:760px){.studio-actions .tile-icon svg{width:42px;height:37px}.studio-actions .tile-icon{width:43px;height:35px}.studio-actions .action-tile:after{right:6px;bottom:7px;width:5px;height:5px}.studio-actions .tile-coins #goalLaunchCount{right:4px;top:4px}}
