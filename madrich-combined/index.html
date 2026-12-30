@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="MAD AI creates tokens. Humans approve transactions. View verified Solana launches and the $10,000 net launch profit goal."><title>MAD AI — Open Studio</title><link rel="icon" href="/mad-logo.png"><link rel="stylesheet" href="/treasury-v5/studio.css?v=6"><script type="module" src="/treasury-v5/ledger.js?v=as15"></script><script type="module" src="/treasury-v5/world.js?v=studio3"></script><style>.studio-story-watch{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:5px 13px;border:1px solid #fff9;border-radius:999px;background:#ffffff26;color:#fff;font-weight:850;font-size:12px;white-space:nowrap;text-decoration:none;box-shadow:0 3px 0 #18339c38}.studio-story-watch:hover{background:#fff;color:#1745d4}.studio-story-watch:focus-visible{outline:3px solid #ffdf60;outline-offset:3px}@media(max-width:760px){.studio-story{flex-wrap:wrap}.studio-story-watch{flex-basis:auto;margin-left:2px;padding:4px 10px;min-height:40px}#madLaunchStory{scroll-margin-top:10px}}@media(max-width:400px){.studio-story-watch{font-size:11px;padding-inline:9px}}</style></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="MAD AI creates tokens. Humans approve transactions. View verified Solana launches and the $10,000 net launch profit goal."><title>MAD AI — Open Studio</title><link rel="icon" href="/mad-logo.png"><link rel="stylesheet" href="/treasury-v5/studio.css?v=6"><script type="module" src="/treasury-v5/ledger.js?v=orbitloop1"></script><script type="module" src="/treasury-v5/world.js?v=studio3"></script><style>.studio-story-watch{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:5px 13px;border:1px solid #fff9;border-radius:999px;background:#ffffff26;color:#fff;font-weight:850;font-size:12px;white-space:nowrap;text-decoration:none;box-shadow:0 3px 0 #18339c38}.studio-story-watch:hover{background:#fff;color:#1745d4}.studio-story-watch:focus-visible{outline:3px solid #ffdf60;outline-offset:3px}@media(max-width:760px){.studio-story{flex-wrap:wrap}.studio-story-watch{flex-basis:auto;margin-left:2px;padding:4px 10px;min-height:40px}#madLaunchStory{scroll-margin-top:10px}}@media(max-width:400px){.studio-story-watch{font-size:11px;padding-inline:9px}}</style></head>
 <body><main id="home" class="open-studio">
 <header class="studio-header"><a href="#home" class="studio-brand" aria-label="MAD AI home">MAD<span>.</span></a><div class="studio-header-end"><span class="studio-network"><img src="/treasury-v5/assets/solana.svg" alt="" width="17" height="15"> Solana</span><button id="motion" type="button" aria-label="Toggle decorative motion">Ⅱ　Pause</button></div></header>
 <section class="studio-home" aria-labelledby="experiment-title">
@@ -69,28 +69,30 @@
 const scenes=[{label:'01 — IDEA',heading:'It starts with an idea.',copy:'MAD AI helps turn a meme into a token concept.'},{label:'02 — TOKEN',heading:'An idea becomes a token.',copy:'A human approves the launch. $AS is one real example.'},{label:'03 — PROOF',heading:'Don’t just trust us.',copy:'Check the actual finalized launch on Solana.'}];
 const stage=root.getElementById('scene'), caption=root.getElementById('caption'),play=root.getElementById('play'),next=root.getElementById('next'),receipt=root.getElementById('receipt'),reduce=root.getElementById('reduce');let current=1,timer=null;
 const buttons=[...root.querySelectorAll('[data-go]')];function show(n){current=n;stage.dataset.step=n;let s=scenes[n-1];root.getElementById('stepNum').textContent=s.label;root.getElementById('heading').textContent=s.heading;root.getElementById('copy').textContent=s.copy;caption.classList.remove('pop');void caption.offsetWidth;caption.classList.add('pop');buttons.forEach((b,i)=>i===n-1?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));root.querySelector('.progress').setAttribute('aria-valuenow',n);root.querySelector('.progress span').style.width=(n/3*100)+'%';receipt.inert=n!==3;receipt.setAttribute('aria-hidden',n!==3);next.textContent=n===3?'Restart':'Next';}
-let autoAllowed=true,inView=false,finished=false;
+let autoAllowed=true,inView=false,manualPlayback=false;
 const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-function stop(){clearInterval(timer);timer=null;play.textContent=current===3?'▶ Replay story':'▶ Play story';play.setAttribute('aria-pressed','false')}
-function start(automatic=false){
- if(timer)return;
- if(automatic&&(finished||!autoAllowed||!inView||document.hidden||prefersReduced.matches||document.documentElement.dataset.decorativeMotion==='paused'||root.querySelector('.wrap').classList.contains('reduce')))return;
- if(current===3){if(automatic)return;show(1)}
- play.textContent='Ⅱ Pause';play.setAttribute('aria-pressed','true');
- timer=setInterval(()=>{if(current<3)show(current+1);if(current===3){finished=true;stop()}},3000);
+function stop(){clearTimeout(timer);timer=null;play.textContent=current===3?'▶ Replay story':'▶ Play story';play.setAttribute('aria-pressed','false')}
+function canPlay(explicit=false){return autoAllowed&&!document.hidden&&(explicit||inView)&&document.documentElement.dataset.decorativeMotion!=='paused'&&(manualPlayback||(!prefersReduced.matches&&!root.querySelector('.wrap').classList.contains('reduce')))}
+function schedule(){
+ timer=setTimeout(()=>{timer=null;if(!canPlay(manualPlayback)){stop();return}show(current===3?1:current+1);schedule()},current===3?5300:3000);
 }
-function manual(){autoAllowed=false;stop()}
+function start(explicit=false){
+ if(timer||!canPlay(explicit))return;
+ play.textContent='Ⅱ Pause';play.setAttribute('aria-pressed','true');schedule()
+}
+function manual(){autoAllowed=false;manualPlayback=false;stop()}
 buttons.forEach(b=>b.addEventListener('click',()=>{manual();show(+b.dataset.go);stop()}));
 next.addEventListener('click',()=>{manual();show(current===3?1:current+1);stop()});
-play.addEventListener('click',()=>{autoAllowed=false;if(timer){stop();return}start(false)});
-reduce.addEventListener('click',()=>{let on=root.querySelector('.wrap').classList.toggle('reduce');reduce.setAttribute('aria-pressed',String(on));reduce.textContent=on?'Motion reduced':'Reduce motion';if(on){autoAllowed=false;stop()}});
-function maybeAutoplay(){if(inView)start(true)}
+play.addEventListener('click',()=>{if(timer){manual();return}autoAllowed=true;manualPlayback=true;if(current===3)show(1);start(true)});
+reduce.addEventListener('click',()=>{let on=root.querySelector('.wrap').classList.toggle('reduce');reduce.setAttribute('aria-pressed',String(on));reduce.textContent=on?'Motion reduced':'Reduce motion';if(on)manual()});
+receipt.addEventListener('focusin',manual);receipt.addEventListener('pointerdown',manual);
+function maybeAutoplay(){if(inView)start(false)}
 const globalMotion=()=>{const off=document.documentElement.dataset.decorativeMotion==='paused';root.querySelector('.wrap').classList.toggle('global-reduce',off);if(off)stop();else maybeAutoplay()};
 document.addEventListener('mad-motion-change',globalMotion);globalMotion();
-prefersReduced.addEventListener('change',()=>{if(prefersReduced.matches)stop();else maybeAutoplay()});
+prefersReduced.addEventListener('change',()=>{if(prefersReduced.matches){manualPlayback=false;stop()}else maybeAutoplay()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else maybeAutoplay()});
 if('IntersectionObserver' in window){
- const observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting&&entry.intersectionRatio>=.45;if(inView)maybeAutoplay();else if(autoAllowed)stop();},{threshold:[0,.45]});
+ const observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting&&entry.intersectionRatio>=.45;if(inView)maybeAutoplay();else stop();},{threshold:[0,.45]});
  observer.observe(stage);
 }
 })();</script>
