@@ -420,10 +420,10 @@ function hqOrbitStyles(){
 /* A real circular token orbit: the front medallion is the selected archive record. */
 .studio-reel:has(.hq-orbit-ready){background:linear-gradient(180deg,#f8fbff 0%,#e5f1ff 49%,#b0ccff 100%);border:1px solid #9ebcf3;box-shadow:0 16px 35px #173d8b16}
 .hq-carousel-track.hq-orbit-ready{height:clamp(322px,31vw,390px);width:100%;display:block;padding:0;gap:0;overflow:hidden;scroll-snap-type:none;touch-action:pan-y pinch-zoom;cursor:grab;isolation:isolate;position:relative;perspective:1100px;user-select:none}
-.hq-orbit-ready::before{content:"";position:absolute;left:9%;right:9%;top:24%;height:38%;border:1px solid #8aafff70;border-radius:50%;box-shadow:0 0 0 17px #e6f0ff80,0 0 0 34px #ffffff38;pointer-events:none;z-index:0}
+.hq-orbit-ready::before{content:"";position:absolute;left:9%;right:9%;top:19%;height:38%;border:1px solid #8aafff70;border-radius:50%;box-shadow:0 0 0 17px #e6f0ff80,0 0 0 34px #ffffff38;pointer-events:none;z-index:0}
 .hq-orbit-ready::after{content:"";position:absolute;width:58%;height:25px;left:50%;top:70%;transform:translateX(-50%);background:#163d9b18;filter:blur(15px);border-radius:50%;pointer-events:none;z-index:0}
 .hq-orbit-ready.hq-carousel-dragging{cursor:grabbing}
-.hq-orbit-ready .hq-plaque-item{position:absolute;top:43%;left:50%;width:clamp(118px,16vw,170px);height:clamp(118px,16vw,170px);min-width:0;transform-origin:50% 50%;isolation:isolate;will-change:transform;transition:none;scroll-snap-align:none}
+.hq-orbit-ready .hq-plaque-item{position:absolute;top:38%;left:50%;width:clamp(118px,16vw,170px);height:clamp(118px,16vw,170px);min-width:0;transform-origin:50% 50%;isolation:isolate;will-change:transform;transition:none;scroll-snap-align:none}
 .hq-orbit-ready .hq-plaque-item .hq-plaque{position:relative;display:block;width:100%;height:100%;padding:0;min-height:0;background:transparent;border:0;border-radius:50%;box-shadow:none;transform:none;opacity:1;animation:none;transition:none;text-align:center;cursor:pointer}
 .hq-orbit-ready .hq-plaque-art{display:grid;place-items:center;aspect-ratio:1;width:100%;height:100%;border-radius:50%;padding:6px;background:linear-gradient(135deg,#fff 0%,#bfd6ff 28%,#6a94eb 53%,#ecf7ff 71%,#83a6df 100%);border:1px solid #c6dafa;box-shadow:inset 0 1px 2px #ffffffbd,0 3px 0 #4b6db6,0 7px 0 #a4bade,0 12px 23px #183e8259;overflow:visible;position:relative}
 .hq-orbit-ready .hq-plaque-art::after{content:"";position:absolute;inset:4px;border:1px solid #ffffff88;border-radius:50%;pointer-events:none}
@@ -444,7 +444,7 @@ function hqOrbitStyles(){
 function hqLayout(phase){
  const grid=$('#hqWallGrid'),n=hqSlides.length;if(!grid||!n)return;
  hqPhase=phase;
- const w=grid.clientWidth,h=grid.clientHeight,mobile=w<=680,slots=Math.min(n,mobile?7:9),rx=w*(mobile?.35:.39),ry=h*(mobile?.16:.17);
+ const w=grid.clientWidth,h=grid.clientHeight,mobile=w<=680,slots=Math.min(n,mobile?7:9),rx=w*(mobile?.35:.39),ry=h*(mobile?.16:.16);
  [...grid.children].forEach((el,i)=>{
   const delta=hqNearDelta(i-phase),angle=delta*2*Math.PI/Math.max(1,slots),depth=(Math.cos(angle)+1)/2;
   const visible=Math.abs(delta)<=slots/2+.035,fade=Math.max(0,Math.min(1,(slots/2+.035-Math.abs(delta))*2.4));
