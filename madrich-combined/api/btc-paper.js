@@ -3,6 +3,9 @@
 // Documentation: https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles
 const STEP=900, WINDOW=96, START_ISO='2026-12-31T03:30:00Z';
 const START=Date.parse(START_ISO)/1000;
+// Size change requested before round 2; preserve the original round.
+const SIZE_CHANGE=Date.parse('2026-12-31T03:45:00Z')/1000;
+const sizing=t=>t<SIZE_CHANGE?{stake:10,fee:0.2}:{stake:200,fee:4};
 const BASE='https://api.exchange.coinbase.com/products/BTC-USD/';
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 let candlesCache=null,candlesPending=null,quoteCache=null,quotePending=null;
@@ -15,9 +18,9 @@ async function getQuote(now){if(quoteCache&&now-quoteCache.checked<8000&&now-quo
 // This is exchange-candle reconstruction, not a record of Robinhood fills; no claims of live odds or P&L.
 function paper(m,now){const edge=Math.floor(now/1000/STEP)*STEP, rows=[];const first=Math.max(START,edge-WINDOW*STEP);
 function model(t){const a=m.get(t-4*STEP),b=m.get(t-3*STEP),c=m.get(t-2*STEP);if(![a,b,c].every(positive))return {side:null,reason:'Missing model inputs'};if(c>b&&b>a)return {side:'UP',reason:'Three rising closes'};if(c<b&&b<a)return {side:'DOWN',reason:'Three falling closes'};return {side:'SKIP',reason:'Mixed momentum'}}
-function round(t,active){const {side,reason}=model(t);const target=m.get(t-STEP)??null;const settle=active||now/1000<t+STEP+60?null:m.get(t)??null;let outcome=null,pnl=null;
-if(side&&side!=='SKIP'&&positive(target)&&positive(settle)){const actual=settle>=target?'UP':'DOWN';outcome=actual===side?'WIN':'LOSS';pnl=outcome==='WIN'?9.8:-10.2}
-return {start:t,end:t+STEP,side,reason,target,settle,outcome,pnl}}
+function round(t,active){const {side,reason}=model(t);const target=m.get(t-STEP)??null;const settle=active||now/1000<t+STEP+60?null:m.get(t)??null;const size=sizing(t);let outcome=null,pnl=null;
+if(side&&side!=='SKIP'&&positive(target)&&positive(settle)){const actual=settle>=target?'UP':'DOWN';outcome=actual===side?'WIN':'LOSS';pnl=Number((outcome==='WIN'?size.stake-size.fee:-size.stake-size.fee).toFixed(2))}
+return {start:t,end:t+STEP,side,reason,target,settle,outcome,pnl,stake:size.stake,fee:size.fee}}
 for(let t=first;t<edge;t+=STEP)rows.push(round(t,false));const scored=rows.filter(r=>r.outcome),wins=scored.filter(r=>r.outcome==='WIN').length,losses=scored.length-wins,skips=rows.filter(r=>r.side==='SKIP').length,missing=rows.length-scored.length-skips;
-return {model:'MAD momentum v1',start:START,coverage:'rolling last 96 rounds, reconstructed',current:edge>=START?round(edge,true):null,upcoming:edge<START?START:edge+STEP,stats:{rounds:rows.length,wins,losses,skips,missing,pnl:Number((wins*9.8-losses*10.2).toFixed(2))},recent:rows.slice(-12).reverse(),chart:[...m.entries()].filter(([t])=>t+STEP+60<=now/1000).sort((a,b)=>a[0]-b[0]).slice(-20).map(([time,close])=>({time,close}))}}
+return {model:'MAD momentum v1',start:START,coverage:'rolling last 96 rounds, reconstructed',current:edge>=START?round(edge,true):null,nextStake:sizing(Math.max(START,edge+STEP)).stake,nextFee:sizing(Math.max(START,edge+STEP)).fee,upcoming:edge<START?START:edge+STEP,stats:{rounds:rows.length,wins,losses,skips,missing,pnl:Number(scored.reduce((sum,r)=>sum+r.pnl,0).toFixed(2))},recent:rows.slice(-12).reverse(),chart:[...m.entries()].filter(([t])=>t+STEP+60<=now/1000).sort((a,b)=>a[0]-b[0]).slice(-20).map(([time,close])=>({time,close}))}}
 export default async function handler(req,res){res.setHeader('Cache-Control','no-store');if(req.method!=='GET'||req.url.includes('?'))return res.status(400).end();try{const now=Date.now();const [c,q]=await Promise.allSettled([getCandles(now),getQuote(now)]);if(c.status!=='fulfilled')throw Error('Candles unavailable');const data=paper(c.value.m,Date.now());res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=8');return res.status(200).json({...data,source:'Coinbase Exchange BTC-USD',checked:Date.now(),candlesChecked:c.value.checked,quote:q.status==='fulfilled'?q.value:null})}catch{return res.status(503).json({error:'Public BTC candle data unavailable'})}}
