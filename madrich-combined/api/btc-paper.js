@@ -26,7 +26,7 @@ function parseContract(html,ref,now){
  const script=html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);if(!script)return null;
  let p;try{p=JSON.parse(script[1])?.props?.pageProps}catch{return null}
  const e=p?.event,cs=Object.values(e?.eventContracts??{}),c=cs[0],end=ref.end*1000;
- if(p?.categoryDisplayName!=='15 min'||e?.seriesId!==SERIES||!e?.urlSlugs?.includes(ref.slug)||cs.length!==1||!c||c.eventId!==e.id||c.seriesId!==SERIES||c.exchange!=='EXCHANGE_SOURCE_ROTHERA'||!/^BTC15M-\d{2}[A-Z]{3}\d{6}-\d{2}$/.test(c.symbol)||Date.parse(c.openDate)!==ref.start*1000)return null;
+ if(!['15 min','Crypto'].includes(p?.categoryDisplayName)||e?.seriesId!==SERIES||!e?.urlSlugs?.includes(ref.slug)||cs.length!==1||!c||c.eventId!==e.id||c.seriesId!==SERIES||c.exchange!=='EXCHANGE_SOURCE_ROTHERA'||!/^BTC15M-\d{2}[A-Z]{3}\d{6}-\d{2}$/.test(c.symbol)||Date.parse(c.openDate)!==ref.start*1000)return null;
  const exp=Date.parse(c.expirationDate),expected=Date.parse(c.expectedExpirationTime);
  if(!Number.isFinite(exp)||!Number.isFinite(expected)||exp<end||exp>end+300000||expected<end||expected>end+300000)return null;
  const target=priceText(c.floorStrikeValue);if(!target||target!==Number(meta[1].replace(/,/g,'')))return null;
