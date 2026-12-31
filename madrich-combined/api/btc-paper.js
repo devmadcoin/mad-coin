@@ -1,0 +1,23 @@
+// MAD AI Lab: public Coinbase spot-market simulation. No wallet, orders, or real funds.
+// Model v1 fixed before the first eligible round, 2026-12-31 03:30 UTC.
+// Documentation: https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles
+const STEP=900, WINDOW=96, START_ISO='2026-12-31T03:30:00Z';
+const START=Date.parse(START_ISO)/1000;
+const BASE='https://api.exchange.coinbase.com/products/BTC-USD/';
+const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+let candlesCache=null,candlesPending=null,quoteCache=null,quotePending=null;
+async function read(path){const r=await fetch(BASE+path,{headers:{Accept:'application/json','User-Agent':'MAD AI public paper lab'},redirect:'error',signal:AbortSignal.timeout(6500)});if(!r.ok)throw Error('Source unavailable');return r.json()}
+function validateCandles(rows){if(!Array.isArray(rows)||rows.length>300)throw Error('Invalid candle response');const m=new Map;for(const a of rows){if(!Array.isArray(a)||a.length<5||!Number.isSafeInteger(a[0])||a[0]%STEP||!a.slice(1,5).every(positive)||a[1]>Math.min(a[3],a[4])||a[2]<Math.max(a[3],a[4])||m.has(a[0]))throw Error('Invalid candle');m.set(a[0],a[4])}return m}
+async function getCandles(now){if(candlesCache&&now-candlesCache.checked<45000)return candlesCache;return candlesPending??=(async()=>{const edge=Math.floor(now/1000/STEP)*STEP;const start=new Date((edge-(WINDOW+6)*STEP)*1000).toISOString();const end=new Date(now).toISOString();const m=validateCandles(await read('candles?granularity=900&start='+encodeURIComponent(start)+'&end='+encodeURIComponent(end)));candlesCache={m,checked:Date.now()};return candlesCache})().finally(()=>{candlesPending=null})}
+async function getQuote(now){if(quoteCache&&now-quoteCache.checked<8000&&now-quoteCache.tradeTime<60000)return quoteCache;return quotePending??=(async()=>{const t=await read('ticker');const price=Number(t.price),tradeTime=Date.parse(t.time),checked=Date.now();if(!positive(price)||!Number.isSafeInteger(tradeTime)||tradeTime>checked+10000||checked-tradeTime>60000)throw Error('Stale quote');quoteCache={price,tradeTime,checked};return quoteCache})().finally(()=>{quotePending=null})}
+// Direction uses only three closes available one full round before start.
+// Target is previous period close; result is the new period close, after 60s grace.
+// This is exchange-candle reconstruction, not a record of Robinhood fills; no claims of live odds or P&L.
+function paper(m,now){const edge=Math.floor(now/1000/STEP)*STEP, rows=[];const first=Math.max(START,edge-WINDOW*STEP);
+function model(t){const a=m.get(t-4*STEP),b=m.get(t-3*STEP),c=m.get(t-2*STEP);if(![a,b,c].every(positive))return {side:null,reason:'Missing model inputs'};if(c>b&&b>a)return {side:'UP',reason:'Three rising closes'};if(c<b&&b<a)return {side:'DOWN',reason:'Three falling closes'};return {side:'SKIP',reason:'Mixed momentum'}}
+function round(t,active){const {side,reason}=model(t);const target=m.get(t-STEP)??null;const settle=active||now/1000<t+STEP+60?null:m.get(t)??null;let outcome=null,pnl=null;
+if(side&&side!=='SKIP'&&positive(target)&&positive(settle)){const actual=settle>=target?'UP':'DOWN';outcome=actual===side?'WIN':'LOSS';pnl=outcome==='WIN'?9.8:-10.2}
+return {start:t,end:t+STEP,side,reason,target,settle,outcome,pnl}}
+for(let t=first;t<edge;t+=STEP)rows.push(round(t,false));const scored=rows.filter(r=>r.outcome),wins=scored.filter(r=>r.outcome==='WIN').length,losses=scored.length-wins,skips=rows.filter(r=>r.side==='SKIP').length,missing=rows.length-scored.length-skips;
+return {model:'MAD momentum v1',start:START,coverage:'rolling last 96 rounds, reconstructed',current:edge>=START?round(edge,true):null,upcoming:edge<START?START:edge+STEP,stats:{rounds:rows.length,wins,losses,skips,missing,pnl:Number((wins*9.8-losses*10.2).toFixed(2))},recent:rows.slice(-12).reverse(),chart:[...m.entries()].filter(([t])=>t+STEP+60<=now/1000).sort((a,b)=>a[0]-b[0]).slice(-20).map(([time,close])=>({time,close}))}}
+export default async function handler(req,res){res.setHeader('Cache-Control','no-store');if(req.method!=='GET'||req.url.includes('?'))return res.status(400).end();try{const now=Date.now();const [c,q]=await Promise.allSettled([getCandles(now),getQuote(now)]);if(c.status!=='fulfilled')throw Error('Candles unavailable');const data=paper(c.value.m,Date.now());res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=8');return res.status(200).json({...data,source:'Coinbase Exchange BTC-USD',checked:Date.now(),candlesChecked:c.value.checked,quote:q.status==='fulfilled'?q.value:null})}catch{return res.status(503).json({error:'Public BTC candle data unavailable'})}}
