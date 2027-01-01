@@ -83,8 +83,222 @@ html{scroll-padding-top:var(--mad-nav-offset,70px)}
 #madDeskPublic .mdp-stat{background:#e9f1ff;border:1px solid #c7d8f7;border-radius:15px;padding:12px 14px;min-width:0}#madDeskPublic .mdp-stat span{display:block;font-size:13px;font-weight:800;color:#465e82}#madDeskPublic .mdp-stat b{display:block;font-size:clamp(23px,4vw,37px);line-height:1.2;letter-spacing:-.04em;color:#17316a}
 #madDeskPublic .mdp-note{margin:0;color:#425a80;font-size:14px;line-height:1.5}#madDeskPublic .mdp-note strong{color:#233d70}#madDeskPublic .mdp-stale{color:#a65b0c}
 @media(max-width:620px){#madDeskPublic{padding:0 12px 14px;margin-top:22px}#madDeskPublic .mdp-banner{padding:23px 17px}#madDeskPublic .mdp-icon{width:60px;height:60px;font-size:29px;border-radius:17px}#madDeskPublic .mdp-cards{grid-template-columns:1fr}#madDeskPublic .mdp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#madDeskPublic .mdp-card{padding:15px}}
+/* MAD octopus, self-contained decorative graphic */
+.mdOct-scene { margin:0; position:relative; isolation:isolate; min-width:0; width:100%; max-width:860px; overflow:hidden; }
+.mdOct-svg { width:100%; height:auto; display:block; overflow:visible; }
+.mdOct-arm { transform-box:view-box; transform-origin:390px 215px; animation: mdOct-sway var(--dur,5s) ease-in-out var(--delay,0s) infinite alternate; }
+.mdOct-flow { animation:mdOct-travel 2.6s linear var(--delay,0s) infinite; filter:drop-shadow(0 0 3px #fff0b9); }
+.mdOct-halo { animation:mdOct-halo 3.1s ease-in-out var(--delay,0s) infinite; }
+.mdOct-status { animation:mdOct-status 2.5s ease-in-out var(--delay,0s) infinite; }
+.mdOct-core { transform-box:view-box; transform-origin:390px 215px; animation:mdOct-float 6s ease-in-out infinite; }
+.mdOct-orbit { transform-box:view-box; transform-origin:390px 215px; animation:mdOct-rotate 24s linear infinite; }
+.mdOct-caption { margin: -6px 0 9px; display:flex; align-items:center; justify-content:center; color:#e7efff; letter-spacing:.07em; font:700 10px/1.5 system-ui,sans-serif; text-align:center; text-transform:uppercase; gap:7px; }
+.mdOct-caption span { width:6px; height:6px; border-radius:50%; background:#ffd990; box-shadow:0 0 11px #ffdd91; }
+.mdOct-caption b { font-weight:800; color:#ffd990; }
+@keyframes mdOct-sway { 0% { transform:rotate(-2.1deg) scale(.985); } 100% { transform:rotate(2.1deg) scale(1.005); } }
+@keyframes mdOct-travel { to { stroke-dashoffset:92; } }
+@keyframes mdOct-halo { 0%, 100% { opacity:.43; } 50% { opacity:.95; } }
+@keyframes mdOct-status { 0%, 100% { opacity:.55; } 50% { opacity:1; } }
+@keyframes mdOct-float { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-5px) rotate(1deg); } }
+@keyframes mdOct-rotate { to { transform:rotate(360deg); } }
+html[data-decorative-motion=paused] .mdOct-scene * { animation-play-state:paused !important; }
+@media(prefers-reduced-motion:reduce) { .mdOct-scene * { animation:none !important; } }
+@media(max-width:520px) { .mdOct-caption { font-size:8px; margin-top:0; letter-spacing:.035em; gap:5px; } }
+
+/* Physically bend the arms between matching curves, not just rocking each limb. */
+.mdOct-arm > path { animation:mdOct-bend calc(var(--dur,5s) * .72) ease-in-out var(--delay,0s) infinite alternate; }
+.mdOct-arm > .mdOct-flow { animation:mdOct-bend calc(var(--dur,5s) * .72) ease-in-out var(--delay,0s) infinite alternate, mdOct-travel 2.6s linear var(--delay,0s) infinite; }
+@keyframes mdOct-bend { 0% { d:var(--mdOct-b0); } 100% { d:var(--mdOct-b1); } }
+
+#madDeskPublic .mdp-banner{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);align-items:center;gap:clamp(12px,2vw,24px);padding:24px clamp(20px,3vw,38px);min-height:325px;background:radial-gradient(ellipse at 75% 39%,#80adf5 0%,#447ce9 35%,#254fc9 87%)}
+#madDeskPublic .mdp-banner h2{font-size:clamp(35px,4.7vw,60px);max-width:100%;letter-spacing:-.065em}
+#madDeskPublic .mdp-banner p{max-width:440px;line-height:1.45}
+#madDeskPublic .mdp-banner .mdOct-scene{justify-self:center;align-self:center;max-width:710px;width:100%;overflow:visible}
+#madDeskPublic .mdOct-caption{font-size:12px;letter-spacing:.045em;line-height:1.4;margin:0}
+#madDeskPublic .mdOct-arm{animation-timing-function:cubic-bezier(.45,.03,.38,.97)}
+@keyframes mdOct-sway {0%{transform:rotate(-3.3deg) scale(.977)}100%{transform:rotate(3.3deg) scale(1.018)}}
+@media(max-width:760px){#madDeskPublic .mdp-banner{grid-template-columns:1fr;gap:6px;min-height:0;padding:24px 18px 15px}#madDeskPublic .mdp-banner .mdOct-scene{max-width:590px}#madDeskPublic .mdp-banner h2{font-size:clamp(35px,8.5vw,55px);margin:13px 0 6px}#madDeskPublic .mdp-banner p{font-size:15px}#madDeskPublic .mdOct-caption{font-size:11px;letter-spacing:0}}
 </style>
-<div class="mdp-shell"><header class="mdp-banner"><div><span class="mdp-label">PAPER ONLY · NO REAL MONEY</span><h2 id="mdpTitle">MAD PAPER <span>DESK.</span></h2><p>Two simulations. One honest scorecard. Watch the AI research without risking a dollar.</p></div><div class="mdp-icon" aria-hidden="true">📊</div></header><div class="mdp-body">
+<div class="mdp-shell"><header class="mdp-banner"><div><span class="mdp-label">PAPER ONLY · NO REAL MONEY</span><h2 id="mdpTitle">MAD PAPER <span>DESK.</span></h2><p>Two simulations. One honest scorecard. Watch the AI research without risking a dollar.</p></div><figure class="mdOct-scene" aria-label="Animated MAD robotic octopus research illustration. Decorative, not a live trading signal.">
+<svg class="mdOct-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" preserveAspectRatio="xMidYMid meet" role="img">
+<title>MAD Paper Desk: the research machine</title><desc>Eight metallic tentacles connect a red MAD coin to eight abstract research station icons. This is a decorative visualization only; no live signals or trading activity are represented.</desc>
+<defs>
+  <linearGradient id="mdOct-metal" x1="0" y1="0" x2="0.3" y2="1"><stop stop-color="#eff9ff"/><stop offset=".22" stop-color="#6182ad"/><stop offset=".43" stop-color="#203749"/><stop offset=".68" stop-color="#52748c"/><stop offset="1" stop-color="#172b43"/></linearGradient>
+  <linearGradient id="mdOct-gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff0b9"/><stop offset=".15" stop-color="#bd7d37"/><stop offset=".35" stop-color="#ffe2a0"/><stop offset=".57" stop-color="#a95f22"/><stop offset=".78" stop-color="#f8ba5e"/><stop offset="1" stop-color="#5d2b19"/></linearGradient>
+  <radialGradient id="mdOct-head" cx=".36" cy=".23" r=".85"><stop stop-color="#ff7465"/><stop offset=".43" stop-color="#ef3429"/><stop offset=".82" stop-color="#ba1218"/><stop offset="1" stop-color="#70122a"/></radialGradient>
+  <radialGradient id="mdOct-base"><stop stop-color="#0b203e" stop-opacity=".32"/><stop offset="1" stop-color="#102647" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mdOct-node"><stop stop-color="#365b89"/><stop offset=".6" stop-color="#213a64"/><stop offset="1" stop-color="#112446"/></radialGradient>
+  <radialGradient id="mdOct-glow"><stop stop-color="#accaff" stop-opacity=".54"/><stop offset="1" stop-color="#accaff" stop-opacity="0"/></radialGradient>
+  <filter id="mdOct-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#071735" flood-opacity=".52"/></filter>
+  <filter id="mdOct-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  <pattern id="mdOct-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#eaf5ff" stroke-opacity=".075" stroke-width="1"/></pattern>
+</defs>
+<rect x="0" y="0" width="780" height="430" fill="url(#mdOct-grid)" opacity=".8"/>
+<ellipse cx="390" cy="219" rx="375" ry="205" fill="url(#mdOct-glow)"/>
+<g fill="none" stroke="#deedff" stroke-opacity=".22">
+<ellipse cx="390" cy="217" rx="361" ry="186" stroke-dasharray="3 7"/><ellipse cx="390" cy="217" rx="300" ry="163"/><ellipse cx="390" cy="217" rx="237" ry="129" stroke-dasharray="4 10"/><circle cx="390" cy="215" r="117"/>
+</g>
+<g class="mdOct-orbit" fill="none" stroke="#fff3bd" stroke-opacity=".64" stroke-width="2"><path d="M 390 97 A118 118 0 0 1 492 156" stroke-dasharray="4 8"/><path d="M 390 333 A118 118 0 0 1 288 274" stroke-dasharray="4 8"/></g>
+<g fill="#ddecff" opacity=".68"><circle cx="183" cy="15" r="1.8"/><circle cx="22" cy="210" r="2"/><circle cx="537" cy="17" r="2"/><circle cx="750" cy="356" r="1.5"/><circle cx="360" cy="394" r="2"/><circle cx="267" cy="41" r="2.8"/><circle cx="510" cy="385" r="2.4"/></g>
+<ellipse cx="391" cy="331" rx="181" ry="49" fill="url(#mdOct-base)"/>
+
+<g class="mdOct-arm mdOct-arm0" style="--delay:0.0s;--dur:4.7s;--dir:1;--mdOct-b0:path(&quot;M 382 209 C 338 191 317 128 262 98 S 191 99 134 54&quot;);--mdOct-b1:path(&quot;M 382 209 C 322 163 355 92 272 84 S 157 131 134 54&quot;)">
+    <path d="M382 209 C 330 177 336 110 267 91 S174 115 134 54" fill="none" stroke="#101d3d" stroke-opacity=".30" stroke-width="32" stroke-linecap="round" transform="translate(0 7)" filter="url(#mdOct-soft)"/>
+    <path d="M382 209 C 330 177 336 110 267 91 S174 115 134 54" class="mdOct-pipeBack" fill="none" stroke="#8b461f" stroke-width="29" stroke-linecap="round"/>
+    <path d="M382 209 C 330 177 336 110 267 91 S174 115 134 54" fill="none" stroke="url(#mdOct-gold)" stroke-width="25" stroke-linecap="round"/>
+    <path d="M382 209 C 330 177 336 110 267 91 S174 115 134 54" fill="none" stroke="url(#mdOct-metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M382 209 C 330 177 336 110 267 91 S174 115 134 54" class="mdOct-joints" fill="none" stroke="#101e35" stroke-opacity=".75" stroke-width="20" stroke-dasharray="2 12" stroke-linecap="butt"/>
+    <path d="M382 209 C 330 177 336 110 267 91 S174 115 134 54" fill="none" stroke="#a2c9e1" stroke-opacity=".55" stroke-width="2.8" stroke-linecap="round" transform="translate(0 -6)" stroke-dasharray="5 9"/>
+    <path d="M382 209 C 330 177 336 110 267 91 S174 115 134 54" class="mdOct-flow" fill="none" stroke="#fff4b3" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 42" />
+    <g transform="translate(134 54)">
+    <circle r="35" class="mdOct-halo" fill="none" stroke="#ffffff" stroke-opacity=".50" stroke-dasharray="5 6"/>
+    <circle r="29" fill="#0c1f47" opacity=".35" transform="translate(1 5)"/>
+    <circle r="28" fill="url(#mdOct-gold)" stroke="#fce1a2" stroke-width=".7"/>
+    <circle r="24" fill="url(#mdOct-node)" stroke="#0a2349" stroke-width="2"/>
+    <circle r="21.4" fill="none" stroke="#d5e4ff" stroke-width=".75" stroke-opacity=".37"/>
+    <g fill="none" stroke="currentColor" color="#ecf8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 -4v-10m0 19v7M0 -13v5m0 19v4M10 -15v7m0 15v7"/><path d="M-13 -4h6v9h-6zM-3 -8h6v19h-6zM7 -8h6v15H7z" fill="currentColor" stroke-width="1.4"/></g>
+    <circle cx="18" cy="-19" r="3.7" fill="#ffce63" stroke="#fff8cb" stroke-width=".7" class="mdOct-status"/>
+  </g></g>
+<g class="mdOct-arm mdOct-arm1" style="--delay:-0.42s;--dur:5.3s;--dir:-1;--mdOct-b0:path(&quot;M 367 227 C 280 167 267 182 229 158 S 122 116 65 152&quot;);--mdOct-b1:path(&quot;M 367 227 C 296 195 229 218 219 172 S 156 84 65 152&quot;)">
+    <path d="M367 227 C 288 181 248 200 224 165 S139 100 65 152" fill="none" stroke="#101d3d" stroke-opacity=".30" stroke-width="32" stroke-linecap="round" transform="translate(0 7)" filter="url(#mdOct-soft)"/>
+    <path d="M367 227 C 288 181 248 200 224 165 S139 100 65 152" class="mdOct-pipeBack" fill="none" stroke="#8b461f" stroke-width="29" stroke-linecap="round"/>
+    <path d="M367 227 C 288 181 248 200 224 165 S139 100 65 152" fill="none" stroke="url(#mdOct-gold)" stroke-width="25" stroke-linecap="round"/>
+    <path d="M367 227 C 288 181 248 200 224 165 S139 100 65 152" fill="none" stroke="url(#mdOct-metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M367 227 C 288 181 248 200 224 165 S139 100 65 152" class="mdOct-joints" fill="none" stroke="#101e35" stroke-opacity=".75" stroke-width="20" stroke-dasharray="2 12" stroke-linecap="butt"/>
+    <path d="M367 227 C 288 181 248 200 224 165 S139 100 65 152" fill="none" stroke="#a2c9e1" stroke-opacity=".55" stroke-width="2.8" stroke-linecap="round" transform="translate(0 -6)" stroke-dasharray="5 9"/>
+    <path d="M367 227 C 288 181 248 200 224 165 S139 100 65 152" class="mdOct-flow" fill="none" stroke="#fff4b3" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 42" />
+    <g transform="translate(65 152)">
+    <circle r="35" class="mdOct-halo" fill="none" stroke="#ffffff" stroke-opacity=".50" stroke-dasharray="5 6"/>
+    <circle r="29" fill="#0c1f47" opacity=".35" transform="translate(1 5)"/>
+    <circle r="28" fill="url(#mdOct-gold)" stroke="#fce1a2" stroke-width=".7"/>
+    <circle r="24" fill="url(#mdOct-node)" stroke="#0a2349" stroke-width="2"/>
+    <circle r="21.4" fill="none" stroke="#d5e4ff" stroke-width=".75" stroke-opacity=".37"/>
+    <g fill="none" stroke="currentColor" color="#ecf8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-3" cy="-3" r="8"/><path d="m3 3 10 10M-14 -14h6m-6 0v6m28-6h-6m6 0v6m0 22h-6m6 0v-6m-28 6h6m-6 0v-6"/></g>
+    <circle cx="18" cy="-19" r="3.7" fill="#ffce63" stroke="#fff8cb" stroke-width=".7" class="mdOct-status"/>
+  </g></g>
+<g class="mdOct-arm mdOct-arm2" style="--delay:-0.84s;--dur:5.9s;--dir:1;--mdOct-b0:path(&quot;M 359 250 C 295 296 219 232 182 259 S 152 301 66 278&quot;);--mdOct-b1:path(&quot;M 359 250 C 279 268 257 196 192 245 S 118 333 66 278&quot;)">
+    <path d="M359 250 C 287 282 238 214 187 252 S135 317 66 278" fill="none" stroke="#101d3d" stroke-opacity=".30" stroke-width="32" stroke-linecap="round" transform="translate(0 7)" filter="url(#mdOct-soft)"/>
+    <path d="M359 250 C 287 282 238 214 187 252 S135 317 66 278" class="mdOct-pipeBack" fill="none" stroke="#8b461f" stroke-width="29" stroke-linecap="round"/>
+    <path d="M359 250 C 287 282 238 214 187 252 S135 317 66 278" fill="none" stroke="url(#mdOct-gold)" stroke-width="25" stroke-linecap="round"/>
+    <path d="M359 250 C 287 282 238 214 187 252 S135 317 66 278" fill="none" stroke="url(#mdOct-metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M359 250 C 287 282 238 214 187 252 S135 317 66 278" class="mdOct-joints" fill="none" stroke="#101e35" stroke-opacity=".75" stroke-width="20" stroke-dasharray="2 12" stroke-linecap="butt"/>
+    <path d="M359 250 C 287 282 238 214 187 252 S135 317 66 278" fill="none" stroke="#a2c9e1" stroke-opacity=".55" stroke-width="2.8" stroke-linecap="round" transform="translate(0 -6)" stroke-dasharray="5 9"/>
+    <path d="M359 250 C 287 282 238 214 187 252 S135 317 66 278" class="mdOct-flow" fill="none" stroke="#fff4b3" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 42" />
+    <g transform="translate(66 278)">
+    <circle r="35" class="mdOct-halo" fill="none" stroke="#ffffff" stroke-opacity=".50" stroke-dasharray="5 6"/>
+    <circle r="29" fill="#0c1f47" opacity=".35" transform="translate(1 5)"/>
+    <circle r="28" fill="url(#mdOct-gold)" stroke="#fce1a2" stroke-width=".7"/>
+    <circle r="24" fill="url(#mdOct-node)" stroke="#0a2349" stroke-width="2"/>
+    <circle r="21.4" fill="none" stroke="#d5e4ff" stroke-width=".75" stroke-opacity=".37"/>
+    <g fill="none" stroke="currentColor" color="#ecf8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-14 -12h28L4 0v9l-8 5V0z"/><path d="M-7 -6H7"/></g>
+    <circle cx="18" cy="-19" r="3.7" fill="#ffce63" stroke="#fff8cb" stroke-width=".7" class="mdOct-status"/>
+  </g></g>
+<g class="mdOct-arm mdOct-arm3" style="--delay:-1.26s;--dur:6.5s;--dir:-1;--mdOct-b0:path(&quot;M 379 271 C 329 326 287 278 254 339 S 186 418 142 376&quot;);--mdOct-b1:path(&quot;M 379 271 C 345 354 249 314 244 353 S 220 386 142 376&quot;)">
+    <path d="M379 271 C 337 340 268 296 249 346 S203 402 142 376" fill="none" stroke="#101d3d" stroke-opacity=".30" stroke-width="32" stroke-linecap="round" transform="translate(0 7)" filter="url(#mdOct-soft)"/>
+    <path d="M379 271 C 337 340 268 296 249 346 S203 402 142 376" class="mdOct-pipeBack" fill="none" stroke="#8b461f" stroke-width="29" stroke-linecap="round"/>
+    <path d="M379 271 C 337 340 268 296 249 346 S203 402 142 376" fill="none" stroke="url(#mdOct-gold)" stroke-width="25" stroke-linecap="round"/>
+    <path d="M379 271 C 337 340 268 296 249 346 S203 402 142 376" fill="none" stroke="url(#mdOct-metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M379 271 C 337 340 268 296 249 346 S203 402 142 376" class="mdOct-joints" fill="none" stroke="#101e35" stroke-opacity=".75" stroke-width="20" stroke-dasharray="2 12" stroke-linecap="butt"/>
+    <path d="M379 271 C 337 340 268 296 249 346 S203 402 142 376" fill="none" stroke="#a2c9e1" stroke-opacity=".55" stroke-width="2.8" stroke-linecap="round" transform="translate(0 -6)" stroke-dasharray="5 9"/>
+    <path d="M379 271 C 337 340 268 296 249 346 S203 402 142 376" class="mdOct-flow" fill="none" stroke="#fff4b3" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 42" />
+    <g transform="translate(142 376)">
+    <circle r="35" class="mdOct-halo" fill="none" stroke="#ffffff" stroke-opacity=".50" stroke-dasharray="5 6"/>
+    <circle r="29" fill="#0c1f47" opacity=".35" transform="translate(1 5)"/>
+    <circle r="28" fill="url(#mdOct-gold)" stroke="#fce1a2" stroke-width=".7"/>
+    <circle r="24" fill="url(#mdOct-node)" stroke="#0a2349" stroke-width="2"/>
+    <circle r="21.4" fill="none" stroke="#d5e4ff" stroke-width=".75" stroke-opacity=".37"/>
+    <g fill="none" stroke="currentColor" color="#ecf8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -15 13 -10v9q0 10-13 16Q-13 9-13-1v-9z"/><path d="m-6 0 4 4 8-9"/></g>
+    <circle cx="18" cy="-19" r="3.7" fill="#ffce63" stroke="#fff8cb" stroke-width=".7" class="mdOct-status"/>
+  </g></g>
+<g class="mdOct-arm mdOct-arm4" style="--delay:-1.68s;--dur:4.7s;--dir:1;--mdOct-b0:path(&quot;M 410 210 C 466 187 432 122 513 92 S 615 94 644 52&quot;);--mdOct-b1:path(&quot;M 410 210 C 450 159 470 86 523 78 S 581 126 644 52&quot;)">
+    <path d="M410 210 C 458 173 451 104 518 85 S598 110 644 52" fill="none" stroke="#101d3d" stroke-opacity=".30" stroke-width="32" stroke-linecap="round" transform="translate(0 7)" filter="url(#mdOct-soft)"/>
+    <path d="M410 210 C 458 173 451 104 518 85 S598 110 644 52" class="mdOct-pipeBack" fill="none" stroke="#8b461f" stroke-width="29" stroke-linecap="round"/>
+    <path d="M410 210 C 458 173 451 104 518 85 S598 110 644 52" fill="none" stroke="url(#mdOct-gold)" stroke-width="25" stroke-linecap="round"/>
+    <path d="M410 210 C 458 173 451 104 518 85 S598 110 644 52" fill="none" stroke="url(#mdOct-metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M410 210 C 458 173 451 104 518 85 S598 110 644 52" class="mdOct-joints" fill="none" stroke="#101e35" stroke-opacity=".75" stroke-width="20" stroke-dasharray="2 12" stroke-linecap="butt"/>
+    <path d="M410 210 C 458 173 451 104 518 85 S598 110 644 52" fill="none" stroke="#a2c9e1" stroke-opacity=".55" stroke-width="2.8" stroke-linecap="round" transform="translate(0 -6)" stroke-dasharray="5 9"/>
+    <path d="M410 210 C 458 173 451 104 518 85 S598 110 644 52" class="mdOct-flow" fill="none" stroke="#fff4b3" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 42" />
+    <g transform="translate(644 52)">
+    <circle r="35" class="mdOct-halo" fill="none" stroke="#ffffff" stroke-opacity=".50" stroke-dasharray="5 6"/>
+    <circle r="29" fill="#0c1f47" opacity=".35" transform="translate(1 5)"/>
+    <circle r="28" fill="url(#mdOct-gold)" stroke="#fce1a2" stroke-width=".7"/>
+    <circle r="24" fill="url(#mdOct-node)" stroke="#0a2349" stroke-width="2"/>
+    <circle r="21.4" fill="none" stroke="#d5e4ff" stroke-width=".75" stroke-opacity=".37"/>
+    <g fill="none" stroke="currentColor" color="#ecf8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle r="14"/><path d="M0 -9V0l7 4M0 -14v2M0 12v2m12-14h2m-28 0h2"/></g>
+    <circle cx="18" cy="-19" r="3.7" fill="#ffce63" stroke="#fff8cb" stroke-width=".7" class="mdOct-status"/>
+  </g></g>
+<g class="mdOct-arm mdOct-arm5" style="--delay:-2.1s;--dur:5.3s;--dir:-1;--mdOct-b0:path(&quot;M 430 229 C 500 160 577 182 584 148 S 648 116 711 145&quot;);--mdOct-b1:path(&quot;M 430 229 C 516 188 539 218 574 162 S 682 84 711 145&quot;)">
+    <path d="M430 229 C 508 174 558 200 579 155 S665 100 711 145" fill="none" stroke="#101d3d" stroke-opacity=".30" stroke-width="32" stroke-linecap="round" transform="translate(0 7)" filter="url(#mdOct-soft)"/>
+    <path d="M430 229 C 508 174 558 200 579 155 S665 100 711 145" class="mdOct-pipeBack" fill="none" stroke="#8b461f" stroke-width="29" stroke-linecap="round"/>
+    <path d="M430 229 C 508 174 558 200 579 155 S665 100 711 145" fill="none" stroke="url(#mdOct-gold)" stroke-width="25" stroke-linecap="round"/>
+    <path d="M430 229 C 508 174 558 200 579 155 S665 100 711 145" fill="none" stroke="url(#mdOct-metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M430 229 C 508 174 558 200 579 155 S665 100 711 145" class="mdOct-joints" fill="none" stroke="#101e35" stroke-opacity=".75" stroke-width="20" stroke-dasharray="2 12" stroke-linecap="butt"/>
+    <path d="M430 229 C 508 174 558 200 579 155 S665 100 711 145" fill="none" stroke="#a2c9e1" stroke-opacity=".55" stroke-width="2.8" stroke-linecap="round" transform="translate(0 -6)" stroke-dasharray="5 9"/>
+    <path d="M430 229 C 508 174 558 200 579 155 S665 100 711 145" class="mdOct-flow" fill="none" stroke="#fff4b3" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 42" />
+    <g transform="translate(711 145)">
+    <circle r="35" class="mdOct-halo" fill="none" stroke="#ffffff" stroke-opacity=".50" stroke-dasharray="5 6"/>
+    <circle r="29" fill="#0c1f47" opacity=".35" transform="translate(1 5)"/>
+    <circle r="28" fill="url(#mdOct-gold)" stroke="#fce1a2" stroke-width=".7"/>
+    <circle r="24" fill="url(#mdOct-node)" stroke="#0a2349" stroke-width="2"/>
+    <circle r="21.4" fill="none" stroke="#d5e4ff" stroke-width=".75" stroke-opacity=".37"/>
+    <g fill="none" stroke="currentColor" color="#ecf8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m-2 -9 4-4a8 8 0 0 1 11 11L8 3m-6 6-4 4A8 8 0 0 1-13 2l5-5M-5 5 5-5"/></g>
+    <circle cx="18" cy="-19" r="3.7" fill="#ffce63" stroke="#fff8cb" stroke-width=".7" class="mdOct-status"/>
+  </g></g>
+<g class="mdOct-arm mdOct-arm6" style="--delay:-2.52s;--dur:5.9s;--dir:1;--mdOct-b0:path(&quot;M 437 250 C 510 300 532 235 591 263 S 666 297 714 276&quot;);--mdOct-b1:path(&quot;M 437 250 C 494 272 570 199 601 249 S 632 329 714 276&quot;)">
+    <path d="M437 250 C 502 286 551 217 596 256 S649 313 714 276" fill="none" stroke="#101d3d" stroke-opacity=".30" stroke-width="32" stroke-linecap="round" transform="translate(0 7)" filter="url(#mdOct-soft)"/>
+    <path d="M437 250 C 502 286 551 217 596 256 S649 313 714 276" class="mdOct-pipeBack" fill="none" stroke="#8b461f" stroke-width="29" stroke-linecap="round"/>
+    <path d="M437 250 C 502 286 551 217 596 256 S649 313 714 276" fill="none" stroke="url(#mdOct-gold)" stroke-width="25" stroke-linecap="round"/>
+    <path d="M437 250 C 502 286 551 217 596 256 S649 313 714 276" fill="none" stroke="url(#mdOct-metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M437 250 C 502 286 551 217 596 256 S649 313 714 276" class="mdOct-joints" fill="none" stroke="#101e35" stroke-opacity=".75" stroke-width="20" stroke-dasharray="2 12" stroke-linecap="butt"/>
+    <path d="M437 250 C 502 286 551 217 596 256 S649 313 714 276" fill="none" stroke="#a2c9e1" stroke-opacity=".55" stroke-width="2.8" stroke-linecap="round" transform="translate(0 -6)" stroke-dasharray="5 9"/>
+    <path d="M437 250 C 502 286 551 217 596 256 S649 313 714 276" class="mdOct-flow" fill="none" stroke="#fff4b3" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 42" />
+    <g transform="translate(714 276)">
+    <circle r="35" class="mdOct-halo" fill="none" stroke="#ffffff" stroke-opacity=".50" stroke-dasharray="5 6"/>
+    <circle r="29" fill="#0c1f47" opacity=".35" transform="translate(1 5)"/>
+    <circle r="28" fill="url(#mdOct-gold)" stroke="#fce1a2" stroke-width=".7"/>
+    <circle r="24" fill="url(#mdOct-node)" stroke="#0a2349" stroke-width="2"/>
+    <circle r="21.4" fill="none" stroke="#d5e4ff" stroke-width=".75" stroke-opacity=".37"/>
+    <g fill="none" stroke="currentColor" color="#ecf8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 0Q0-19 15 0Q0 19-15 0Z"/><circle r="5"/></g>
+    <circle cx="18" cy="-19" r="3.7" fill="#ffce63" stroke="#fff8cb" stroke-width=".7" class="mdOct-status"/>
+  </g></g>
+<g class="mdOct-arm mdOct-arm7" style="--delay:-2.94s;--dur:6.5s;--dir:-1;--mdOct-b0:path(&quot;M 418 269 C 446 326 550 280 552 343 S 577 422 640 376&quot;);--mdOct-b1:path(&quot;M 418 269 C 462 354 512 316 542 357 S 611 390 640 376&quot;)">
+    <path d="M418 269 C 454 340 531 298 547 350 S594 406 640 376" fill="none" stroke="#101d3d" stroke-opacity=".30" stroke-width="32" stroke-linecap="round" transform="translate(0 7)" filter="url(#mdOct-soft)"/>
+    <path d="M418 269 C 454 340 531 298 547 350 S594 406 640 376" class="mdOct-pipeBack" fill="none" stroke="#8b461f" stroke-width="29" stroke-linecap="round"/>
+    <path d="M418 269 C 454 340 531 298 547 350 S594 406 640 376" fill="none" stroke="url(#mdOct-gold)" stroke-width="25" stroke-linecap="round"/>
+    <path d="M418 269 C 454 340 531 298 547 350 S594 406 640 376" fill="none" stroke="url(#mdOct-metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M418 269 C 454 340 531 298 547 350 S594 406 640 376" class="mdOct-joints" fill="none" stroke="#101e35" stroke-opacity=".75" stroke-width="20" stroke-dasharray="2 12" stroke-linecap="butt"/>
+    <path d="M418 269 C 454 340 531 298 547 350 S594 406 640 376" fill="none" stroke="#a2c9e1" stroke-opacity=".55" stroke-width="2.8" stroke-linecap="round" transform="translate(0 -6)" stroke-dasharray="5 9"/>
+    <path d="M418 269 C 454 340 531 298 547 350 S594 406 640 376" class="mdOct-flow" fill="none" stroke="#fff4b3" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 42" />
+    <g transform="translate(640 376)">
+    <circle r="35" class="mdOct-halo" fill="none" stroke="#ffffff" stroke-opacity=".50" stroke-dasharray="5 6"/>
+    <circle r="29" fill="#0c1f47" opacity=".35" transform="translate(1 5)"/>
+    <circle r="28" fill="url(#mdOct-gold)" stroke="#fce1a2" stroke-width=".7"/>
+    <circle r="24" fill="url(#mdOct-node)" stroke="#0a2349" stroke-width="2"/>
+    <circle r="21.4" fill="none" stroke="#d5e4ff" stroke-width=".75" stroke-opacity=".37"/>
+    <g fill="none" stroke="currentColor" color="#ecf8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-12" y="-14" width="24" height="28" rx="3"/><path d="M-5-7H6M-5 0H6M-5 7H6"/><path d="M-7-7h0M-7 0h0M-7 7h0"/></g>
+    <circle cx="18" cy="-19" r="3.7" fill="#ffce63" stroke="#fff8cb" stroke-width=".7" class="mdOct-status"/>
+  </g></g>
+<g class="mdOct-core">
+<g filter="url(#mdOct-shadow)">
+  <circle cx="397" cy="222" r="91" fill="#071527" stroke="#2b4165" stroke-width="9"/>
+  <circle cx="398" cy="217" r="86" fill="url(#mdOct-gold)" stroke="#f3c479" stroke-width="3"/>
+  <circle cx="391" cy="212" r="88" fill="#d79742" stroke="#f7e1a3" stroke-width="2.4"/>
+  <circle cx="388" cy="209" r="85" fill="#141d2d" stroke="url(#mdOct-gold)" stroke-width="5"/>
+  <circle cx="388" cy="209" r="79" fill="url(#mdOct-head)" stroke="#4e1b22" stroke-width="3"/>
+  <circle cx="388" cy="209" r="82" fill="none" stroke="#fff4b7" stroke-width="1" stroke-opacity=".78"/>
+  <path d="M328 170Q360 127 420 144" fill="none" stroke="#fff6ff" stroke-opacity=".38" stroke-width="6" stroke-linecap="round"/>
+  <path d="M331 179L365 199Q372 206 369 217Q358 230 344 216Q335 207 337 195Z" fill="#161823"/>
+  <path d="M446 179L410 199Q403 206 406 217Q418 230 432 216Q440 207 438 194Z" fill="#161823"/>
+  <path d="M344 255Q386 210 432 254" fill="none" stroke="#171824" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M345 255Q386 212 432 254" fill="none" stroke="#2e262e" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <path d="M330 172L368 199M445 172L406 199" fill="none" stroke="#1b1920" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="388" cy="209" r="88" fill="none" stroke="#fff3ce" stroke-dasharray="1 6" stroke-width="3.2" opacity=".87"/>
+</g>
+<g fill="none" stroke="#fbd77c" opacity=".76" stroke-width="2"><path d="M357 110H419m-76 4h9m72 0h9"/><path d="M364 307H412"/></g>
+</g>
+</svg>
+<figcaption class="mdOct-caption"><span aria-hidden="true"></span> Eight research pathways <b>·</b> Illustrative animation</figcaption>
+</figure></header><div class="mdp-body">
 <div class="mdp-live"><span id="mdpStatus" role="status">Checking verified paper snapshot…</span><span>Starting balance: $120 each</span></div>
 <div class="mdp-cards"><article class="mdp-card"><h3>Portfolio A · Wallet consensus</h3><div class="mdp-money" id="mdp-consensus-equity">—</div><div class="mdp-result" id="mdp-consensus-pnl">Realized paper P&amp;L —</div><p class="mdp-muted" id="mdp-consensus-trades">Open — · Closed —</p></article><article class="mdp-card"><h3>Portfolio B · Breakout baseline</h3><div class="mdp-money" id="mdp-breakout-equity">—</div><div class="mdp-result" id="mdp-breakout-pnl">Realized paper P&amp;L —</div><p class="mdp-muted" id="mdp-breakout-trades">Open — · Closed —</p></article></div>
 <div class="mdp-stats"><div class="mdp-stat"><span>Pools sampled</span><b id="mdp-pools">—</b></div><div class="mdp-stat"><span>Addresses observed</span><b id="mdp-addresses">—</b></div><div class="mdp-stat"><span>Wallets verified</span><b id="mdp-verified">—</b></div><div class="mdp-stat"><span>Data source errors</span><b id="mdp-errors">—</b></div></div>
