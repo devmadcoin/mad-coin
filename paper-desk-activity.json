@@ -1,24 +1,7 @@
 {
   "version": 1,
-  "as_of": "2027-01-01T15:25:22+00:00",
+  "as_of": "2027-01-01T15:40:24+00:00",
   "scans": [
-    {
-      "at": "2027-01-01T09:40:29+00:00",
-      "pools": 40,
-      "observed": 4019,
-      "verified": 0,
-      "errors": 2,
-      "portfolios": {
-        "consensus": {
-          "open": 0,
-          "closed": 0
-        },
-        "breakout": {
-          "open": 0,
-          "closed": 0
-        }
-      }
-    },
     {
       "at": "2027-01-01T09:55:33+00:00",
       "pools": 40,
@@ -397,6 +380,23 @@
       "at": "2027-01-01T15:25:22+00:00",
       "pools": 40,
       "observed": 8777,
+      "verified": 0,
+      "errors": 2,
+      "portfolios": {
+        "consensus": {
+          "open": 0,
+          "closed": 0
+        },
+        "breakout": {
+          "open": 0,
+          "closed": 0
+        }
+      }
+    },
+    {
+      "at": "2027-01-01T15:40:24+00:00",
+      "pools": 40,
+      "observed": 8958,
       "verified": 0,
       "errors": 2,
       "portfolios": {
