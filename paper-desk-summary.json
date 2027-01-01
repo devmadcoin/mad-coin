@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "as_of": "2027-01-01T20:10:35.000Z",
+  "as_of": "2027-01-01T20:25:24.000Z",
   "sampled_pools": 40,
-  "observed_addresses": 11052,
+  "observed_addresses": 11182,
   "verified_wallets": 0,
-  "source_errors": 3,
+  "source_errors": 2,
   "portfolios": {
     "consensus": {
       "equity": 120,
