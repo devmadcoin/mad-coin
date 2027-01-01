@@ -88,7 +88,7 @@ function inspect(tx,row){
   if(valid(paid)&&paid===moved)received+=paid
  }
  check(valid(received)&&(received===0||delta>=received))
- return {signature:row.signature,time:tx.blockTime,received,unclassified:Math.max(0,delta-received),launches}
+ return {signature:row.signature,time:tx.blockTime,received,launches}
 }
 async function activity(rpc){
  const list=await rpc('getSignaturesForAddress',[wallet,{...finalized,limit:40}])
@@ -103,7 +103,7 @@ async function activity(rpc){
  }))
  const seen=new Set()
  const entries=items.filter(i=>i.status==='fulfilled'&&!seen.has(i.value.signature)&&seen.add(i.value.signature)).map(i=>i.value)
- return {entries,partial:stop<0||recent.length!==entries.length,checked:Math.floor(Date.now()/1000)}
+ return {entries:entries.filter(e=>e.received>0||e.launches.length>0),scannedCount:entries.length,partial:stop<0||recent.length!==entries.length,checked:Math.floor(Date.now()/1000)}
 }
 let cached,pending,retryAt=0
 async function collect(){

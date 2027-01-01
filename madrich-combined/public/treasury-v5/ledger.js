@@ -18,7 +18,7 @@ const usdMoney=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'
 function validUsdRate(r){const now=Date.now();return r?.source==='Coinbase Exchange'&&r?.pair==='SOL-USD'&&Number.isFinite(r.price)&&r.price>0&&Number.isSafeInteger(r.checked)&&Number.isSafeInteger(r.tradeTime)&&Math.abs(now-r.checked)<180000&&r.tradeTime<=r.checked+10000&&r.checked-r.tradeTime<180000&&now-r.tradeTime<180000}
 function solUsd(n){return validUsdRate(usdRate)?'≈ '+usdMoney(Number(n)/1e9*usdRate.price):'USD unavailable'}
 function usdRateNote(){return validUsdRate(usdRate)?'Current-rate estimate · Coinbase SOL/USD '+usdMoney(usdRate.price)+' · quote '+stamp(usdRate.tradeTime):'Current SOL/USD quote unavailable'}
-function usdCurrent(n,signed=false){const raw=signed?signedSOL(n):solText(n);return validUsdRate(usdRate)?solUsd(n)+'<br><small>'+raw+'</small>':raw+'<br><small>USD unavailable</small>'}
+function usdCurrent(n){const raw=solText(n);return validUsdRate(usdRate)?solUsd(n)+'<br><small>'+raw+'</small>':raw+'<br><small>USD unavailable</small>'}
 async function refreshUsdRate(){
  if(!active()||usdBusy)return;usdBusy=true;
  try{const r=await fetch('/api/usd-rate',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();const q=await r.json();if(!validUsdRate(q))throw Error();usdRate=q}catch{if(!validUsdRate(usdRate))usdRate=null}finally{usdBusy=false}
@@ -607,7 +607,7 @@ function syncLedger(){
  $('#summary').textContent='Launch history · '+scoreRows().length+' verified · '+launchCoverage(scoreRows())
  paintLaunchTerminal()
  $('#reward').textContent=payout()
- $('#scan').textContent=note(current,scan)+(scan?' · '+(scan.partial?'Partial scan':'Scanned back to #001')+' · '+scan.entries.length+' subsequent transactions checked.':'')
+ $('#scan').textContent=note(current,scan)+(scan?' · '+(scan.partial?'Partial scan':'Scanned back to #001')+' · '+(Number.isSafeInteger(scan.scannedCount)?scan.scannedCount:scan.entries.length)+' subsequent transactions checked.':'')
  const list=$('#discovered')
  list.replaceChildren()
  for(const x of discoveries.values()){
@@ -625,11 +625,11 @@ function syncLedger(){
  $('#inflows').replaceChildren()
  const history=new Map([...receipts,...(scan?.entries||[]).map(x=>[x.signature,x])])
  for(const x of history.values()){
-  if(!x.received&&!x.unclassified)continue
+  if(!x.received)continue
   const p=document.createElement('p'),link=document.createElement('a')
   link.href='https://solscan.io/tx/'+x.signature;link.target='_blank';link.rel='noopener'
   link.textContent=stamp(x.time*1000)+' ↗'
-  p.append(link,x.received?' · Verified distribution '+solText(x.received):'',x.unclassified?' · Unclassified inflow '+solText(x.unclassified):'')
+  p.append(link,' · Verified distribution '+solText(x.received))
   $('#inflows').append(p)
  }
 }
@@ -652,7 +652,7 @@ async function updateLedger(){
  const c=data?.state,s=data?.scan
  chainOK=ageOK(c)&&valid(c.slot)&&c.slot>=(chain?.slot||486594130)&&typeof c.complete==='boolean'&&[c.holder,c.vault,c.unswept].every(v=>v===null||valid(v))
  if(chainOK)chain=c
- scanOK=ageOK(s)&&s.checked>=(scan?.checked||0)&&Array.isArray(s.entries)&&s.entries.every(e=>valid(e.received)&&valid(e.unclassified)&&valid(e.time)&&Array.isArray(e.launches)&&/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(e.signature))
+ scanOK=ageOK(s)&&s.checked>=(scan?.checked||0)&&Array.isArray(s.entries)&&s.entries.every(e=>valid(e.received)&&valid(e.time)&&Array.isArray(e.launches)&&/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(e.signature))
  if(scanOK){
   scan=s
   for(const x of scan.entries){
@@ -667,34 +667,15 @@ async function updateLedger(){
 
 
 
-// Settled owner activity only. No private mint, route or counterparties.
-// Both reviewed UTC batches are required, including when the archive is offline.
-const reviewed=[
- {count:1,closed:Date.UTC(2026,11,27),debit:116783490n,reserve:754475n,proceeds:183850787n},
- {count:3,closed:Date.UTC(2026,11,27),debit:4586543124n,reserve:2302050n,proceeds:1230255682n}
-]
-const closedTrades=reviewed.slice()
-function tradeScope(owner){
- if(!owner)return 'No verified closes'
- if(owner.baseline&&owner.count===4)return '4 closed · 1 win · 3 losses'
- return owner.count+' closed trade'+(owner.count===1?'':'s')
-}
-// Append-only daily batches in integer lamports. Live detections share the same keys.
+// Public launch and verified reward evidence only. Personal trading records are not part of this view.
 let accepted=[], archiveStatus='Checking archive',loadingArchive=false
 function mergeArchive(data){
  const require=x=>{if(!x)throw Error('Invalid archive')}
  const positive=n=>valid(n)&&n>0
  require(data?.version===1&&data.wallet===address&&data.from===1798373908&&data.coverage==='partial'&&Array.isArray(data.events))
  require(accepted.every((e,i)=>JSON.stringify(e)===JSON.stringify(data.events[i])))
- const batches=new Map(), launches=new Map(), payments=new Map()
+ const launches=new Map(), payments=new Map()
  for(const e of data.events){
-  if(e.type==='closed'){
-   const day=Date.parse(e.day+'T00:00:00Z'),key=e.day+'/'+e.batch
-   require(Number.isSafeInteger(day)&&new Date(day).toISOString().slice(0,10)===e.day&&day>=Date.UTC(2026,11,27)&&day<=Date.now()&&positive(e.batch)&&!batches.has(key))
-   require(e.quote==='SOL'&&e.partial===true&&positive(e.count)&&positive(e.cost)&&valid(e.reserve)&&valid(e.proceeds)&&e.net===e.proceeds-e.cost)
-   batches.set(key,{closed:day,count:e.count,debit:BigInt(e.cost)+BigInt(e.reserve),reserve:BigInt(e.reserve),proceeds:BigInt(e.proceeds)})
-   continue
-  }
   require(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(e.signature)&&positive(e.time)&&e.time>=data.from&&e.time<=Date.now()/1000+120&&positive(e.slot))
   if(e.type==='launch'){
    require(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(e.mint)&&!launches.has(e.mint))
@@ -707,13 +688,8 @@ function mergeArchive(data){
   }
  }
  require(launches.get(rage)?.signature===launchTx&&launches.get(rage).time===1798373908)
- reviewed.forEach((record,i)=>{
-  const batch=batches.get('2026-12-27/'+(i+1))
-  require(batch&&Object.keys(record).every(k=>batch[k]===record[k]))
- })
  for(const [k,v] of launches)if(k!==rage)discoveries.set(k,{...v,name:'Archived launch',symbol:'Pump'})
  for(const [k,v] of payments)receipts.set(k,v)
- closedTrades.splice(0,closedTrades.length,...batches.values())
  accepted=data.events
  archiveStatus='Archive · '+accepted.length+' records · partial coverage'
 }
@@ -729,57 +705,35 @@ async function refreshArchive(){
 }
 
 
-function closedResults(start,end){
- const trades=closedTrades.filter(t=>t.closed>start&&t.closed<=end)
- if(!trades.length)return null
- const sum=key=>trades.reduce((n,t)=>n+t[key],0n)
- const debit=sum('debit'),reserve=sum('reserve'),cost=debit-reserve,proceeds=sum('proceeds')
- const net=proceeds-cost
- return {baseline:reviewed.every(r=>trades.some(t=>t.closed===r.closed&&t.debit===r.debit&&t.proceeds===r.proceeds)),count:trades.reduce((n,t)=>n+t.count,0),net,cost,proceeds,reserve,cash:proceeds-debit,
-  roi:cost>0n?(Number(net)*100/Number(cost)).toFixed(2)+'%':'Unavailable'}
-}
-const signedSOL=n=>(n>0n?'+':n<0n?'−':'')+solText(n<0n?-n:n)
-function comparison(start,end,label){
+// The results view reports launch-specific receipts and verified launch counts, never personal trades.
+function launchResults(start,end,label){
  const inWindow=t=>start<t&&t<=end
  const first=inWindow(1798373908000)
  const count=Number(first)+[...discoveries.values()].filter(x=>inWindow(x.time*1000)).length
  const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000):ledgerRequest?'Checking…':'Unavailable'
  const paid=payout(start,end)
- const owner=closedResults(start,end)
- const scope=tradeScope(owner)
- const row=(metric,owner,launch)=>'<tr><th scope="row">'+metric+'</th><td>'+owner+'</td><td>'+launch+'</td></tr>'
- const ownerValue=owner?solUsd(owner.net):'Unknown',ownerColor=owner?(owner.net<0n?'wv-loss':owner.net>0n?'wv-gain':''):'',denom=owner?Number(owner.cost>owner.proceeds?owner.cost:owner.proceeds):0
- const bars=owner&&denom>0?'<div class="wv-cash-bars"><div><b>Cost</b><span>'+usdCurrent(owner.cost)+'</span><i><em style="width:'+Math.min(100,Number(owner.cost)/denom*100)+'%"></em></i></div><div><b>Receipts</b><span>'+usdCurrent(owner.proceeds)+'</span><i><em style="width:'+Math.min(100,Number(owner.proceeds)/denom*100)+'%"></em></i></div></div>':'<div class="wv-empty-line">Waiting for verified closed trades</div>'
  const report=$('#report')
  const expanded=report.querySelector('details')?.open
  const focused=document.activeElement===report.querySelector('summary')
  report.innerHTML=`
  <section class="compare" aria-labelledby="compareTitle">
- <h3 id="compareTitle">${label} comparison</h3>
+ <h3 id="compareTitle">${label} MAD launch results</h3>
  <div class="window">${days===1?'Today UTC':days+' UTC days'} · ${date(start+1)} – ${date(end)}<br>Ending ${stamp(end).split(' · ')[1]}</div>
- <div class="wv-compare-visual"><article class="wv-metric wv-owner"><span class="wv-icon" aria-hidden="true">↗</span><div class="wv-kicker">COFFEE TRADING</div><strong class="${ownerColor}">${ownerValue}</strong><small>${owner?signedSOL(owner.net)+' · '+owner.count+' reviewed closed '+(owner.count===1?'trade':'trades'):'No verified closes'}</small>${bars}</article><article class="wv-metric wv-mad"><img src="/mad-logo.png" class="wv-mad-mark" alt=""><div class="wv-kicker">MAD AI LAUNCHES</div><strong>Pending</strong><small>Net launch profit not verified</small><div class="wv-mini-receipt"><span>RageSeed matched payouts</span><b>${paid}</b></div><div class="wv-mini-receipt"><span>Recorded launches in window</span><b>${count}</b></div></article></div>
- <p class="wv-usd-note">${usdRateNote()} · not historical USD P&amp;L.</p><div class="wv-status-banner"><span aria-hidden="true">◎</span><div><b>Not enough data to rank results</b><small>Reviewed trades, launch costs and cross-chain records are incomplete.</small></div></div>
- <details class="wv-evidence"${expanded?' open':''}><summary>Detailed comparison &amp; evidence</summary>
- <table aria-label="Realized performance for the same period">
- <thead><tr><th scope="col">Measure</th><th scope="col">Owner trading<small>${scope}</small></th><th scope="col">MAD AI launches<small>RageSeed #001</small></th></tr></thead>
- <tbody>
- ${row('Receipts',owner?usdCurrent(owner.proceeds):'Unverified',paid)}
- ${row('Known costs',owner?usdCurrent(owner.cost)+'<small>Cost basis</small>':'Unverified',first?usdCurrent(15000n)+'<br><small>#001 network fee</small>':'Unverified')}
- ${row('Realized P&amp;L',owner?usdCurrent(owner.net,true):'Unknown','Pending')}
- ${row('Return on cost',owner?.roi??'Unavailable','Unavailable')}
- </tbody></table>
- <p class="coverage">Owner · reviewed SOL closes only<br>Baseline through 27 Dec 2026 · 13:23 UTC<br>${archiveStatus}<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
- <h4>What counts toward profit?</h4>
- ${owner?'<p><b>Closed trades only.</b> Costs and proceeds include trading and network deductions. Wallet cash changed by '+signedSOL(owner.cash)+'. The cost basis excludes '+solText(owner.reserve)+' in recoverable account rent. Return on cost covers only the verified closed trades.</p>':''}
- <p><b>The owner directs trades.</b> Each cycle counts once on its final sale date. Separate holder rewards and failed attempts are excluded from closed-trade results. Swaps and bridges stay open or count as transfers until purchase costs, exit proceeds and fees can be matched across chains.</p>
- <p><b>MAD AI launches.</b> Receipts here include verified RageSeed payouts to MAD in the archive and recent scan. Vault balances and unsold tokens are excluded. The network fee is only one known cost.</p>
- <p>Realized profit equals receipts and sale proceeds less the cost of assets sold and expenses, with each fee counted once. Transfers and deposits are excluded. Comparing returns requires complete capital and valuation records on both sides. Missing figures are unknown.</p>
- </details>
+ <div class="wv-compare-visual" style="grid-template-columns:1fr"><article class="wv-metric wv-mad"><img src="/mad-logo.png" class="wv-mad-mark" alt=""><div class="wv-kicker">MAD AI LAUNCHES</div><strong>Net profit pending</strong><small>Launch costs are not fully reconciled</small><div class="wv-mini-receipt"><span>Verified launches in window</span><b>${count}</b></div><div class="wv-mini-receipt"><span>RageSeed matched payouts</span><b>${paid}</b></div></article></div>
+ <p class="wv-usd-note">${usdRateNote()} · current estimate only.</p>
+ <div class="wv-status-banner"><span aria-hidden="true">◎</span><div><b>Evidence before earnings claims</b><small>Unverified costs and receipts remain unknown.</small></div></div>
+ <details class="wv-evidence"${expanded?' open':''}><summary>Launch evidence &amp; methodology</summary>
+ <table aria-label="MAD launch results for the selected period"><thead><tr><th scope="col">Measure</th><th scope="col">MAD AI launches</th></tr></thead><tbody>
+ <tr><th scope="row">RageSeed matched payouts</th><td>${paid}</td></tr>
+ <tr><th scope="row">Known network fee</th><td>${first?usdCurrent(15000n)+'<br><small>#001 only</small>':'Unverified'}</td></tr>
+ <tr><th scope="row">Net launch profit</th><td>Pending</td></tr></tbody></table>
+ <p class="coverage">${archiveStatus}<br>${count} recorded launch${count===1?'':'es'} · #001 payout scan${scan?.partial?' (partial)':''}<br>${status}</p>
+ <p>Receipts here cover matched RageSeed payments in the archive and recent scan. See the <a href="#madMoneyMachine" id="resultsMoneyMachine">Money Machine</a> for separately verified gross reward receipts. Wallet balances, deposits, unsold tokens and unrelated activity are excluded from net launch profit.</p>
+ <p>Net profit is receipts minus reconciled launch costs and expenses. Partial coverage does not mean zero.</p></details>
  </section>`
+ $('#resultsMoneyMachine')?.addEventListener('click',()=>vault.close())
  if(focused)report.querySelector('summary').focus({preventScroll:true})
 }
-
-
 
  // Launch Scorecard: exact verified CreateEvent denominators, finalized curve states.
  const scoreProofs=new Map([["4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump",{"mint":"4KHtDZVNLEoyn7swiy4XWK1U8v15cZz662HiDtMQpump","curve":"7d3hV8Ddmhf8AodwdcNHdKKo4UYPed8FmdwEUwxGBL92","time":1798373908,"quote":"So11111111111111111111111111111111111111112","slot":486594130,"signature":"3yU1VoENtCsfTRgKb6yRaLacQDQYyQ2TR8doNq9BNpZZmokF84HDDcdx7JbSb83kViSdKn5VXdUHsjqJUJ9b5doH","initial":"793100000000000"}],["Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump",{"mint":"Dw23k355JNKsxhw9STNZarXMhZrzGS4Jz1FJ9NoSpump","curve":"3sxQRNCvFCZfQQo7PNJtASGuw8HERanVE6h1WjSkrKDD","time":1798378767,"quote":"DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF","slot":486616659,"signature":"5HBP8kukfQrxgDJfkw8A4Rn8KctVNyk2dUphGUd9TDhySHUVUT2sG41BN3AyEiRsaEA2EZ4NereWkLzjwc52AdZ8","initial":"793100000000000"}],["ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump",{"mint":"ChpH65UTFEWAbSysfRjNqSTcbRSWYANZ6E28c8Mapump","curve":"9AxSQoA4kMJE4od6cdvqv6VYqpzGZKivL7HfxcMP3LNp","time":1798383247,"quote":"3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh","slot":486637371,"signature":"4xX1Sqgchbz2Si7BDe9Ni3VZVMmbsLTYnYAj8Wo92CJboBp3XqXicS5PuhkaBzyyJpeF2gqHixBygjpSAxr9nTXi","initial":"793100000000000"}],["D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump",{"mint":"D6VfE8wuSbQXZLXLsGpZKx3dgsdkYG9MCdo4AdPupump","curve":"5K3t5Q2mXiNVBWC5fKJfLQRmhLih4TjCqr7noLoWmSNc","time":1798411810,"quote":"pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn","slot":486769374,"signature":"2417ou29Zs8A32GAFL1vsZs6rSJCxpMbbEFiMNAmvSYqMK4M5ESmfvnfdA2B1Ph1YyRgyCU3NKBaLjJNy64f1Bco","initial":"793100000000000"}],["GugJV33wRuBDcY9UWf5m5tWqQUJmh2sDJUDYaHXHpump",{"mint":"GugJV33wRuBDcY9UWf5m5tWqQUJmh2sDJUDYaHXHpump","curve":"2BAMRm8iYbWp8YAFkdkGLM23eA3oSZtVfKY3SYpHGTGC","time":1798435388,"quote":"BABANGA4JE7Kkam4nTrALAwAVgsNJUuFJnnkF7S16BZp","slot":486878360,"signature":"5NR8jFCdwNZ5DWDhih3VYAkizemPjPVBdMmCLv5GhtLhVgCXuwxjjbkY7gk9HCW2nopqZEvUbWt11TdEFnHoBciX","initial":"793100000000000"}],["CDBP64PLdCzMTMexbXTS8aCuFZbSBhJRdDZgsGAGpump",{"mint":"CDBP64PLdCzMTMexbXTS8aCuFZbSBhJRdDZgsGAGpump","curve":"GdAibrG2VkvkNTFR6uFunfLaz1kfFm45jYsZ9oXYGAEk","time":1798443848,"quote":"DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF","slot":486917518,"signature":"m6LTQwQ2YHsf6P6qvWbzC4mspi7tpzrn3RW5yDvvAsibbsuhvfBSeatYeMekuRNjmBsmFBq5RsNoyrNSmGoGzNj","initial":"793100000000000"}],["BjwEdX7xLi8s3RJQ9T5ehT78mf1VaHfFuedNPrWLpump",{"mint":"BjwEdX7xLi8s3RJQ9T5ehT78mf1VaHfFuedNPrWLpump","curve":"A8bajFpJRmrMSX53PRE9fHpgm4r2A4G5QPCAxF44dFJR","time":1798455005,"quote":"PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF","slot":486969050,"signature":"2WottHpUeHENDUKqywqzCJc14irbGkNhGg9aFHdAAXmn7U2sSb5LyW9YhLBN6kDyQPZLikrGfANAZrrNQYv7SKHx","initial":"793100000000000"}],["BCNFrEVy36mFkdq6p9Ay9e2XJKoyJG5fF6ekbzycpump",{"mint":"BCNFrEVy36mFkdq6p9Ay9e2XJKoyJG5fF6ekbzycpump","curve":"BgsbnsoYm5S8cHWb3Wc5nPYVjRW6WECsxrjwmHKPQQLh","time":1798456752,"quote":"ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe","slot":486977092,"signature":"3NM8LVjfQv2p6CdGCEniyxxvr1fwAaYFJKBjfhEDzBaGUPEbR7BHvvs8FVhr5FFbZ8wNhiMyyM3yz5z1DiXQhAY7","initial":"793100000000000"}],["G7mGb4RYZPgk66cSfwKauKPDEwwt7rGBVPRcmoUTpump",{"mint":"G7mGb4RYZPgk66cSfwKauKPDEwwt7rGBVPRcmoUTpump","curve":"CkZoBAYJLRCRhVeuywUEdyXRvLhuW3oj67jxEEjZNPgd","time":1798493611,"quote":"So11111111111111111111111111111111111111112","slot":487147297,"signature":"5ntwym9S4zm15pAZSMvkrjJA9uK7m7mzD8BR1JDXCYDGHQssgRFZWsFobPYkeP36jEbjndbEMTyVaFFQyZxyBAwK","initial":"793100000000000"}],["HphnSm4zZKzcER9ZYdrGgPiDSBDkMhPMhbie4Uc8pump",{"mint":"HphnSm4zZKzcER9ZYdrGgPiDSBDkMhPMhbie4Uc8pump","curve":"NeWzsEQ8LmkLddLNFfV4VuhRUKVUy65rrYYN3hRZsDY","time":1798494329,"quote":"DoGEV7LASBkQbibMc5k5vKnTZoMg423GpJ5QtJEGfm7R","slot":487150615,"signature":"swvh5jSGfPY3y2RSf8aEM47LXcxXzWZdKCajFyiY7Xou698fapHpTPtP4mG8TtWdD8yTHapQ7JV31jX5waC1qVe","initial":"793100000000000"}],["DT9C78XuwgQvD5hsVjfoJwKxKuTJcZZdeiZeV1kQpump",{"mint":"DT9C78XuwgQvD5hsVjfoJwKxKuTJcZZdeiZeV1kQpump","curve":"2XW2KmsyKZMpnvxUriTKPGv7nh3EgFYD1Z38QWvXiTg4","time":1798495714,"quote":"CRWVJeR2yEZuDUKYfGuKCHvLz8ywn4LGvovHfy5WiFmi","slot":487157022,"signature":"5UgZEhSLe6mUytwDYdm8EsZqkwiCTwonEvWveCgWrgGX5dE9uTRV15fF68rhLvqv9NJbmxWPeZVnY9LTfBqhog73","initial":"793100000000000"}],["DxfBbcs1VzRg3ZeuQNL7Hp3FVHCKCGJnUKHGKtddpump",{"mint":"DxfBbcs1VzRg3ZeuQNL7Hp3FVHCKCGJnUKHGKtddpump","curve":"8RQo493ZNuYoXP1UPn2v9JdKHVnYEdey9B73nn9bniXx","time":1798499558,"quote":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","slot":487174771,"signature":"4EBSMUoqukNbPkjgb4wazVYVL1gf45tB7At38U2uDMyigBPSv2tcnnyDiZXtJwCeK2runZgHZjMZgw5mrm8EbNqs","initial":"793100000000000"}],["5mcLjFXkquUTP2CQC5GdZ5d1DtR6nHYVJBQTvs19pump",{"mint":"5mcLjFXkquUTP2CQC5GdZ5d1DtR6nHYVJBQTvs19pump","curve":"GpnzYfPaLVXmJZFxPg3fw8J3k32CoiCNMKUHZ4QNYdex","quote":"PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF","time":1798502098,"slot":487186487,"signature":"2kjZJdUgYCUkwbnut1782WDFmLmT8oN1M618VNPiMixC77NGc8wVtsGH1NyjQoQakJUXnvK26eW85YKQBJKHisEf","initial":"793100000000000"}]])
@@ -1055,59 +1009,45 @@ function overview(){
  $('#sheet').innerHTML='<div class="shared wv-treasury-hero"><div class="wv-header-line"><span class="wv-kicker">SHARED TREASURY</span><img src="/treasury-v5/assets/solana.svg" alt="Solana"></div><strong id="sharedSOL"></strong><div id="sharedTime"></div><small id="sharedUsdNote" class="wv-treasury-usd-note"></small><div class="wv-hero-tag"><span aria-hidden="true">◈</span> Wallet balance · separate from profit</div></div>'
  sharedBalance()
  $('#report').innerHTML=`
- <div class="switches" role="group" aria-label="Strategy views"><button type="button" aria-pressed="true" id="realizedCurrent" disabled>Realized P&amp;L</button><button type="button" id="scoreShortcut">Launches &amp; holdings →</button></div>
+ <div class="switches" role="group" aria-label="Strategy views"><button type="button" aria-pressed="true" id="realizedCurrent" disabled>Launch results</button><button type="button" id="scoreShortcut">Launches &amp; holdings →</button></div>
  <div id="range"></div>
- <div class="deck">
- <button class="record ebony" data-side="owner">
- <svg class="etch" aria-hidden="true" viewBox="0 0 300 210" preserveAspectRatio="none">${Array.from({length:36},(_,i)=>'<path d="M-5 '+(12+i*4)+'Q170 '+(260-i*7)+' 310 '+(24+i*5)+'"/>').join('')}</svg>
- <span class="bean" aria-hidden="true"></span>
- <span class="identity">Coffee Trading</span>
- <span class="basis"></span><strong></strong><span class="scope"></span>
- <span class="go"></span></button>
- <button class="record vermilion" data-side="launch">
+ <div class="deck" style="grid-template-columns:1fr;display:grid">
+ <button class="record vermilion" data-side="launch" style="width:100%">
  <svg class="etch" aria-hidden="true" viewBox="0 0 300 210" preserveAspectRatio="none">${Array.from({length:40},(_,i)=>'<ellipse cx="256" cy="48" rx="123" ry="37" transform="rotate('+i*4.5+' 256 48)"/>').join('')}</svg>
  <img class="faceSeal" alt="" src="/mad-logo.png">
- <span class="identity">MAD AI Launches</span>
+ <span class="identity">MAD AI Launch results</span>
  <span class="basis"></span><strong></strong><span class="scope"></span>
  <span class="go"></span></button>
  </div>
  <details class="wv-evidence"><summary>Data coverage &amp; methodology</summary><div id="review"></div></details>
- <div class="illustration">Strategy records • Illustrative design</div>`
+ <div class="illustration">MAD launch evidence • Partial coverage</div>`
  $('#scoreShortcut').onclick=()=>{show('launches');$('nav [data-tab=launches]').focus({preventScroll:true})}
  document.querySelectorAll('.record').forEach(b=>b.onclick=()=>{
-  const target=b.dataset.side==='owner'?'performance':'launches'
+  const target='performance'
   show(target)
   $('nav [data-tab="'+target+'"]').focus({preventScroll:true})
  })
 }
 function strategyPeriod(start,end,label,animate){
- const owner=closedResults(start,end)
  $('#range').textContent=(days===1?'Today UTC':days+' UTC days')+' · '+date(start+1)+' – '+stamp(end)
  const status=scan?(scanOK&&ageOK(scan)&&active()?'Checked':'Stale')+' · '+stamp(scan.checked*1000)+(scan.partial?' · partial':''):ledgerRequest?'Checking…':'Unavailable'
- const values=[[owner?solUsd(owner.net):'Unknown',owner?signedSOL(owner.net)+' · '+tradeScope(owner):tradeScope(owner)],
- ['Pending','Payouts · '+payout(start,end)]]
- document.querySelectorAll('.record').forEach((card,i)=>{
-  const set=(s,v)=>{const e=card.querySelector(s);if(e.textContent!==v)e.textContent=v}
-  set('.basis',label+' · '+(i?'Realized P&L':'SOL P&L · current USD estimate'))
-  set('strong',values[i][0])
-  set('.scope',values[i][1])
-  set('.go',i?'Launches & fees →':'Full comparison →')
-  if(animate){
-   card.classList.remove('turn')
-   void card.offsetWidth
-   card.classList.add('turn')
-  }
- })
- $('#review').textContent=archiveStatus+'\nOwner · reviewed SOL closes only · Baseline through 27 Dec 2026, 13:23 UTC\nRageSeed payout scan · '+status+'\nIncomplete records prevent a ranking. Open trades and transfers are excluded.\n'+usdRateNote()+' · not historical USD P&L.'
+ const card=$('#report .record')
+ if(!card)return
+ const set=(selector,value)=>{const el=card.querySelector(selector);if(el.textContent!==value)el.textContent=value}
+ set('.basis',label+' · Net launch profit')
+ set('strong','Pending')
+ set('.scope','RageSeed payouts · '+payout(start,end))
+ set('.go','Launch results →')
+ if(animate){card.classList.remove('turn');void card.offsetWidth;card.classList.add('turn')}
+ $('#review').textContent=archiveStatus+'\nRageSeed payout scan · '+status+'\nLaunch costs and receipts are incomplete. Wallet balances and unrelated activity are excluded.\n'+usdRateNote()
 }
-
 
 function period(animate=false){
  const end=scanOK&&ageOK(scan)?scan.checked*1000:Date.now(),start=Math.floor(end/86400000)*86400000-(days-1)*86400000-1
  const label={1:'Daily',7:'Weekly',30:'Monthly',365:'Yearly'}[days]
  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
  if(view==='overview')return strategyPeriod(start,end,label,animate)
- if(view==='performance'){comparison(start,end,label);if(animate)restartWalletMotion($('#report'));return}
+ if(view==='performance'){launchResults(start,end,label);if(animate)restartWalletMotion($('#report'));return}
 }
 
  const portfolioCss=`
@@ -1162,7 +1102,7 @@ function period(animate=false){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
  $('#chart').hidden=!['overview','performance'].includes(tab)
  const sheet=$('#sheet')
- sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':tab==='performance'?'Trading vs. launches':'MAD AI · Launch ledger')+'</div>'
+ sheet.innerHTML='<div class="eyebrow">'+(tab==='holdings'?'Solana mainnet · finalized':tab==='performance'?'MAD AI · Launch results':'MAD AI · Launch ledger')+'</div>'
  
  if(tab==='overview')overview()
  if(!$('#chart').hidden){period();restartWalletMotion(sheet);restartWalletMotion($('#report'));return}
@@ -1209,8 +1149,8 @@ function period(animate=false){
  <details><summary style="cursor:pointer;font-weight:bold;padding:10px 0">Reward accounts &amp; scan coverage</summary>
  ${rows([['Unswept holder fees','<span id="unsweptBalance"></span>'],['<a href="https://explorer.solana.com/address/5ATtDeVWWAaxGnffLxR6rxnSzCUy5Q5UmoqM4nx47Etv" target="_blank" rel="noopener">Holder pool ↗</a>','<span id="holderBalance"></span>'],['<a href="https://explorer.solana.com/address/9W6CWNqU2RMdKJmxGY2dck7XZh1sFzGaSsoitRRwgxV3" target="_blank" rel="noopener">Fee vault ↗</a>','<span id="vaultBalance"></span>']])}
  <p>Unswept fees sit on the curve. The vault and holder pool show gross balances including reserves. Funds can move between stages. None of these amounts represents lifetime fees or a payment to MAD.</p>
- <p>Checks run every minute while visible. The scan reviews up to eight successful transactions after #001 among the latest 40 wallet signatures. Only matched Pump distributions from the RageSeed holder pool count. Other inflows remain unclassified.</p>
- <p>The <a href="/treasury-v5/archive.json" target="_blank" rel="noopener">public archive ↗</a> keeps verified launches, matched RageSeed payouts and reviewed daily SOL totals. Recent detections may be temporary until archived. Coverage is partial.</p>
+ <p>Checks run every minute while visible. The scan reviews up to eight successful transactions after #001 among the latest 40 wallet signatures. Only matched Pump distributions from the RageSeed holder pool count. Only verified launch and reward evidence is displayed.</p>
+ <p>The <a href="/treasury-v5/archive.json" target="_blank" rel="noopener">public archive ↗</a> keeps verified launches and matched RageSeed payouts. Recent detections may be temporary until archived. Coverage is partial.</p>
  <div id="discovered"></div>
  </details>
  <details><summary style="cursor:pointer;font-weight:800;padding:12px 0;border-top:1px solid #32254344">Trace the 0.578944838 SOL outflow</summary>
