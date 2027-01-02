@@ -1,7 +1,7 @@
 {
   "version": 1,
   "mode": "refreshed",
-  "capturedAt": "2027-01-02T10:20:46.038Z",
+  "capturedAt": "2027-01-02T10:30:44.448Z",
   "topics": [
     {
       "id": "money",
@@ -249,7 +249,7 @@
       "id": "ftc",
       "label": "FTC",
       "url": "https://www.ftc.gov/feeds/press-release.xml",
-      "fetchedAt": "2027-01-02T10:20:46.038Z",
+      "fetchedAt": "2027-01-02T10:30:44.448Z",
       "examined": 10,
       "included": 5,
       "ok": true
@@ -258,7 +258,7 @@
       "id": "fda",
       "label": "FDA",
       "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml",
-      "fetchedAt": "2027-01-02T10:20:46.038Z",
+      "fetchedAt": "2027-01-02T10:30:44.448Z",
       "examined": 8,
       "included": 6,
       "ok": true
@@ -267,7 +267,7 @@
       "id": "bls",
       "label": "BLS",
       "url": "https://www.bls.gov/feed/bls_latest.rss",
-      "fetchedAt": "2027-01-02T10:20:46.038Z",
+      "fetchedAt": "2027-01-02T10:30:44.448Z",
       "examined": 1,
       "included": 1,
       "ok": true
@@ -276,7 +276,7 @@
       "id": "trends",
       "label": "Google Trends · US",
       "url": "https://trends.google.com/trending/rss?geo=US",
-      "fetchedAt": "2027-01-02T10:20:46.038Z",
+      "fetchedAt": "2027-01-02T10:30:44.448Z",
       "examined": 10,
       "included": 0,
       "ok": true
@@ -285,7 +285,7 @@
       "id": "github",
       "label": "GitHub Status",
       "url": "https://www.githubstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T10:20:46.038Z",
+      "fetchedAt": "2027-01-02T10:30:44.448Z",
       "examined": 12,
       "included": 3,
       "ok": true
@@ -294,9 +294,23 @@
   "scope": "Selected official notices and US search-interest metadata. Counts are included items, not public sentiment, reach or total news attention.",
   "leads": {
     "mode": "unverified",
-    "checkedAt": "2027-01-02T10:20:49.525Z",
+    "checkedAt": "2027-01-02T10:30:50.899Z",
     "examined": 10,
     "items": [
+      {
+        "id": 51158509,
+        "title": "Show HN: Switchboard (get the bang for ur buck with AI subscriptions)",
+        "publishedAt": "2027-01-02T10:26:09.000Z",
+        "discussionUrl": "https://news.ycombinator.com/item?id=51158509",
+        "score": 1
+      },
+      {
+        "id": 51158506,
+        "title": "Why App-Layer Tenant Filters Leak: Enforcing Zero-Bypassrls in PostgreSQL 18",
+        "publishedAt": "2027-01-02T10:25:36.000Z",
+        "discussionUrl": "https://news.ycombinator.com/item?id=51158506",
+        "score": 1
+      },
       {
         "id": 51158415,
         "title": "Chronicle is an open-source, local-first memex",
@@ -305,32 +319,18 @@
         "score": 1
       },
       {
-        "id": 51158409,
-        "title": "Templates for running multiple AI coding agents as a team",
-        "publishedAt": "2027-01-02T10:11:25.000Z",
-        "discussionUrl": "https://news.ycombinator.com/item?id=51158409",
-        "score": 2
-      },
-      {
-        "id": 51158394,
-        "title": "Human alignment is the real danger of AI",
-        "publishedAt": "2027-01-02T10:08:24.000Z",
-        "discussionUrl": "https://news.ycombinator.com/item?id=51158394",
-        "score": 1
-      },
-      {
         "id": 51157653,
         "title": "Maple Mono 8: open-source rounded monospace font with variable weight",
         "publishedAt": "2027-01-02T08:15:53.000Z",
         "discussionUrl": "https://news.ycombinator.com/item?id=51157653",
-        "score": 52
+        "score": 58
       },
       {
         "id": 51147014,
         "title": "Ask HN: What tools are you using to avoid AI lock in?",
         "publishedAt": "2027-01-01T14:12:19.000Z",
         "discussionUrl": "https://news.ycombinator.com/item?id=51147014",
-        "score": 556
+        "score": 558
       }
     ],
     "scope": "HN recent and top-story sample, unverified community leads; no identity, body, comments or public sentiment inference."
