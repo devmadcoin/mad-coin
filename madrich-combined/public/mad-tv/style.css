@@ -58,3 +58,27 @@ body[data-studio3d=ready] .host-art{background:linear-gradient(160deg,#12355346,
 @media(max-width:720px){.monitor .screen-topic{font-size:12px}.tv-frame .source-slate strong{font-size:10px}.edition h1 em{letter-spacing:-.04em}}
 
 .tv-chyron #headline{min-height:0}
+
+
+/* Expand the television and its controls, not the surrounding website. */
+.stage-tools{display:flex;align-items:center;justify-content:end;gap:10px;min-width:0}
+.fullscreen-button{flex:none;display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:8px 11px;min-height:44px;border:1px solid #84b9ee;border-radius:8px;background:#203b64;color:#f2f8ff;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:0;white-space:nowrap}
+.fullscreen-button:hover{background:#315689}.fullscreen-button svg{flex:none}.fullscreen-button .collapse-icon,.fullscreen-button[aria-pressed=true] .expand-icon{display:none}.fullscreen-button[aria-pressed=true] .collapse-icon{display:inline}
+.broadcast[data-fullscreen=true]{width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;margin:0;display:flex;flex-direction:column;background:#080d19;overflow:auto;overscroll-behavior:contain;box-shadow:none}
+.broadcast[data-theater=true]{position:fixed;inset:0;z-index:1000;width:100%;height:100vh;height:100dvh}
+body[data-tv-theater=true]{overflow:hidden}
+.broadcast[data-fullscreen=true] .stage{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:8px 12px 4px;overflow:hidden}
+.broadcast[data-fullscreen=true] .stage-top{flex:none;margin-bottom:6px}
+.broadcast[data-fullscreen=true] .studio-grid{flex:1 0 auto;display:flex;justify-content:center;min-height:0}
+.broadcast[data-fullscreen=true] .screens,.broadcast[data-fullscreen=true] .host-label,.broadcast[data-fullscreen=true] .stage-caption{display:none}
+.broadcast[data-fullscreen=true] .host-art{min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+.broadcast[data-fullscreen=true] .tv-frame{display:flex;flex-direction:column;width:100%;max-width:1800px;border-radius:8px}
+.broadcast[data-fullscreen=true] .studio-art-wrap{flex:none;max-width:none;width:100%;aspect-ratio:auto;height:clamp(180px,calc(100vh - 285px),900px);height:clamp(180px,calc(100dvh - 285px),900px);overflow:hidden}
+.broadcast[data-fullscreen=true] .studio-art-wrap svg{height:100%;width:auto;max-width:100%}
+.broadcast[data-fullscreen=true] .camera-viewfinder{inset:8px 8px auto;height:calc(clamp(180px,calc(100vh - 285px),900px) - 16px);height:calc(clamp(180px,calc(100dvh - 285px),900px) - 16px);aspect-ratio:auto}
+.broadcast[data-fullscreen=true] .source-slate{top:14px;right:14px;bottom:auto}
+.broadcast[data-fullscreen=true] .tv-chyron{position:relative;bottom:auto;left:auto;right:auto;flex:none}
+.broadcast[data-fullscreen=true] .tv-chyron #headline{max-height:none;overflow:visible}
+.broadcast[data-fullscreen=true] .player{flex:none;position:sticky;bottom:0;z-index:10;padding:8px 12px max(8px,env(safe-area-inset-bottom));flex-wrap:wrap;gap:6px;background:#111d34}
+@media(max-width:720px){.stage-tools{gap:5px}.stage-tools .corner-id{display:none}.fullscreen-button{padding:8px;min-height:44px}.broadcast[data-fullscreen=true] .stage{padding:5px 6px 3px}.broadcast[data-fullscreen=true] .stage-top{gap:5px}.broadcast[data-fullscreen=true] .not-live{display:none}.broadcast[data-fullscreen=true] .studio-art-wrap{height:clamp(170px,calc(100vh - 340px),650px);height:clamp(170px,calc(100dvh - 340px),650px)}.broadcast[data-fullscreen=true] .camera-viewfinder{height:calc(clamp(170px,calc(100vh - 340px),650px) - 16px);height:calc(clamp(170px,calc(100dvh - 340px),650px) - 16px)}.broadcast[data-fullscreen=true] .player{padding:5px 6px max(5px,env(safe-area-inset-bottom))}.broadcast[data-fullscreen=true] .player .transport,.broadcast[data-fullscreen=true] .player-right{flex-wrap:wrap}.broadcast[data-fullscreen=true] .player-right .cycle{display:none}.broadcast[data-fullscreen=true] .anchor-voice{display:none}}
+@media(max-height:500px) and (orientation:landscape){.broadcast[data-fullscreen=true] .studio-art-wrap{height:clamp(120px,calc(100dvh - 240px),500px)}.broadcast[data-fullscreen=true] .camera-viewfinder{height:calc(clamp(120px,calc(100dvh - 240px),500px) - 16px)}.broadcast[data-fullscreen=true] .player .cycle,.broadcast[data-fullscreen=true] .anchor-voice{display:none}}

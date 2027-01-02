@@ -199,6 +199,35 @@ if(canSpeak){
  const unlock=ev=>{if(!ev.isTrusted||autoRetryUsed||!voiceOn||!needsGesture||paused||!visible||voiceFault||!selectedVoice()||ev.target?.closest?.('#read,#readSecondary,#pause'))return;autoRetryUsed=true;needsGesture=false;updateVoiceStatus();if(!speechActive)speak();};
  document.addEventListener('click',unlock);document.addEventListener('keydown',unlock);
 }else updateVoiceStatus();
+// Expand only the broadcast section. If native fullscreen is denied/unavailable, use an in-page theatre view.
+const tv=$('broadcast'),fullButton=$('fullscreen'),fullLabel=$('fullscreenLabel');
+let theater=false,fullPending=false;
+const nativeFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const renderFull=()=>{
+ const active=theater||nativeFull()===tv;
+ tv.dataset.fullscreen=String(active);tv.dataset.theater=String(theater);
+ document.body.dataset.tvTheater=String(theater);
+ fullButton.setAttribute('aria-pressed',String(active));
+ fullButton.setAttribute('aria-label',active?'Exit full screen':'Full screen');
+ fullLabel.textContent=active?'Exit full screen':'Full screen';
+};
+const closeTheater=()=>{theater=false;renderFull();};
+const toggleFull=async()=>{
+ if(fullPending)return;fullPending=true;
+ try{
+  if(theater){closeTheater();return;}
+  if(nativeFull()===tv){const leave=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen;if(leave)await leave.call(document);return;}
+  if(nativeFull())return; // Do not displace a different fullscreen element.
+  const enter=tv.requestFullscreen||tv.webkitRequestFullscreen||tv.webkitRequestFullScreen;
+  if(enter)try{await enter.call(tv);return;}catch{/* Native API declined; use the browser viewport. */}
+  theater=true;renderFull();
+ }finally{fullPending=false;renderFull();}
+};
+fullButton.onclick=toggleFull;
+document.addEventListener('fullscreenchange',renderFull);
+document.addEventListener('webkitfullscreenchange',renderFull);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&theater){ev.preventDefault?.();closeTheater();fullButton.focus?.();}});
+renderFull();
 $('refresh').onclick=()=>refresh(true);reduce.addEventListener?.('change',()=>{syncMotion()});
 document.addEventListener('visibilitychange',()=>{visible=!document.hidden;syncMotion();if(visible&&Date.now()-lastAttempt>UPDATE_MS)refresh();else if(visible&&voiceOn&&!paused&&!speechActive&&!needsGesture&&!voiceFault)speak();});
 window.addEventListener('pagehide',stopVoice);setInterval(tick,100);setInterval(()=>{if(visible&&Date.now()-lastAttempt>=UPDATE_MS)refresh()},60000);
