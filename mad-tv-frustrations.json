@@ -1,8 +1,8 @@
 {
   "version": 1,
   "format": "mad-frustration-v1",
-  "mode": "standby",
-  "capturedAt": "2027-01-02T11:25:33.760Z",
+  "mode": "refreshed",
+  "capturedAt": "2027-01-02T11:30:31.098Z",
   "topics": [
     {
       "id": "money",
@@ -53,14 +53,72 @@
       "icon": "!"
     }
   ],
-  "stories": [],
+  "stories": [
+    {
+      "id": "faa-fbee59316435dbcdb474",
+      "topic": "transport",
+      "title": "FAA reports airport-volume flow delays",
+      "source": "FAA NAS Status",
+      "sourceId": "faa",
+      "sourceUrl": "https://nasstatus.faa.gov/",
+      "publishedAt": "2027-01-02T11:30:11.000Z",
+      "kind": "Official travel status snapshot",
+      "fact": "The FAA’s source snapshot lists 3 volume-related flow programs with reported average delay values of 26, 61, 315 minutes. Program averages are not estimates for every passenger; check your airline.",
+      "editorial": "That is not a delay. That is a lifestyle. Check with your airline, though: one program average is not your flight time.",
+      "frustration": {
+        "status": "ongoing",
+        "impact": "official-notice",
+        "updatedAt": "2027-01-02T11:30:11.000Z",
+        "dateBasis": "source-snapshot",
+        "rank": 83
+      }
+    },
+    {
+      "id": "cloudflare-j3evxpmhjttq",
+      "topic": "utilities",
+      "title": "Elevated R2 Latency",
+      "source": "Cloudflare Status",
+      "sourceId": "cloudflare",
+      "sourceUrl": "https://www.cloudflarestatus.com/incidents/j3evxpmhjttq",
+      "publishedAt": "2027-01-01T17:12:57.440Z",
+      "kind": "Official service-status report",
+      "fact": "Cloudflare Status reports that this incident is resolved. This is the provider’s status report, not proof every user's service has recovered. Provider-reported impact: minor.",
+      "editorial": "Glad it is fixed. We do not award the toaster a trophy for finally making toast.",
+      "frustration": {
+        "status": "resolved",
+        "impact": "minor",
+        "updatedAt": "2027-01-02T00:01:28.648Z",
+        "dateBasis": "reported-update",
+        "rank": 46
+      }
+    },
+    {
+      "id": "claude-69zc2j27fhhf",
+      "topic": "money",
+      "title": "Some purchases in the Claude iOS app failed or were delayed",
+      "source": "Claude Status",
+      "sourceId": "claude",
+      "sourceUrl": "https://stspg.io/zl2sv0ql20c3",
+      "publishedAt": "2026-12-31T17:31:41.659Z",
+      "kind": "Official service-status report",
+      "fact": "Claude Status reports that this incident is resolved. This is the provider’s status report, not proof every user's service has recovered. Provider-reported impact: minor.",
+      "editorial": "The checkout button has one job. Taking a coffee break is not on that job description.",
+      "frustration": {
+        "status": "resolved",
+        "impact": "minor",
+        "updatedAt": "2027-01-01T03:19:08.517Z",
+        "dateBasis": "reported-update",
+        "rank": 38
+      }
+    }
+  ],
   "counts": {
-    "money": 0,
+    "money": 1,
     "consumer": 0,
     "technology": 0,
     "prices": 0,
-    "utilities": 0,
-    "transport": 0,
+    "utilities": 1,
+    "transport": 1,
     "subscriptions": 0,
     "daily": 0
   },
@@ -69,47 +127,43 @@
       "id": "faa",
       "label": "FAA NAS Status",
       "url": "https://nasstatus.faa.gov/api/airport-status-information",
-      "fetchedAt": null,
-      "examined": 0,
-      "included": 0,
-      "ok": false,
-      "error": "Source unavailable"
+      "fetchedAt": "2027-01-02T11:30:28.121Z",
+      "examined": 3,
+      "included": 1,
+      "ok": true
     },
     {
       "id": "claude",
       "label": "Claude Status",
       "url": "https://status.claude.com/api/v2/incidents.json",
-      "fetchedAt": null,
-      "examined": 0,
-      "included": 0,
-      "ok": false,
-      "error": "Source unavailable"
+      "fetchedAt": "2027-01-02T11:30:29.177Z",
+      "examined": 20,
+      "included": 1,
+      "ok": true
     },
     {
       "id": "cloudflare",
       "label": "Cloudflare Status",
       "url": "https://www.cloudflarestatus.com/api/v2/incidents.json",
-      "fetchedAt": null,
-      "examined": 0,
-      "included": 0,
-      "ok": false,
-      "error": "Source unavailable"
+      "fetchedAt": "2027-01-02T11:30:28.537Z",
+      "examined": 20,
+      "included": 1,
+      "ok": true
     },
     {
       "id": "discord",
       "label": "Discord Status",
       "url": "https://discordstatus.com/api/v2/incidents.json",
-      "fetchedAt": null,
-      "examined": 0,
+      "fetchedAt": "2027-01-02T11:30:28.171Z",
+      "examined": 20,
       "included": 0,
-      "ok": false,
-      "error": "Source unavailable"
+      "ok": true
     },
     {
       "id": "reddit",
       "label": "Reddit Status",
       "url": "https://www.redditstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T11:25:26.277Z",
+      "fetchedAt": "2027-01-02T11:30:30.821Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -118,41 +172,37 @@
       "id": "github",
       "label": "GitHub Status",
       "url": "https://www.githubstatus.com/api/v2/incidents.json",
-      "fetchedAt": null,
-      "examined": 0,
+      "fetchedAt": "2027-01-02T11:30:29.718Z",
+      "examined": 20,
       "included": 0,
-      "ok": false,
-      "error": "Source unavailable"
+      "ok": true
     },
     {
       "id": "openai",
       "label": "OpenAI Status",
       "url": "https://status.openai.com/history.rss",
-      "fetchedAt": null,
-      "examined": 0,
+      "fetchedAt": "2027-01-02T11:30:30.652Z",
+      "examined": 20,
       "included": 0,
-      "ok": false,
-      "error": "Source unavailable"
+      "ok": true
     },
     {
       "id": "ftc",
       "label": "FTC",
       "url": "https://www.ftc.gov/feeds/press-release.xml",
-      "fetchedAt": null,
-      "examined": 0,
+      "fetchedAt": "2027-01-02T11:30:30.638Z",
+      "examined": 10,
       "included": 0,
-      "ok": false,
-      "error": "Source unavailable"
+      "ok": true
     },
     {
       "id": "cfpb",
       "label": "CFPB",
       "url": "https://www.consumerfinance.gov/about-us/newsroom/feed/",
-      "fetchedAt": null,
-      "examined": 0,
+      "fetchedAt": "2027-01-02T11:30:31.092Z",
+      "examined": 20,
       "included": 0,
-      "ok": false,
-      "error": "Source unavailable"
+      "ok": true
     }
   ],
   "scope": "Selected, verified official-source reports of routine consumer or service disruption; not measured anger, public opinion, social reach, or comprehensive news. Original MAD commentary is separate from source facts."
