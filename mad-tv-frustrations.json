@@ -2,7 +2,7 @@
   "version": 1,
   "format": "mad-frustration-v1",
   "mode": "refreshed",
-  "capturedAt": "2027-01-02T16:26:33.091Z",
+  "capturedAt": "2027-01-02T16:40:31.818Z",
   "topics": [
     {
       "id": "money",
@@ -61,14 +61,14 @@
       "source": "FAA NAS Status",
       "sourceId": "faa",
       "sourceUrl": "https://nasstatus.faa.gov/",
-      "publishedAt": "2027-01-02T16:25:58.000Z",
+      "publishedAt": "2027-01-02T16:39:38.000Z",
       "kind": "Official travel status snapshot",
       "fact": "The FAA’s source snapshot lists 4 airport-volume flow programs with reported average delays of 61, 103, 117, 386 minutes. Program averages are not estimates for every passenger; check your airline.",
-      "editorial": "Come on! A delay is not an invitation to play Guess the Schedule. Give travelers clear updates, not a guessing game. And check your own airline for your flight, because an average is not your arrival time.",
+      "editorial": "Are you kidding me? I want a schedule, not a guessing game. Give travelers clear updates, and please check your own airline because an average is not your arrival time.",
       "frustration": {
         "status": "ongoing",
         "impact": "official-notice",
-        "updatedAt": "2027-01-02T16:25:58.000Z",
+        "updatedAt": "2027-01-02T16:39:38.000Z",
         "dateBasis": "source-snapshot",
         "rank": 83
       }
@@ -83,7 +83,7 @@
       "publishedAt": "2027-01-01T17:12:57.440Z",
       "kind": "Official service-status report",
       "fact": "Cloudflare Status reports that this incident is resolved. This is the provider’s status report, not proof every user's service has recovered. Provider-reported impact: minor.",
-      "editorial": "They report a fix. Great! But can we please stop treating normal speed like a luxury feature? I want cloud storage to be boring, dependable, and out of the way.",
+      "editorial": "They report a fix. Lovely! I want cloud storage to be so dependable that I forget it exists.",
       "frustration": {
         "status": "resolved",
         "impact": "minor",
@@ -108,7 +108,7 @@
       "id": "faa",
       "label": "FAA NAS Status",
       "url": "https://nasstatus.faa.gov/api/airport-status-information",
-      "fetchedAt": "2027-01-02T16:26:32.690Z",
+      "fetchedAt": "2027-01-02T16:40:30.581Z",
       "examined": 4,
       "included": 1,
       "ok": true
@@ -117,7 +117,7 @@
       "id": "claude",
       "label": "Claude Status",
       "url": "https://status.claude.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T16:26:31.517Z",
+      "fetchedAt": "2027-01-02T16:40:30.389Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -126,7 +126,7 @@
       "id": "cloudflare",
       "label": "Cloudflare Status",
       "url": "https://www.cloudflarestatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T16:26:32.658Z",
+      "fetchedAt": "2027-01-02T16:40:31.800Z",
       "examined": 20,
       "included": 1,
       "ok": true
@@ -135,7 +135,7 @@
       "id": "discord",
       "label": "Discord Status",
       "url": "https://discordstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T16:26:33.087Z",
+      "fetchedAt": "2027-01-02T16:40:30.845Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -144,7 +144,7 @@
       "id": "reddit",
       "label": "Reddit Status",
       "url": "https://www.redditstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T16:26:32.958Z",
+      "fetchedAt": "2027-01-02T16:40:30.777Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -153,7 +153,7 @@
       "id": "github",
       "label": "GitHub Status",
       "url": "https://www.githubstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T16:26:32.966Z",
+      "fetchedAt": "2027-01-02T16:40:31.164Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -162,7 +162,7 @@
       "id": "openai",
       "label": "OpenAI Status",
       "url": "https://status.openai.com/history.rss",
-      "fetchedAt": "2027-01-02T16:26:32.714Z",
+      "fetchedAt": "2027-01-02T16:40:30.582Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -171,7 +171,7 @@
       "id": "ftc",
       "label": "FTC",
       "url": "https://www.ftc.gov/feeds/press-release.xml",
-      "fetchedAt": "2027-01-02T16:26:32.808Z",
+      "fetchedAt": "2027-01-02T16:40:30.769Z",
       "examined": 10,
       "included": 0,
       "ok": true
@@ -180,7 +180,7 @@
       "id": "cfpb",
       "label": "CFPB",
       "url": "https://www.consumerfinance.gov/about-us/newsroom/feed/",
-      "fetchedAt": "2027-01-02T16:26:32.648Z",
+      "fetchedAt": "2027-01-02T16:40:30.469Z",
       "examined": 20,
       "included": 0,
       "ok": true
