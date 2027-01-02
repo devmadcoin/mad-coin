@@ -2,7 +2,7 @@
   "version": 1,
   "format": "mad-frustration-v1",
   "mode": "refreshed",
-  "capturedAt": "2027-01-02T13:40:42.716Z",
+  "capturedAt": "2027-01-02T13:50:30.726Z",
   "topics": [
     {
       "id": "money",
@@ -55,20 +55,20 @@
   ],
   "stories": [
     {
-      "id": "faa-d68cf305781b970c547d",
+      "id": "faa-5233769d00d6683c2669",
       "topic": "transport",
       "title": "FAA reports airport-volume flow delays",
       "source": "FAA NAS Status",
       "sourceId": "faa",
       "sourceUrl": "https://nasstatus.faa.gov/",
-      "publishedAt": "2027-01-02T13:40:15.000Z",
+      "publishedAt": "2027-01-02T13:50:13.000Z",
       "kind": "Official travel status snapshot",
-      "fact": "The FAA’s source snapshot lists one airport-volume flow program with a reported average delay of 386 minutes. Program averages are not estimates for every passenger; check your airline.",
+      "fact": "The FAA’s source snapshot lists 2 airport-volume flow programs with reported average delays of 103, 386 minutes. Program averages are not estimates for every passenger; check your airline.",
       "editorial": "Come on! A delay is not an invitation to play Guess the Schedule. Give travelers clear updates, not a guessing game. And check your own airline for your flight, because an average is not your arrival time.",
       "frustration": {
         "status": "ongoing",
         "impact": "official-notice",
-        "updatedAt": "2027-01-02T13:40:15.000Z",
+        "updatedAt": "2027-01-02T13:50:13.000Z",
         "dateBasis": "source-snapshot",
         "rank": 83
       }
@@ -127,8 +127,8 @@
       "id": "faa",
       "label": "FAA NAS Status",
       "url": "https://nasstatus.faa.gov/api/airport-status-information",
-      "fetchedAt": "2027-01-02T13:40:39.994Z",
-      "examined": 1,
+      "fetchedAt": "2027-01-02T13:50:30.474Z",
+      "examined": 2,
       "included": 1,
       "ok": true
     },
@@ -136,7 +136,7 @@
       "id": "claude",
       "label": "Claude Status",
       "url": "https://status.claude.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T13:40:41.094Z",
+      "fetchedAt": "2027-01-02T13:50:30.701Z",
       "examined": 20,
       "included": 1,
       "ok": true
@@ -145,7 +145,7 @@
       "id": "cloudflare",
       "label": "Cloudflare Status",
       "url": "https://www.cloudflarestatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T13:40:40.825Z",
+      "fetchedAt": "2027-01-02T13:50:30.461Z",
       "examined": 20,
       "included": 1,
       "ok": true
@@ -154,7 +154,7 @@
       "id": "discord",
       "label": "Discord Status",
       "url": "https://discordstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T13:40:40.908Z",
+      "fetchedAt": "2027-01-02T13:50:30.518Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -163,7 +163,7 @@
       "id": "reddit",
       "label": "Reddit Status",
       "url": "https://www.redditstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T13:40:40.998Z",
+      "fetchedAt": "2027-01-02T13:50:30.359Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -172,7 +172,7 @@
       "id": "github",
       "label": "GitHub Status",
       "url": "https://www.githubstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T13:40:42.703Z",
+      "fetchedAt": "2027-01-02T13:50:30.477Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -181,7 +181,7 @@
       "id": "openai",
       "label": "OpenAI Status",
       "url": "https://status.openai.com/history.rss",
-      "fetchedAt": "2027-01-02T13:40:40.596Z",
+      "fetchedAt": "2027-01-02T13:50:30.256Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -190,7 +190,7 @@
       "id": "ftc",
       "label": "FTC",
       "url": "https://www.ftc.gov/feeds/press-release.xml",
-      "fetchedAt": "2027-01-02T13:40:40.430Z",
+      "fetchedAt": "2027-01-02T13:50:30.394Z",
       "examined": 10,
       "included": 0,
       "ok": true
@@ -199,7 +199,7 @@
       "id": "cfpb",
       "label": "CFPB",
       "url": "https://www.consumerfinance.gov/about-us/newsroom/feed/",
-      "fetchedAt": "2027-01-02T13:40:40.802Z",
+      "fetchedAt": "2027-01-02T13:50:30.397Z",
       "examined": 20,
       "included": 0,
       "ok": true
