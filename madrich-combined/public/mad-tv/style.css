@@ -171,11 +171,14 @@ body[data-motion=paused] .anime-impact{display:none}
 @media(prefers-reduced-motion:reduce){.anime-impact{display:none}}
 
 /* Editorial action framing: reserve the measured clear space ABOVE the real lower third. */
-.anime-world.is-gesture .anime-host{left:50%!important;bottom:calc(var(--acting-bottom,20%) + clamp(18px,calc(var(--acting-visible,180px) * .10),42px) - 5px)!important;width:min(57%,calc(var(--acting-visible,70vh) * .94))!important;transition:width .22s ease-out,left .22s ease-out,bottom .22s ease-out!important;filter:drop-shadow(0 5px 2px #02070a9e) drop-shadow(0 -2px 10px #ee684e55)}
-.anime-world.is-gesture .anime-foreground{height:clamp(18px,calc(var(--acting-visible,180px) * .10),42px)!important;bottom:var(--acting-bottom,20%)!important;left:8%;right:8%;border-top:2px solid #f2bda8;clip-path:polygon(5% 0,95% 0,100% 20%,100% 100%,0 100%,0 20%)}
-.anime-world.is-gesture .anime-desk-mark{bottom:calc(var(--acting-bottom,20%) + 3px)!important;font-size:clamp(8px,1vw,14px)}
-.anime-world.is-gesture .anime-impact{bottom:calc(var(--acting-bottom,20%) + clamp(18px,calc(var(--acting-visible,180px) * .10),42px))!important;height:12px;left:25%;right:25%}
+.anime-world:is(.is-gesture,.is-standby) .anime-host{left:50%!important;bottom:calc(var(--acting-bottom,20%) + clamp(18px,calc(var(--acting-visible,180px) * .10),42px) - 5px)!important;width:min(57%,calc(var(--acting-visible,70vh) * .94))!important;transition:width .22s ease-out,left .22s ease-out,bottom .22s ease-out!important;filter:drop-shadow(0 5px 2px #02070a9e) drop-shadow(0 -2px 10px #ee684e55)}
+.anime-world:is(.is-gesture,.is-standby) .anime-foreground{height:clamp(18px,calc(var(--acting-visible,180px) * .10),42px)!important;bottom:var(--acting-bottom,20%)!important;left:8%;right:8%;border-top:2px solid #f2bda8;clip-path:polygon(5% 0,95% 0,100% 20%,100% 100%,0 100%,0 20%)}
+.anime-world:is(.is-gesture,.is-standby) .anime-desk-mark{bottom:calc(var(--acting-bottom,20%) + 3px)!important;font-size:clamp(8px,1vw,14px)}
+.anime-world:is(.is-gesture,.is-standby) .anime-impact{bottom:calc(var(--acting-bottom,20%) + clamp(18px,calc(var(--acting-visible,180px) * .10),42px))!important;height:12px;left:25%;right:25%}
 .anime-world.is-gesture.is-impact .anime-impact{background:radial-gradient(ellipse at 22% 55%,#ffe3a599 0%,transparent 28%),radial-gradient(ellipse at 78% 55%,#ffe3a599 0%,transparent 28%);box-shadow:0 -3px 16px #ffad68ac}
-.anime-world.is-gesture .anime-sign{opacity:.26}
-.anime-world.is-gesture .anime-side-label{opacity:.28}
-@media(max-width:720px){.anime-world.is-gesture .anime-host{width:min(64%,calc(var(--acting-visible,180px) * .92))!important}}
+.anime-world:is(.is-gesture,.is-standby) .anime-sign{opacity:.26}
+.anime-world:is(.is-gesture,.is-standby) .anime-side-label{opacity:.28}
+@media(max-width:720px){.anime-world:is(.is-gesture,.is-standby) .anime-host{width:min(64%,calc(var(--acting-visible,180px) * .92))!important}}
+
+/* Quiet standby is a real editorial state, never inferred from silent sound. */
+.anime-world.is-standby .anime-host{transition:none!important;filter:drop-shadow(0 5px 2px #02070a80) drop-shadow(0 -2px 9px #86dae35e)}.anime-world.is-standby .anime-reaction-lines{opacity:0!important}.anime-world.is-standby .anime-impact{display:none!important}
