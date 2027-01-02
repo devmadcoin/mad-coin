@@ -182,3 +182,61 @@ body[data-motion=paused] .anime-impact{display:none}
 
 /* Quiet standby is a real editorial state, never inferred from silent sound. */
 .anime-world.is-standby .anime-host{transition:none!important;filter:drop-shadow(0 5px 2px #02070a80) drop-shadow(0 -2px 9px #86dae35e)}.anime-world.is-standby .anime-reaction-lines{opacity:0!important}.anime-world.is-standby .anime-impact{display:none!important}
+
+/* TV-first public presentation. Hidden DOM remains for the verified newsroom app and storybook.
+   This is a presentation boundary only: public source data remains public, not access-controlled. */
+[data-mad-backstage]{display:none!important}
+main#studio{max-width:1280px;padding:13px 18px 22px}
+.masthead{padding:8px max(16px,calc((100% - 1244px)/2));min-height:48px}
+.masthead .brand{margin:0;min-height:34px}
+.broadcast:not([data-fullscreen=true]){margin:0}
+.broadcast:not([data-fullscreen=true]) .stage{min-height:0!important;padding:8px 10px 7px!important}
+.broadcast:not([data-fullscreen=true]) .stage-top{padding:0 2px;gap:8px}
+.broadcast:not([data-fullscreen=true]) .studio-grid,.broadcast[data-fullscreen=true] .studio-grid{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+.broadcast .host-art{width:100%!important;min-height:0!important;grid-row:auto!important}
+.broadcast .tv-frame{width:100%!important;max-width:none!important;margin:0 auto}
+.broadcast .studio-art-wrap.has-anime{max-width:none!important}
+.broadcast:not([data-fullscreen=true]) .stage-top .corner-id{display:none!important}
+.broadcast .tv-chyron{min-height:0}
+.broadcast .tv-chyron .caption-rail{padding:8px 11px!important;min-height:38px;align-items:center}
+.broadcast .tv-chyron .caption-tag{flex:0 0 auto}
+.broadcast .tv-chyron .lower-third{border-top:2px solid #e63e53!important}
+.broadcast .tv-chyron #headline{font-size:clamp(15px,1.6vw,20px)!important;line-height:1.2!important;padding:6px 10px!important;max-height:2.8em;overflow:auto;font-weight:850!important}
+.broadcast .player{padding:7px 10px!important;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.broadcast .transport,.broadcast .player-right{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.broadcast .player button{min-height:44px;padding:7px 12px}
+.broadcast:not([data-fullscreen=true]) .player .player-sound{display:none!important}.broadcast[data-fullscreen=true] .player .player-sound{display:inline-flex!important;align-items:center;min-height:44px;white-space:nowrap}.masthead .sound-button{min-height:44px!important;padding:6px 12px!important;font-size:12px;font-weight:850}
+.broadcast .tv-frame .source-slate{padding:5px 8px 23px!important;pointer-events:none;max-width:40%}
+.broadcast .tv-frame .source-slate span{display:none!important}
+.broadcast .tv-frame .source-slate strong{font-size:11px!important;line-height:1.2;margin:0 0 2px!important}
+.broadcast .tv-frame .source-slate small{font-size:9px!important;line-height:1.24;overflow-wrap:anywhere;display:block}
+.broadcast .tv-frame .source-slate #sourceLink{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:flex-end;text-decoration:none;padding:4px 7px;color:#a4e6f2;font-size:10px;font-weight:850;line-height:1.2;pointer-events:auto;min-height:44px;border-radius:7px}
+.broadcast .tv-frame .source-slate #sourceLink::after{content:" ↗";padding-left:4px}
+.broadcast .tv-frame .source-slate #sourceLink:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.broadcast .tv-frame .source-slate #sourceLink:hover{color:#fff;text-decoration:underline}
+.broadcast .tv-frame .source-slate #sourceLink:not([href^="https://"]){display:none!important}
+.broadcast:not([data-editorial-state="onair"]) .tv-frame .source-slate{visibility:hidden!important;opacity:0!important}
+.contract-strip{margin:12px 0 0!important;gap:9px!important;padding:10px 12px!important}
+.contract-strip .contract-info{flex:0 1 auto}
+.contract-strip .contract-actions{display:flex;width:auto;gap:8px;flex-wrap:wrap}
+.contract-strip .contract-actions button,.contract-strip .contract-actions a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.contract-strip code{flex:1 1 270px;min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+ main#studio{padding:8px 8px 14px}
+ .masthead{padding:5px 11px;min-height:44px}.masthead .sound-button{font-size:11px!important;padding:5px 8px!important}
+ .broadcast:not([data-fullscreen=true]) .stage{padding:4px 5px 5px!important}
+ .broadcast:not([data-fullscreen=true]) .stage-top{padding:2px 4px;gap:4px}
+ .broadcast .tv-chyron .caption-rail{padding:6px 7px!important;min-height:32px}
+ .broadcast .tv-chyron #captionText{font-size:15px!important;line-height:1.3}.broadcast .tv-chyron #headline{font-size:14px!important;line-height:1.2!important;padding:5px 7px!important;max-height:3.6em}
+ .broadcast .player{padding:5px 6px!important;gap:4px}
+ .broadcast .transport,.broadcast .player-right{gap:4px}
+ .broadcast .player button{padding:5px 7px;min-height:44px;font-size:11px}
+ .broadcast .tv-frame .source-slate{padding:3px 5px 20px!important;max-width:43%}
+ .broadcast .tv-frame .source-slate strong{font-size:9px!important}
+ .broadcast .tv-frame .source-slate small{font-size:8px!important}
+ .broadcast .tv-frame .source-slate #sourceLink{font-size:8px;line-height:1.2;padding:3px 5px}
+ .contract-strip{margin:9px 0 0!important;gap:6px!important;padding:8px!important}
+ .contract-strip .contract-info{flex:1 1 100%}
+ .contract-strip code{flex:1 1 100%;font-size:11px}
+ .contract-strip .contract-actions{width:100%;justify-content:space-between}
+}
