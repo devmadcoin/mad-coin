@@ -2,7 +2,7 @@
   "version": 1,
   "format": "mad-frustration-v1",
   "mode": "refreshed",
-  "capturedAt": "2027-01-02T14:25:32.100Z",
+  "capturedAt": "2027-01-02T14:40:31.990Z",
   "topics": [
     {
       "id": "money",
@@ -61,14 +61,14 @@
       "source": "FAA NAS Status",
       "sourceId": "faa",
       "sourceUrl": "https://nasstatus.faa.gov/",
-      "publishedAt": "2027-01-02T14:24:52.000Z",
+      "publishedAt": "2027-01-02T14:40:23.000Z",
       "kind": "Official travel status snapshot",
       "fact": "The FAA’s source snapshot lists 3 airport-volume flow programs with reported average delays of 103, 117, 386 minutes. Program averages are not estimates for every passenger; check your airline.",
       "editorial": "Come on! A delay is not an invitation to play Guess the Schedule. Give travelers clear updates, not a guessing game. And check your own airline for your flight, because an average is not your arrival time.",
       "frustration": {
         "status": "ongoing",
         "impact": "official-notice",
-        "updatedAt": "2027-01-02T14:24:52.000Z",
+        "updatedAt": "2027-01-02T14:40:23.000Z",
         "dateBasis": "source-snapshot",
         "rank": 83
       }
@@ -127,7 +127,7 @@
       "id": "faa",
       "label": "FAA NAS Status",
       "url": "https://nasstatus.faa.gov/api/airport-status-information",
-      "fetchedAt": "2027-01-02T14:25:30.040Z",
+      "fetchedAt": "2027-01-02T14:40:30.184Z",
       "examined": 3,
       "included": 1,
       "ok": true
@@ -136,7 +136,7 @@
       "id": "claude",
       "label": "Claude Status",
       "url": "https://status.claude.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T14:25:29.815Z",
+      "fetchedAt": "2027-01-02T14:40:31.979Z",
       "examined": 20,
       "included": 1,
       "ok": true
@@ -145,7 +145,7 @@
       "id": "cloudflare",
       "label": "Cloudflare Status",
       "url": "https://www.cloudflarestatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T14:25:30.474Z",
+      "fetchedAt": "2027-01-02T14:40:29.603Z",
       "examined": 20,
       "included": 1,
       "ok": true
@@ -154,7 +154,7 @@
       "id": "discord",
       "label": "Discord Status",
       "url": "https://discordstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T14:25:30.347Z",
+      "fetchedAt": "2027-01-02T14:40:30.698Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -163,7 +163,7 @@
       "id": "reddit",
       "label": "Reddit Status",
       "url": "https://www.redditstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T14:25:31.246Z",
+      "fetchedAt": "2027-01-02T14:40:30.829Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -172,7 +172,7 @@
       "id": "github",
       "label": "GitHub Status",
       "url": "https://www.githubstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T14:25:31.034Z",
+      "fetchedAt": "2027-01-02T14:40:31.252Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -181,7 +181,7 @@
       "id": "openai",
       "label": "OpenAI Status",
       "url": "https://status.openai.com/history.rss",
-      "fetchedAt": "2027-01-02T14:25:32.091Z",
+      "fetchedAt": "2027-01-02T14:40:30.555Z",
       "examined": 20,
       "included": 0,
       "ok": true
@@ -190,7 +190,7 @@
       "id": "ftc",
       "label": "FTC",
       "url": "https://www.ftc.gov/feeds/press-release.xml",
-      "fetchedAt": "2027-01-02T14:25:30.834Z",
+      "fetchedAt": "2027-01-02T14:40:30.498Z",
       "examined": 10,
       "included": 0,
       "ok": true
@@ -199,7 +199,7 @@
       "id": "cfpb",
       "label": "CFPB",
       "url": "https://www.consumerfinance.gov/about-us/newsroom/feed/",
-      "fetchedAt": "2027-01-02T14:25:30.394Z",
+      "fetchedAt": "2027-01-02T14:40:30.418Z",
       "examined": 20,
       "included": 0,
       "ok": true
