@@ -173,7 +173,7 @@ function speak(){const s=current();if(!canSpeak||!voiceOn||!s||needsGesture||voi
 }
 function initNeural(){
  if(!canSpeak)return;
- neuralBridge=new NarrationBridge({profile:STEVEN_PROFILE,currentStory:current,scriptCues,caption:c=>{speechHasStarted=true;speechStarted=performance.now();document.body.dataset.speaking='true';camera(c.mode,c.label,c.text,c.tag);updateVoiceStatus();},finished:finishNeural,state:state=>{
+ neuralBridge=new NarrationBridge({profile:STEVEN_PROFILE,currentStory:current,scriptCues,caption:c=>{speechHasStarted=true;speechStarted=performance.now();document.body.dataset.speaking='true';camera(c.mode,c.label,c.text,c.tag);try{document.dispatchEvent(new CustomEvent('mad-tv-verified-audio',{detail:neuralBridge?.player?.media}));}catch{}updateVoiceStatus();},finished:finishNeural,state:state=>{
   neuralStatus=state;
   if(state==='starting'){setSpeaking(true);speechHasStarted=false;}
   else if(state==='playing')speechActive=true;
@@ -262,4 +262,4 @@ $('prev').disabled=true;$('next').disabled=true;$('replay').disabled=true;drawTo
 initNeural();refresh();
 })();
 
-import('/mad-tv/director3d.js').catch(()=>{document.body.dataset.studio3d='unavailable';});
+import('/mad-tv/anime/director2d.mjs').catch(()=>{document.body.dataset.studio2d='unavailable';});
