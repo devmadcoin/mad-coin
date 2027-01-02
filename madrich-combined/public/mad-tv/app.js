@@ -173,7 +173,7 @@ function speak(){const s=current();if(!canSpeak||!voiceOn||!s||needsGesture||voi
 }
 function initNeural(){
  if(!canSpeak)return;
- neuralBridge=new NarrationBridge({profile:STEVEN_PROFILE,currentStory:current,scriptCues,caption:c=>{speechHasStarted=true;speechStarted=performance.now();document.body.dataset.speaking='true';camera(c.mode,c.label,c.text,c.tag);try{document.dispatchEvent(new CustomEvent('mad-tv-verified-audio',{detail:neuralBridge?.player?.media}));}catch{}updateVoiceStatus();},finished:finishNeural,state:state=>{
+ neuralBridge=new NarrationBridge({profile:STEVEN_PROFILE,currentStory:current,scriptCues,caption:c=>{speechHasStarted=true;speechStarted=performance.now();document.body.dataset.speaking='true';camera(c.mode,c.label,c.text,c.tag);try{const p=neuralBridge?.player,m=p?.media,i=p?.urls?.indexOf(m?.currentSrc||m?.src),cue=p?.prepared?.plan?.cues?.[i],clip=p?.prepared?.clips?.[i];document.dispatchEvent(new CustomEvent('mad-tv-verified-audio',{detail:{media:m,key:cue?.key,sha256:clip?.sha256}}));}catch{}updateVoiceStatus();},finished:finishNeural,state:state=>{
   neuralStatus=state;
   if(state==='starting'){setSpeaking(true);speechHasStarted=false;}
   else if(state==='playing')speechActive=true;

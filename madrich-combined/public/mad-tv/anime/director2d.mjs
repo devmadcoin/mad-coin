@@ -1,4 +1,5 @@
 import {visualFrame} from './visual-audio.mjs';
+import {MOUTH_SHAPES} from './viseme.mjs';
 // Original 2D MAD anime illustration, derived from owner's supplied visual references.
 // All set graphics are decorative. Actual news and audio remain in app.js and neural modules.
 const mount=document.getElementById('studioArt'),broadcast=document.getElementById('broadcast'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,9 +30,9 @@ scene.innerHTML=`<div class="anime-backdrop"><svg xmlns="http://www.w3.org/2000/
  <g clip-path="url(#madLeftEye)"><path id="madLidLeft" fill="url(#madLid)" stroke="#12080d" stroke-width="7" stroke-linejoin="round"/></g>
  <g clip-path="url(#madRightEye)"><path id="madLidRight" fill="url(#madLid)" stroke="#12080d" stroke-width="7" stroke-linejoin="round"/></g>
 </g>
-</svg><svg class="anime-mouth" viewBox="0 0 1309 1201" preserveAspectRatio="xMidYMid meet"><g id="animeMouth" opacity="0"><path id="animeJaw" d="M576 500Q650 457 729 500Q650 528 576 500Z" fill="#260811" stroke="#100910" stroke-width="8" stroke-linejoin="round"/><path id="animeTeeth" d="M590 496Q651 469 715 496Q650 509 590 496Z" fill="#fff3e4" stroke="#160911" stroke-width="3"/><path id="animeTongue" d="M620 518Q650 509 680 518Q650 527 620 518Z" fill="#a9373c"/></g></svg></div><div class="anime-foreground"></div><div class="anime-impact" aria-hidden="true"></div><div class="anime-desk-mark">MAD<span>TV</span></div>`;
+</svg><svg class="anime-mouth" viewBox="0 0 1309 1201" preserveAspectRatio="xMidYMid meet"><g id="animeMouth" opacity="0"><path id="animeMouthSkin" d="M565 470Q650 460 740 470V515H565Z" fill="#fd2b22" stroke="none" opacity="0"/><path id="animeJaw" d="M576 500Q650 457 729 500Q650 528 576 500Z" fill="#260811" stroke="#100910" stroke-width="8" stroke-linejoin="round"/><path id="animeTeeth" d="M590 496Q651 469 715 496Q650 509 590 496Z" fill="#fff3e4" stroke="#160911" stroke-width="3"/><path id="animeTongue" d="M620 518Q650 509 680 518Q650 527 620 518Z" fill="#a9373c"/></g></svg></div><div class="anime-foreground"></div><div class="anime-impact" aria-hidden="true"></div><div class="anime-desk-mark">MAD<span>TV</span></div>`;
 mount.classList.add('has-anime');mount.append(scene);
-const img=scene.querySelector('img'),host=scene.querySelector('.anime-host'),mouth=scene.querySelector('#animeMouth'),jaw=scene.querySelector('#animeJaw'),teeth=scene.querySelector('#animeTeeth'),tongue=scene.querySelector('#animeTongue');
+const img=scene.querySelector('img'),host=scene.querySelector('.anime-host'),mouth=scene.querySelector('#animeMouth'),jaw=scene.querySelector('#animeJaw'),teeth=scene.querySelector('#animeTeeth'),tongue=scene.querySelector('#animeTongue'),mouthSkin=scene.querySelector('#animeMouthSkin');
 function ready(){scene.classList.add('is-ready');document.body.dataset.studio2d='ready'}
 function fail(){scene.remove();mount.classList.remove('has-anime');document.body.dataset.studio2d='unavailable'}
 if(img.complete){if(img.naturalWidth)ready();else fail()}else{img.addEventListener('load',ready,{once:true});img.addEventListener('error',fail,{once:true})}
@@ -87,7 +88,15 @@ let last=0,opened=0,lean=0,shift=0;function frame(now){requestAnimationFrame(fra
  if(paused||still){opened=0;lean=0;shift=0;}else{opened+=(energy-opened)*.68;const targetLean=angry?-.8-.9*energy:.25*Math.sin(now/1100);lean+=(targetLean-lean)*.18;shift+=((speaking&&v.available?-1.6*energy:1.1*Math.sin(now/1500))-shift)*.18;}
  pose(now,angry&&captionTag?.textContent==='MAD TAKE',speaking&&v.available,energy,paused||still);
  host.style.setProperty('--shift',shift.toFixed(2)+'px');host.style.setProperty('--lean',lean.toFixed(2)+'deg');
- if(opened<.13||!speaking||still||paused){mouth.setAttribute('opacity','0');return;}mouth.setAttribute('opacity','1');const low=503+opened*43,inner=499+opened*9;
+ if(!speaking||still||paused||!v.available){mouth.setAttribute('opacity','0');return;}
+ if(v.viseme&&MOUTH_SHAPES[v.viseme]){
+  if(v.viseme==='X'){mouth.setAttribute('opacity','0');return;}
+  const shape=MOUTH_SHAPES[v.viseme];mouth.setAttribute('opacity','1');mouthSkin.setAttribute('opacity','1');
+  jaw.setAttribute('d',shape.jaw);teeth.setAttribute('d',shape.teeth);tongue.setAttribute('d',shape.tongue);
+  teeth.setAttribute('opacity',shape.teeth?'1':'0');tongue.setAttribute('opacity',shape.tongue?'1':'0');return;
+ }
+ mouthSkin.setAttribute('opacity','0');teeth.setAttribute('opacity','1');
+ if(opened<.13){mouth.setAttribute('opacity','0');return;}mouth.setAttribute('opacity','1');const low=503+opened*43,inner=499+opened*9;
  jaw.setAttribute('d','M576 500Q650 457 729 500Q650 '+low.toFixed(1)+' 576 500Z');teeth.setAttribute('d','M590 496Q651 469 715 496Q650 '+inner.toFixed(1)+' 590 496Z');tongue.setAttribute('d','M620 '+(low-12).toFixed(1)+'Q650 '+(low-18).toFixed(1)+' 680 '+(low-12).toFixed(1)+'Q650 '+(low-6).toFixed(1)+' 620 '+(low-12).toFixed(1)+'Z');
  tongue.setAttribute('opacity',opened>.45?'1':'0');
 }requestAnimationFrame(frame);
