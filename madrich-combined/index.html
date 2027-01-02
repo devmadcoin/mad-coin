@@ -124,7 +124,7 @@ html[data-decorative-motion=paused] #cartelPaper .ct-sweep,html[data-decorative-
 <g opacity=".32" fill="none" stroke="#d9ecff" stroke-width="1.5"><path d="M670 695H506l-47-38H219M1339 722l-43 37H1175M1280 85h65l40 46"/><circle cx="459" cy="657" r="4"/><circle cx="1296" cy="759" r="4"/></g>
 <g class="mc-sky-stars" fill="#e9f9ff"><circle cx="811" cy="114" r="2"/><circle cx="1111" cy="102" r="2.5"/><circle cx="1234" cy="344" r="2"/><circle cx="1364" cy="447" r="2.8"/><path d="M1247 94v18m-9-9h18M777 371v11m-5.5-5.5h11" stroke="#f7ecbd" stroke-width="1.7" stroke-linecap="round"/></g>
 </svg></div>
-<div class="studio-intro"><div class="mc-eyebrow"><span></span>MAD RICH CLUB / OPEN STUDIO</div><h1 id="experiment-title">AI makes tokens<span>.</span><svg class="sr" aria-hidden="true" viewBox="0 0 1000 340"><path fill="currentColor" fill-rule="evenodd" d="M0 340V0H138L179 146 220 0H356V340H256V149L207 340H148L99 149V340ZM363 340L452 0H600L688 340H569L559 284H490L480 340ZM501 208H548L525 76ZM694 0H842Q1000 0 1000 170T842 340H694ZM808 90V250H827Q885 250 885 170T827 90Z"/></svg></h1><p>We research ideas, create tokens and publish their proof. Humans approve transactions.</p></div>
+<div class="studio-intro"><div class="mc-eyebrow"><span></span>MAD RICH CLUB / OPEN STUDIO <small class="mc-preview-label">PREVIEW</small></div><h1 id="experiment-title">AI makes tokens<span>.</span><svg class="sr" aria-hidden="true" viewBox="0 0 1000 340"><path fill="currentColor" fill-rule="evenodd" d="M0 340V0H138L179 146 220 0H356V340H256V149L207 340H148L99 149V340ZM363 340L452 0H600L688 340H569L559 284H490L480 340ZM501 208H548L525 76ZM694 0H842Q1000 0 1000 170T842 340H694ZM808 90V250H827Q885 250 885 170T827 90Z"/></svg></h1><p>We research ideas, create tokens and publish their proof. Humans approve transactions.</p></div>
 <figure class="studio-art studio-art-coin" aria-label="Interactive three-dimensional MAD coin"><div class="studio-orbit" aria-hidden="true"></div><div id="studio" aria-label="Interactive MAD coin"><div id="stage" role="button" tabindex="0" aria-label="MAD coin. Drag or use left and right arrows to turn. Tap or press Enter to flip."><span id="poster"><img src="/mad-logo.png" alt="MAD" style="width:100%;height:100%;object-fit:contain"></span></div>
 <div class="play"><small id="tip">DRAG TO TURN　•　TAP TO FLIP</small><div><button id="spin" type="button" title="Reveal the coin’s illustrated inner layers">Layers</button><button id="jump" type="button">↻ Flip</button></div></div>
 </div></figure>
@@ -1147,6 +1147,7 @@ body[data-mad-cobalt-preview]{--paper:#ecf4ff;--cream:#f9fcff;--ink:#142643;--bl
 @keyframes mcDeck{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}@keyframes mcStar{0%,100%{opacity:.66}50%{opacity:1}}@keyframes mcTrail{0%,100%{opacity:.39}50%{opacity:.82}}
 [data-mad-cobalt-preview] .studio-intro{justify-self:start;align-self:end;text-align:left;max-width:550px}
 [data-mad-cobalt-preview] .mc-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;margin-bottom:15px;background:#173a9845;border:1px solid #d5eeff88;border-radius:7px;font:750 10px/1.2 system-ui;letter-spacing:.18em;color:#eaf7ff}
+[data-mad-cobalt-preview] .mc-preview-label{padding:3px 5px;border-radius:4px;background:#eff8ff;color:#2651a2;font:850 8px/1 system-ui;letter-spacing:.06em}
 [data-mad-cobalt-preview] .mc-eyebrow>span{display:block;width:8px;height:8px;border-radius:50%;background:#ff888e;box-shadow:0 0 13px #fff0f1}
 [data-mad-cobalt-preview] .studio-intro h1{font-size:clamp(55px,6.1vw,95px);line-height:.9;letter-spacing:-.085em;text-shadow:0 6px 1px #12359221;text-wrap:balance}
 [data-mad-cobalt-preview] .studio-intro h1 span{color:#ff9297}
@@ -1174,6 +1175,8 @@ body[data-mad-cobalt-preview]{--paper:#ecf4ff;--cream:#f9fcff;--ink:#142643;--bl
 [data-mad-cobalt-preview] .action-tile small{font-size:11px;font-weight:700}
 [data-mad-cobalt-preview] .tile-coins #goalLaunchCount{position:static;background:none;max-width:none;color:#365d91;padding:0;font:700 11px/1.2 system-ui}
 [data-mad-cobalt-preview] .tile-wallet .action-tile{background:linear-gradient(145deg,#1d3166,#142451)}
+[data-mad-cobalt-preview] .tile-wallet .action-tile .tile-word{color:#f6faff!important}
+[data-mad-cobalt-preview] .tile-wallet .action-tile small{color:#d9eaff!important}
 [data-mad-cobalt-preview] .studio-actions .action-tile:hover{box-shadow:0 8px 0 #183b9d6a,0 19px 30px #133b8e3b}
 [data-mad-cobalt-preview] .mc-chapter-kicker{display:flex;align-items:center;gap:9px;font:850 10px/1.4 system-ui;letter-spacing:.16em;color:#31558b;margin:0 0 9px;text-transform:uppercase}
 [data-mad-cobalt-preview] .mc-chapter-kicker span{display:grid;place-items:center;width:28px;height:28px;border:1px solid #93afdd;border-radius:7px;background:#edf6ff;color:#2659ad;font:900 13px/1 ui-monospace,monospace;letter-spacing:0}
