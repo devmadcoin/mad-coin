@@ -18,23 +18,58 @@ scene.innerHTML=`<div class="anime-backdrop"><svg xmlns="http://www.w3.org/2000/
  <linearGradient id="madBrowSkin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#681113"/><stop offset="1" stop-color="#751015"/></linearGradient>
 </defs>
 <g id="madArmRig" opacity="0"><path d="M135 930Q277 965 348 1061L563 1081V1196H214Q142 1138 135 930Z M1174 930Q1032 965 961 1061L746 1081V1196H1095Q1167 1138 1174 930Z" fill="#25232e" stroke="#17151d" stroke-width="7"/>
- <image href="/mad-tv/anime/mad-anchor.png" width="1309" height="1201" clip-path="url(#madTorso)"/>
+ <g id="madPetTorsoFill" opacity="0"><path d="M730 1016Q802 1020 857 1008L934 1016Q1014 1046 1085 1090V1201H730Z" fill="#201e29"/><path d="M748 1129 850 1044 898 1058 805 1179 792 1201H748Z" fill="#302d39"/><path d="M801 1185Q839 1129 882 1080L916 1098" fill="none" stroke="#25222d" stroke-width="6"/></g><image href="/mad-tv/anime/mad-anchor.png" width="1309" height="1201" clip-path="url(#madTorso)"/>
  <g id="madArmLeft"><image href="/mad-tv/anime/mad-anchor.png" width="1309" height="1201" clip-path="url(#madForeLeft)"/></g>
- <g id="madArmRight"><image href="/mad-tv/anime/mad-anchor.png" width="1309" height="1201" clip-path="url(#madForeRight)"/></g><g id="madStandbyCat" opacity="0" transform="translate(100 -39)" stroke="#0a080e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
- <g id="madCatTail" transform="rotate(0 1105 1158)"><path d="M1088 1155Q1166 1165 1178 1112Q1186 1083 1161 1086" fill="none" stroke="#09080d" stroke-width="36"/><path d="M1088 1155Q1166 1165 1178 1112Q1186 1083 1161 1086" fill="none" stroke="#494551" stroke-width="23"/></g>
- <path d="M935 1156Q932 1085 982 1074Q1045 1021 1092 1082Q1128 1114 1118 1169Q1084 1190 981 1187Q940 1182 935 1156Z" fill="#393743"/>
- <path d="M976 1101Q1011 1080 1034 1089Q989 1120 1001 1163L966 1173Q946 1133 976 1101Z" fill="#53505e" stroke="none"/>
- <path d="M1020 1185Q1008 1153 1037 1152Q1060 1156 1062 1186M1078 1186Q1071 1154 1092 1158" fill="#4c4854"/>
- <g id="madCatHead">
-  <path d="M865 1059 858 1003 909 1027Q944 1016 974 1035L1016 1008 1004 1074Q1021 1111 982 1135Q945 1150 900 1133Q860 1118 865 1059Z" fill="#46424e"/>
-  <path d="M872 1019 882 1056 902 1043Z M1001 1026 977 1044 995 1059Z" fill="#a06276" stroke="none"/>
-  <path d="M871 1086Q896 1129 936 1136Q901 1120 899 1091Z" fill="#5a5564" stroke="none"/>
-  <g id="madCatEyes" fill="#f9ce80" stroke-width="5"><path d="M886 1083Q905 1070 923 1083Q906 1098 886 1083Z"/><path d="M949 1083Q968 1069 988 1082Q969 1097 949 1083Z"/><path d="M906 1079v9M969 1078v9" stroke="#0b090e" stroke-width="5"/></g>
-  <g id="madCatClosed" opacity="0" fill="none" stroke-width="5"><path d="M888 1085Q905 1095 921 1085M950 1085Q969 1095 986 1084"/></g>
-  <path d="M929 1098 943 1098 936 1105Z" fill="#e8a8aa" stroke-width="4"/>
-  <path d="M936 1105q-6 9-14 4m14-4q6 9 14 4M876 1100l-16-3m17 13-18 3m125-13 16-5m-18 14 17 3" fill="none" stroke-width="3"/>
-  <path d="M900 1137Q941 1151 981 1137" stroke="#ed4a4b" stroke-width="11" fill="none"/><circle cx="944" cy="1145" r="5" fill="#ffd489" stroke-width="2"/>
+ <g id="madArmRight"><image href="/mad-tv/anime/mad-anchor.png" width="1309" height="1201" clip-path="url(#madForeRight)"/></g><g id="madPetSleeve" opacity="0" stroke="#100e17" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+ <path id="madPetSleeveMain" d="M1150 977Q1140 930 1170 833L1216 827Q1248 897 1268 957L1253 1052Q1198 1051 1150 977Z" fill="#2c2a35"/>
+ <path id="madPetSleeveShade" d="M1161 952Q1160 898 1185 840L1205 840Q1184 900 1200 1012L1156 984Z" fill="#46434e" stroke="none"/>
+ <path id="madPetCuff" d="M1164 817 1215 814 1224 835Q1190 850 1164 839Z" fill="#f1ecf7"/>
+</g>
+<g id="madStandbyCat" opacity="0" stroke="#111019" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+ <!-- An original tuxedo-cat drawing; white chest, front paws and tall black ears. -->
+ <g id="madCatTail" transform="rotate(0 1215 1145)">
+  <path d="M1216 1150Q1270 1190 1287 1140Q1292 1117 1270 1108Q1249 1104 1250 1080" fill="none" stroke="#100e16" stroke-width="33"/>
+  <path d="M1216 1150Q1270 1190 1287 1140Q1292 1117 1270 1108Q1249 1104 1250 1080" fill="none" stroke="#33303b" stroke-width="20"/>
  </g>
+ <path d="M1017 1157Q1000 1065 1042 1004Q1087 957 1163 972Q1240 979 1260 1066Q1275 1125 1244 1172Q1201 1196 1066 1194Q1028 1197 1017 1157Z" fill="#1f1d27"/>
+ <path d="M1153 989Q1220 987 1243 1036Q1267 1113 1224 1163Q1250 1097 1211 1039Q1181 1010 1153 989Z" fill="#383540" stroke="none"/>
+ <path d="M1050 1008Q1094 989 1135 1002Q1176 1036 1174 1089Q1161 1125 1171 1188L1036 1189Q1028 1139 1033 1090Q1032 1043 1050 1008Z" fill="#f6f2e9"/>
+ <path d="M1052 1030Q1071 1009 1092 1011Q1067 1054 1068 1101L1053 1141Q1037 1091 1052 1030Z" fill="#fffdf5" stroke="none"/>
+ <path d="M1100 1052Q1113 1084 1117 1131L1117 1175M1163 1065Q1147 1115 1153 1173" fill="none" stroke="#c8c6ce" stroke-width="5"/>
+ <path d="M1055 1130Q1041 1162 1048 1186Q1072 1198 1111 1189L1114 1131" fill="#fdf9ef"/>
+ <path d="M1127 1135Q1117 1162 1125 1188Q1153 1200 1186 1187L1179 1135" fill="#f7f2e9"/>
+ <path d="M1069 1186l1-10m19 12v-10m50 11 1-10m20 9v-10" stroke="#bab5bd" stroke-width="3.7" fill="none"/>
+ <path d="M1208 1178Q1213 1152 1236 1156Q1254 1163 1241 1184Z" fill="#f5f0e8"/>
+ <g id="madCatHead">
+  <g id="madCatEarL"><path d="M1000 860Q975 812 979 735Q1015 756 1056 829Z" fill="#201e28"/><path d="M993 761Q1002 800 1034 832L1007 841Q989 807 993 761Z" fill="#9b6678" stroke="none"/><path d="M986 747 1008 772" stroke="#4d4855" stroke-width="5" fill="none"/></g>
+  <g id="madCatEarR"><path d="M1152 832Q1184 770 1220 737Q1228 793 1200 862Z" fill="#201e28"/><path d="M1208 764Q1192 789 1171 831L1197 841Q1214 804 1208 764Z" fill="#9b6678" stroke="none"/><path d="M1217 750 1206 776" stroke="#4d4855" stroke-width="5" fill="none"/></g>
+  <!-- Crown and eye patches stay black; the narrow blaze widens toward the muzzle. -->
+  <path d="M989 865Q998 832 1044 817Q1100 797 1155 817Q1198 830 1213 873Q1231 916 1203 962Q1174 1005 1102 1016Q1034 1013 998 976Q966 941 989 865Z" fill="#22202a"/>
+  <path d="M1005 852Q1030 830 1065 827L1047 855Q1018 861 996 888Z" fill="#3c3844" stroke="none"/>
+  <path d="M1093 817Q1084 850 1087 877Q1088 906 1068 921Q1040 936 1000 936Q1009 985 1050 1004Q1102 1021 1156 1004Q1200 984 1210 938Q1165 938 1140 921Q1117 905 1116 877Q1115 848 1109 815Q1100 810 1093 817Z" fill="#f7f3e9" stroke="none"/>
+  <path d="M1102 823Q1099 866 1099 901Q1097 924 1082 933Q1100 948 1130 931Q1113 916 1110 895Z" fill="#fffdf8" stroke="none"/>
+  <g id="madCatEyes" stroke-width="5">
+   <path d="M1013 886Q1036 862 1066 882Q1068 910 1042 915Q1016 916 1013 886Z" fill="#96ab70"/>
+   <path d="M1137 882Q1165 860 1188 883Q1186 913 1162 916Q1137 914 1137 882Z" fill="#96ab70"/>
+   <ellipse cx="1043" cy="892" rx="11" ry="17" fill="#1a2524" stroke="none"/><ellipse cx="1161" cy="892" rx="11" ry="17" fill="#1a2524" stroke="none"/>
+   <circle cx="1039" cy="886" r="4.5" fill="#fff9e5" stroke="none"/><circle cx="1157" cy="886" r="4.5" fill="#fff9e5" stroke="none"/>
+   <path d="M1015 889Q1038 867 1065 886M1138 884Q1165 865 1186 887" fill="none" stroke="#0f1017" stroke-width="4.5"/>
+  </g>
+  <g id="madCatClosed" opacity="0" fill="none" stroke="#090910" stroke-width="5"><path d="M1016 894Q1040 912 1064 894M1139 894Q1163 912 1186 894"/></g>
+  <path d="M1086 936Q1103 929 1120 936L1103 951Z" fill="#e9a1a6" stroke="#9b626c" stroke-width="4"/>
+  <!-- Closed little smile: no tongue. -->
+  <path d="M1103 951v8m0 0q-13 11-27 3m27-3q13 11 27 3" stroke="#584450" stroke-width="4" fill="none"/>
+  <path d="M1048 948 1015 943m33 16-40 4m47 6-36 12m139-33 33-5m-33 16 40 4m-47 6 36 12" stroke="#b7b2bf" stroke-width="3" fill="none"/>
+  <path d="M1068 998Q1100 1010 1137 998" stroke="#dad3d9" stroke-width="4" fill="none"/>
+ </g>
+</g>
+<g id="madPetHand" opacity="0" transform="translate(1190 803) scale(1.24)" stroke="#10080d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+ <!-- Wrist to fingertips, palm faces downward and touches the crown above the eyes. -->
+ <path d="M13 -12 33 -8 36 15 15 20Z" fill="#e8e3ef" stroke-width="5"/>
+ <path d="M19 5Q13 -13 -3 -15Q-29 -17 -48 -7L-87 8Q-103 14 -97 24Q-92 33 -79 29L-57 20Q-72 34 -61 39Q-53 45 -41 34L-19 19Q-7 26 7 20Q21 16 19 5Z" fill="#ff332e"/>
+ <path d="M-96 24Q-83 22 -65 14L-46 4Q-55 14 -61 21L-41 34Q-53 43 -61 39Q-72 34 -57 20L-79 29Q-92 33 -96 24Z" fill="#b7171e" stroke="none"/>
+ <path d="M-71 21 -37 6M-46 26 -20 10M-95 18q7-5 15-8" stroke="#8b1018" stroke-width="4" fill="none"/>
+ <path d="M-65 6Q-35 -10 -11 -7" stroke="#ff7770" stroke-width="4" fill="none"/>
 </g>
 
 </g>
@@ -55,7 +90,7 @@ function ready(){scene.classList.add('is-ready');document.body.dataset.studio2d=
 function fail(){scene.remove();mount.classList.remove('has-anime');document.body.dataset.studio2d='unavailable'}
 if(img.complete){if(img.naturalWidth)ready();else fail()}else{img.addEventListener('load',ready,{once:true});img.addEventListener('error',fail,{once:true})}
 const acting=scene.querySelector('.anime-acting'),armRig=scene.querySelector('#madArmRig'),armLeft=scene.querySelector('#madArmLeft'),armRight=scene.querySelector('#madArmRight'),brows=scene.querySelector('#madBrows'),browLeft=scene.querySelector('#madBrowLeft'),browRight=scene.querySelector('#madBrowRight'),blinkRig=scene.querySelector('#madBlink'),lidLeft=scene.querySelector('#madLidLeft'),lidRight=scene.querySelector('#madLidRight');
-const cat=scene.querySelector('#madStandbyCat'),catTail=scene.querySelector('#madCatTail'),catHead=scene.querySelector('#madCatHead'),catEyes=scene.querySelector('#madCatEyes'),catClosed=scene.querySelector('#madCatClosed');
+const cat=scene.querySelector('#madStandbyCat'),catTail=scene.querySelector('#madCatTail'),catHead=scene.querySelector('#madCatHead'),catEyes=scene.querySelector('#madCatEyes'),catClosed=scene.querySelector('#madCatClosed'),catEarL=scene.querySelector('#madCatEarL'),catEarR=scene.querySelector('#madCatEarR'),petTorso=scene.querySelector('#madPetTorsoFill'),petSleeve=scene.querySelector('#madPetSleeve'),petSleeveMain=scene.querySelector('#madPetSleeveMain'),petSleeveShade=scene.querySelector('#madPetSleeveShade'),petCuff=scene.querySelector('#madPetCuff'),petHand=scene.querySelector('#madPetHand');
 const captionTag=document.getElementById('captionTag'),captionText=document.getElementById('captionText'),chyron=broadcast.querySelector('.tv-chyron');
 function gestureGeometry(){const a=mount.getBoundingClientRect(),c=chyron?.getBoundingClientRect();const visible=Math.max(0,Math.min(a.height,c?c.top-a.top:a.height));const bottom=Math.max(0,a.height-visible);scene.style.setProperty('--acting-bottom',bottom.toFixed(1)+'px');scene.style.setProperty('--acting-visible',visible.toFixed(1)+'px');return visible;}
 let nextBlink=0,blinkStart=-Infinity,gestureAt=-Infinity,activeGesture=null,activeCue=null,activeTag=null,lastGesture=-Infinity,lastGestureTag='',storySignature='',factCount=0,takeCount=0;
@@ -74,21 +109,32 @@ function chooseCurrentGesture(v,now,speaking,energy){
  if(tag==='SOURCE FACT')factCount++;else takeCount++;
  seenGestures.add(v.cueKey);lastGesture=now;lastGestureTag=tag;return kind;
 }
+function petPose(now,disabled){
+ const phase=disabled?0:now%6100;
+ // Two smooth crown strokes then rest; always keep fingertips above the eyes.
+ const stroke=phase<2200?Math.sin(phase/2200*Math.PI)**2:0;
+ const x=1193-32*stroke,y=794+5*stroke;
+ return {x,y,stroke,tail:disabled?0:4*Math.sin(now/1050),ear:disabled?0:1.6*Math.sin(now/810),blink:!disabled&&now%4700<185};
+}
 function standbyPose(now,disabled){
- const phase=disabled?0:now%5800,stroke=phase<1350?Math.sin(phase/1350*Math.PI):0;
+ const p=petPose(now,disabled),x=p.x,y=p.y;
  scene.classList.remove('is-gesture','is-impact');scene.classList.add('is-standby');scene.dataset.gesture='standby-cat';gestureGeometry();
- cat.setAttribute('opacity','1');armRig.setAttribute('opacity','1');img.style.opacity='0';
- armLeft.setAttribute('transform','rotate(0 165 990)');
- // The existing right sleeve and red hand gently lower toward the cat, not a slam.
- armRight.setAttribute('transform','rotate('+(20+9*stroke).toFixed(2)+' 1144 990)');
- catTail.setAttribute('transform','rotate('+(disabled?0:3*Math.sin(now/850)).toFixed(2)+' 1105 1158)');
- catHead.setAttribute('transform','rotate('+(disabled?0:-2*stroke).toFixed(2)+' 940 1100)');
- const shut=!disabled&&now%4100<140;catEyes.setAttribute('opacity',shut?'0':'1');catClosed.setAttribute('opacity',shut?'1':'0');
+ cat.setAttribute('opacity','1');petTorso.setAttribute('opacity','1');petSleeve.setAttribute('opacity','1');petHand.setAttribute('opacity','1');armRig.setAttribute('opacity','1');img.style.opacity='0';
+ armLeft.setAttribute('transform','rotate(0 165 990)');armRight.setAttribute('opacity','0');
+ // Connected sleeve is anchored to the original shoulder/elbow; cuff follows the wrist.
+ petSleeveMain.setAttribute('d','M1150 977Q1140 930 '+(x-29).toFixed(1)+' '+(y+24).toFixed(1)+'L'+(x+25).toFixed(1)+' '+(y+19).toFixed(1)+'Q1248 897 1268 957L1253 1052Q1198 1051 1150 977Z');
+ petSleeveShade.setAttribute('d','M1161 952Q1160 898 '+(x-8).toFixed(1)+' '+(y+28).toFixed(1)+'L'+(x+12).toFixed(1)+' '+(y+30).toFixed(1)+'Q1184 900 1200 1012L1156 984Z');
+ petCuff.setAttribute('d','M'+(x-26).toFixed(1)+' '+(y+8).toFixed(1)+' '+(x+24).toFixed(1)+' '+(y+5).toFixed(1)+' '+(x+32).toFixed(1)+' '+(y+26).toFixed(1)+'Q'+x.toFixed(1)+' '+(y+41).toFixed(1)+' '+(x-26).toFixed(1)+' '+(y+30).toFixed(1)+'Z');
+ petHand.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+(-2*p.stroke).toFixed(2)+') scale(1.24)');
+ catTail.setAttribute('transform','rotate('+p.tail.toFixed(2)+' 1215 1145)');
+ catHead.setAttribute('transform','rotate('+(-1.7*p.stroke).toFixed(2)+' 1102 1007)');
+ catEarL.setAttribute('transform','rotate('+p.ear.toFixed(2)+' 1024 843)');catEarR.setAttribute('transform','rotate('+(-p.ear*.7).toFixed(2)+' 1177 843)');
+ catEyes.setAttribute('opacity',p.blink?'0':'1');catClosed.setAttribute('opacity',p.blink?'1':'0');
  activeGesture=null;activeCue=null;activeTag=null;gestureAt=-Infinity;blinkRig.setAttribute('opacity','0');brows.setAttribute('opacity','0');
 }
 function pose(now,editorial,speaking,energy,disabled,v){
  if(broadcast.dataset.editorialState==='standby'){standbyPose(now,disabled);return;}
- scene.classList.remove('is-standby');cat.setAttribute('opacity','0');
+ scene.classList.remove('is-standby');cat.setAttribute('opacity','0');petTorso.setAttribute('opacity','0');petSleeve.setAttribute('opacity','0');petHand.setAttribute('opacity','0');armRight.setAttribute('opacity','1');
  if(broadcast.dataset.editorialState&&broadcast.dataset.editorialState!=='onair')speaking=false;
  if(disabled){
   blinkRig.setAttribute('opacity','0');brows.setAttribute('opacity','0');armRig.setAttribute('opacity','0');img.style.opacity='1';scene.classList.remove('is-impact','is-gesture');gestureAt=-Infinity;activeGesture=null;activeCue=null;nextBlink=now+1500;blinkStart=-Infinity;return;
