@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "as_of": "2027-01-01T23:10:39.000Z",
+  "as_of": "2027-01-02T00:10:37.000Z",
   "sampled_pools": 40,
-  "observed_addresses": 12430,
+  "observed_addresses": 12896,
   "verified_wallets": 0,
   "source_errors": 3,
   "portfolios": {
