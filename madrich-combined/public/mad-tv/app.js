@@ -1,8 +1,11 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),q=(s)=>document.querySelector(s);
-const PUBLIC_FEED='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-tv-feed/mad-tv-edition.json',FALLBACK='/mad-tv/edition.json',UPDATE_MS=300000,STALE_MS=900000,CONTRACT='Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump';
-const SOURCES_ALLOWED={ftc:'ftc.gov',fda:'fda.gov',bls:'bls.gov',trends:'google.com',github:'githubstatus.com'};const validDate=d=>typeof d==='string'&&Number.isFinite(Date.parse(d));
-const topicsFallback=[{id:'money',label:'Bills & fees',short:'BILLS'},{id:'consumer',label:'Consumer rights',short:'CONSUMER'},{id:'technology',label:'Tech & privacy',short:'TECH'},{id:'economy',label:'Economy & jobs',short:'ECONOMY'},{id:'safety',label:'Food & safety',short:'SAFETY'},{id:'environment',label:'Energy & climate',short:'ENERGY'},{id:'transport',label:'Travel & services',short:'TRAVEL'},{id:'culture',label:'Media & culture',short:'CULTURE'}];
+const PUBLIC_FEED='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-tv-feed/mad-tv-frustrations.json',UPDATE_MS=300000,STALE_MS=900000,CONTRACT='Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump';
+const SOURCES_ALLOWED={faa:{host:'nasstatus.faa.gov',url:'https://nasstatus.faa.gov/api/airport-status-information'},claude:{host:'status.claude.com',url:'https://status.claude.com/api/v2/incidents.json',short:true},cloudflare:{host:'www.cloudflarestatus.com',url:'https://www.cloudflarestatus.com/api/v2/incidents.json',short:true},discord:{host:'discordstatus.com',url:'https://discordstatus.com/api/v2/incidents.json',short:true},reddit:{host:'www.redditstatus.com',url:'https://www.redditstatus.com/api/v2/incidents.json',short:true},github:{host:'www.githubstatus.com',url:'https://www.githubstatus.com/api/v2/incidents.json',short:true},openai:{host:'status.openai.com',url:'https://status.openai.com/history.rss'},ftc:{host:'www.ftc.gov',url:'https://www.ftc.gov/feeds/press-release.xml'},cfpb:{host:'www.consumerfinance.gov',url:'https://www.consumerfinance.gov/about-us/newsroom/feed/'}};
+const validDate=d=>typeof d==='string'&&Number.isFinite(Date.parse(d));
+const topicsFallback=[{id:'money',label:'Fees & bills',short:'FEES'},{id:'consumer',label:'Refunds & service',short:'SERVICE'},{id:'technology',label:'Broken apps',short:'APPS'},{id:'prices',label:'Price hikes',short:'PRICES'},{id:'utilities',label:'Outages',short:'OUTAGES'},{id:'transport',label:'Travel delays',short:'TRANSIT'},{id:'subscriptions',label:'Cancel button',short:'CANCEL'},{id:'daily',label:'Daily headaches',short:'DAILY'}];
+const SOURCE_STALE_FOR_ONAIR=1800000;
+const storyStatus={ongoing:'ONGOING REPORT',monitoring:'MONITORING',resolved:'RESOLVED REPORT',notice:'OFFICIAL NOTICE'};
 let edition=null,index=0,paused=false,loading=false,remaining=15000,previous=performance.now(),voiceOn=true,needsGesture=false,voiceFault=false,autoRetryUsed=false,speechActive=false,speechTest=false,speechEpoch=0,speechStarted=0,speechHasStarted=false,activeUtterance=null,availableVoices=[],voiceListChecked=false,visible=!document.hidden,lastAttempt=0,activeCamera="wide",captionCue="";
 try{voiceOn=window.localStorage?.getItem("mad-tv-sound")==="muted"?false:true}catch{}
 const duration=15000,reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,8 +16,15 @@ function safe(u){try{const x=new URL(u);return x.protocol==='https:'?x.href:null
 function create(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
 function current(){return edition?.stories?.[index]||null}
 function topLabel(id){return (edition?.topics||topicsFallback).find(t=>t.id===id)?.label||'News desk'}
-function sourceLinkOK(story){try{const u=new URL(story.sourceUrl),d=SOURCES_ALLOWED[story.sourceId];return !!d&&u.protocol==='https:'&&!u.username&&!u.password&&(u.hostname===d||u.hostname.endsWith('.'+d)||(story.sourceId==='github'&&u.hostname==='stspg.io'));}catch{return false}}
-function valid(e){return e?.version===1&&validDate(e.capturedAt)&&Date.parse(e.capturedAt)<=Date.now()+300000&&Array.isArray(e.stories)&&Array.isArray(e.topics)&&Array.isArray(e.sources)&&e.sources.length===5&&e.stories.length>0&&e.stories.length<=32&&e.stories.every(x=>x?.id&&typeof x.title==='string'&&x.title.length<=300&&typeof x.fact==='string'&&x.fact.length<1000&&sourceLinkOK(x)&&validDate(x.publishedAt)&&Date.parse(x.publishedAt)<=Date.parse(e.capturedAt)+300000)&&e.sources.every(x=>Object.hasOwn(SOURCES_ALLOWED,x.id)&&typeof x.ok==='boolean'&&Number.isInteger(x.examined)&&x.examined>=0&&x.examined<=40&&Number.isInteger(x.included)&&x.included===e.stories.filter(s=>s.sourceId===x.id).length)&&new Set(e.sources.map(x=>x.id)).size===5&&e.topics.length===8&&e.topics.every(t=>topicsFallback.some(x=>x.id===t.id)&&Number.isSafeInteger(e.counts?.[t.id])&&e.counts[t.id]===e.stories.filter(x=>x.topic===t.id).length)&&new Set(e.topics.map(x=>x.id)).size===8;}
+function sourceLinkOK(story){try{const u=new URL(story.sourceUrl),d=SOURCES_ALLOWED[story.sourceId];if(!d||u.protocol!=='https:'||u.username||u.password)return false;if(story.sourceId==='faa')return u.href==='https://nasstatus.faa.gov/';return u.hostname===d.host||(d.short&&u.hostname==='stspg.io'&&/^\/[A-Za-z0-9_-]{5,60}$/.test(u.pathname));}catch{return false}}
+function freshStory(x,capture){
+ const f=x?.frustration;return !!f&&Object.hasOwn(storyStatus,f.status)&&['minor','major','critical','official-notice'].includes(f.impact)&&['reported-update','publication','source-snapshot'].includes(f.dateBasis)&&validDate(x.publishedAt)&&validDate(f.updatedAt)&&Date.parse(x.publishedAt)<=Date.parse(f.updatedAt)&&Date.parse(f.updatedAt)<=capture&&Number.isSafeInteger(f.rank)&&f.rank>=0&&f.rank<=100&&capture-Date.parse(f.updatedAt)<=(f.status==='notice'?72:f.status==='resolved'?36:f.dateBasis==='source-snapshot'?.5:48)*3600000;
+}
+function valid(e){if(e?.version!==1||e.format!=='mad-frustration-v1'||!['refreshed','partial','standby'].includes(e.mode)||!validDate(e.capturedAt))return false;const capture=Date.parse(e.capturedAt);
+ if(capture>Date.now()+60000||!Array.isArray(e.stories)||e.stories.length>8||(e.mode==='standby')!==(e.stories.length===0)||!Array.isArray(e.topics)||e.topics.length!==8||!Array.isArray(e.sources)||e.sources.length!==9)return false;
+ return e.stories.every(x=>typeof x?.id==='string'&&typeof x.title==='string'&&x.title.length<=250&&typeof x.fact==='string'&&x.fact.length<=1000&&typeof x.editorial==='string'&&x.editorial.length<=500&&sourceLinkOK(x)&&freshStory(x,capture)&&topicsFallback.some(t=>t.id===x.topic))&&new Set(e.stories.map(x=>x.id)).size===e.stories.length&&e.sources.every(x=>Object.hasOwn(SOURCES_ALLOWED,x.id)&&x.url===SOURCES_ALLOWED[x.id].url&&typeof x.ok==='boolean'&&Number.isInteger(x.examined)&&x.examined>=0&&x.examined<=20&&Number.isInteger(x.included)&&x.included===e.stories.filter(s=>s.sourceId===x.id).length&&(!x.ok?x.fetchedAt===null:validDate(x.fetchedAt)&&Date.parse(x.fetchedAt)<=capture))&&new Set(e.sources.map(x=>x.id)).size===9&&e.topics.every(t=>topicsFallback.some(x=>x.id===t.id&&x.label===t.label)&&Number.isSafeInteger(e.counts?.[t.id])&&e.counts[t.id]===e.stories.filter(x=>x.topic===t.id).length)&&new Set(e.topics.map(x=>x.id)).size===8;
+}
+function updateLabel(s){return s.frustration.dateBasis==='source-snapshot'?'Source snapshot':s.frustration.dateBasis==='publication'?'Published':'Last reported update';}
 const leadDeny=/\b(?:attack|shooting|bomb|war|weapon|terror|death|died|murder|suicide|kill|killed|sexual|assault|child|children|abuse|doxx|homicide|disaster|fatal|scam|wallet|crypto|bitcoin)\b/i;
 const leadAllow=/\b(?:software|computer|chip|security|privacy|browser|linux|ai|artificial intelligence|tech|data|code|coding|programming|python|javascript|web|internet|app|apps|device|robot|robotics|science|research|space|energy|electricity|cloud|hardware|database|open.source|technology)\b/i;
 function drawLeads(data){
@@ -26,7 +36,7 @@ function drawLeads(data){
  items.forEach(v=>{const link=create('a','lead-card');link.href=v.discussionUrl;link.target='_blank';link.rel='noopener noreferrer';link.append(create('small',null,'UNVERIFIED DISCUSSION LEAD'),create('strong',null,v.title),create('span',null,'Submitted '+fmt(v.publishedAt)+(Number.isSafeInteger(v.score)&&v.score>=0?' · '+v.score+' HN points':'')+' · Open discussion ↗'));holder.append(link);});
 }
 function drawTopics(){
- const ts=edition?.topics||topicsFallback,counts=edition?.counts||{};
+ const ts=topicsFallback,counts=edition?.counts||{};
  $('screensLeft').replaceChildren();$('screensRight').replaceChildren();$('topicSummary').replaceChildren();
  const max=Math.max(1,...Object.values(counts));const active=current()?.topic;
  ts.forEach((t,i)=>{const n=edition?counts[t.id]??0:null;
@@ -42,7 +52,7 @@ function drawList(){
  $('storyList').replaceChildren();if(!edition)return;
  edition.stories.forEach((s,i)=>{
   const b=create('button','rundown-card');b.type='button';b.setAttribute('aria-pressed',String(i===index));b.dataset.story=String(i);
-  b.append(create('small',null,topLabel(s.topic)+' · '+s.source),create('b',null,s.title),create('span',null,fmt(s.publishedAt)));
+  b.append(create('small',null,topLabel(s.topic)+' · '+s.source),create('b',null,s.title),create('span',null,storyStatus[s.frustration.status]+' · '+updateLabel(s)+' '+fmt(s.frustration.updatedAt)));
   b.onclick=()=>{select(i,true);};$('storyList').append(b);
  });
 }
@@ -52,35 +62,43 @@ function camera(mode,label,caption,tag){
  $('cameraCue').textContent=label;$('captionTag').textContent=tag;$('captionText').textContent=caption;
 }
 function silentCue(){
- const s=current();if(!s||speechActive)return;const t=duration-remaining;const lines=anchorScript(s,s.sourceId!=='fda');
+ const s=current();if(!s||speechActive)return;const t=duration-remaining;const lines=anchorScript(s,true);
  if(t<1900)camera('wide','ESTABLISHING SHOT',s.title,'HEADLINE');
- else if(t<9000||s.sourceId==='fda')camera('source','SOURCE CHECK',lines[0].slice(normalizedLine(s.title).length).trim()||s.title,'SOURCE NOTE');
+ else if(t<9000||!lines[1])camera('source','SOURCE CHECK',lines[0].slice(normalizedLine(s.title).length).trim()||s.title,'SOURCE NOTE');
  else if(t<13700&&lines[1])camera('reaction','MAD EDITORIAL',lines[1],'MAD TAKE');
  else camera('wide','BACK TO DESK',s.title,'HEADLINE');
 }
-function setEdition(e,keep=true,remote=false){
+function renderStandby(message='No current qualifying disruption reports.'){
+ stopVoice();camera('wide','SOURCE DESK STANDBY',message,'STANDBY');
+ $('storyType').textContent='STANDBY';$('storyCategory').textContent='SOURCE DESK';$('storyNumber').textContent='— / —';$('headline').textContent=message;
+ $('detailTitle').textContent='The source desk is waiting.';$('published').textContent='No story on air';$('facts').textContent='We will only show a verified qualifying source report with its actual publication or source-update date.';$('editorial').textContent='No made-up breaking news. The next genuine report goes on air when it is available.';$('sourceLink').href='#method';$('sourceLink').textContent='How source selection works';
+ $('slateName').textContent='Source desk';$('slateDate').textContent='No source story on air';$('tickerText').textContent='STANDBY · Waiting for qualifying verified reports.';$('prev').disabled=true;$('next').disabled=true;$('replay').disabled=true;
+}
+function setEdition(e,keep=true,remote=true){
  const old=current()?.id;if(!valid(e))throw Error('Data format not verified');
- edition=e;const n=keep?e.stories.findIndex(x=>x.id===old):-1;index=n>=0?n:0;if(n<0){stopVoice();remaining=duration;}
- const age=Date.now()-Date.parse(e.capturedAt);const stale=age>STALE_MS||e.mode==='stale';const desc=remote?(stale?'Saved source edition · update overdue':e.mode==='partial'?'Source edition · some sources unavailable':'Public source edition · collected from sources'):'Dated fallback edition · checking public feed';
- $('editionBadge').textContent=remote?(stale?'DATED SOURCE EDITION':'SOURCE EDITION'):'RECORDED FALLBACK';$('sourceStatus').textContent=desc;
- $('editionAt').textContent='Source sample captured '+fmt(e.capturedAt)+(remote?' · public feed read '+fmt(new Date().toISOString()):'');
- drawLeads(remote?e.leads:null);
- const ok=e.sources.filter(x=>x.ok).length,examined=e.sources.reduce((n,x)=>n+(Number.isSafeInteger(x.examined)?x.examined:0),0);
- $('sampleInfo').textContent=e.stories.length+' included records · '+examined+' items examined across '+ok+' source'+(ok===1?'':'s')+'. Counts reflect included items only.';
- const sourceSummary=e.sources.map(s=>s.label+': '+(s.ok?(s.examined+' examined, '+s.included+' included · sampled '+fmt(s.fetchedAt)):'unavailable')).join(' | ');
- $('provenance').textContent=sourceSummary+'. '+(e.failedSources?.length?'Last refresh failures: '+e.failedSources.map(x=>x.label).join(', ')+'. ':'')+'Sources: FTC, FDA, BLS official feeds, Google Trends US query metadata, GitHub public status metadata. No article bodies or publisher images are reproduced.';
- const titles=e.stories.map(s=>s.title+' · '+s.source).join('   ◆   ');
- $('tickerText').textContent=titles+'   ◆   '+titles+'   ◆   ';$('tickerText').classList.add('ticker-ready');
- drawTopics();drawList();renderStory();if(!speechActive)silentCue();syncMotion();if(voiceOn&&!paused&&!speechActive&&!needsGesture&&!voiceFault)speak();
+ const age=Date.now()-Date.parse(e.capturedAt),stale=age>STALE_MS,tooOld=age>SOURCE_STALE_FOR_ONAIR;
+ const safeStories=tooOld?[]:e.stories.filter(s=>freshStory(s,Math.max(Date.now(),Date.parse(e.capturedAt))));
+ edition={...e,stories:safeStories,counts:Object.fromEntries(topicsFallback.map(t=>[t.id,safeStories.filter(x=>x.topic===t.id).length])),sources:e.sources.map(x=>({...x,included:safeStories.filter(s=>s.sourceId===x.id).length}))};
+ const n=keep?edition.stories.findIndex(x=>x.id===old):-1;index=n>=0?n:0;if(n<0){stopVoice();remaining=duration;}
+ const available=e.sources.some(x=>x.ok);const desc=!available?'Official sources unavailable · standby':tooOld?'Last verified source sample · overdue, standby':stale?'Dated official-source sample · update overdue':e.mode==='partial'?'Verified source sample · some sources unavailable':e.mode==='standby'?'No qualifying verified stories in this source check':'Verified disruption reports · not measured anger';
+ $('editionBadge').textContent=tooOld||!safeStories.length?'SOURCE STANDBY':stale?'DATED SOURCE EDITION':'SOURCE EDITION';$('sourceStatus').textContent=desc;
+ $('editionAt').textContent='Source check '+fmt(e.capturedAt)+' · public feed read '+fmt(new Date().toISOString());
+ drawLeads(e.leads);
+ const ok=e.sources.filter(x=>x.ok).length,examined=e.sources.reduce((n,x)=>n+x.examined,0);
+ $('sampleInfo').textContent=safeStories.length+' qualifying reports on air · '+examined+' items examined across '+ok+'/'+e.sources.length+' official sources. Counts are reported notices, not sentiment.';
+ const sourceSummary=e.sources.map(s=>s.label+': '+(s.ok?s.examined+' examined · checked '+fmt(s.fetchedAt):'unavailable')).join(' | ');
+ $('provenance').textContent=sourceSummary+'. Sources: official FAA travel status, service-provider status feeds and FTC/CFPB notices. Dated or nonqualifying reports are not called breaking news. No publisher article bodies, user identities or public-opinion scores.';
+ drawTopics();drawList();
+ if(!safeStories.length){renderStandby(tooOld?'Source update overdue. Waiting for verified news.':'No qualifying verified disruption reports right now.');syncMotion();return;}
+ const titles=safeStories.map(s=>s.title+' · '+storyStatus[s.frustration.status]+' · '+s.source).join('   ◆   ');$('tickerText').textContent=titles+'   ◆   '+titles+'   ◆   ';$('tickerText').classList.add('ticker-ready');
+ renderStory();if(!speechActive)silentCue();syncMotion();if(voiceOn&&!paused&&!speechActive&&!needsGesture&&!voiceFault)speak();
 }
 function renderStory(){
- const s=current();
- if(!s)return;
- $('storyType').textContent=s.sourceId==='trends'?'SEARCH INTEREST':s.sourceId==='github'?'SERVICE STATUS':'SOURCE NOTICE';
- $('storyCategory').textContent=topLabel(s.topic);$('storyNumber').textContent=String(index+1).padStart(2,'0')+' / '+String(edition.stories.length).padStart(2,'0');
- $('headline').textContent=s.title;$('detailTitle').textContent=s.source+' · '+s.kind;$('published').textContent='Published '+fmt(s.publishedAt);
- $('slateName').textContent=s.source;$('slateDate').textContent=fmt(s.publishedAt);$('facts').textContent=s.fact;$('editorial').textContent=s.editorial||'No editorial commentary attached to this item.';
- const url=safe(s.sourceUrl);$('sourceLink').href=url||'#method';$('sourceLink').textContent=s.sourceId==='trends'?'Open Google Trends source':'Read the original source';
+ const s=current();if(!s)return;
+ $('storyType').textContent=storyStatus[s.frustration.status];$('storyCategory').textContent=topLabel(s.topic);$('storyNumber').textContent=String(index+1).padStart(2,'0')+' / '+String(edition.stories.length).padStart(2,'0');
+ $('headline').textContent=s.title;$('detailTitle').textContent=s.source+' · '+s.kind;$('published').textContent=updateLabel(s)+' '+fmt(s.frustration.updatedAt)+(s.frustration.dateBasis==='reported-update'?' · first published '+fmt(s.publishedAt):'');
+ $('slateName').textContent=s.source+' · '+storyStatus[s.frustration.status];$('slateDate').textContent=updateLabel(s)+' '+fmt(s.frustration.updatedAt);$('facts').textContent=s.fact;$('editorial').textContent=s.editorial;
+ const url=safe(s.sourceUrl);$('sourceLink').href=url||'#method';$('sourceLink').textContent='Read the original source';
  document.querySelectorAll('.monitor').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===s.topic)));
  document.querySelectorAll('.rundown-card').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.story)===index)));
  $('prev').disabled=edition.stories.length<2;$('next').disabled=edition.stories.length<2;$('replay').disabled=false;
@@ -116,13 +134,8 @@ function loadVoices(){
 }
 function normalizedLine(t){return String(t||'').trim().replace(/[.!?]+$/,'')+'.';}
 function anchorScript(s,dramatic){
- const cautious=s.sourceId==='fda';
- const facts=s.sourceId==='trends'?'Google Trends reported this query. Search interest is not anger.':s.sourceId==='ftc'?'That is an FTC notice. Check the source for the legal status.':s.sourceId==='github'?'That is the service status notice. Check its latest update.':s.sourceId==='bls'?'That is the source release. The figures and context are in the original.':'Please check the official safety notice for instructions.';
- const safeNote=normalizedLine(s.title)+' '+facts;
- if(cautious)return[safeNote];
- if(!dramatic)return[safeNote,'Editorial: '+normalizedLine(s.editorial).replace(/^Original commentary:\s*/,'')];
- const reaction={money:'Seriously? The fine print should not be a full-time job!',technology:'Come on. We can do better than guesswork.',consumer:'Okay, enough. Give people a straight answer.',economy:'Hold on. Numbers need context, not drama.',environment:'Let’s slow down and check the facts.',transport:'A straight answer shouldn’t be this hard.',culture:'Well, that certainly got people looking.'}[s.topic]||'Come on. Let’s get the facts straight.';
- return [safeNote,'Now, my take. '+reaction];
+ const first=normalizedLine(s.title)+' '+normalizedLine(s.fact);
+ return [first,'Now, my take. '+normalizedLine(s.editorial)];
 }
 function playLines(lines,dramatic=false,test=false){
  if(!canSpeak||!visible||needsGesture||voiceFault)return;const v=selectedVoice();if(!v){updateVoiceStatus();return;}
@@ -139,7 +152,7 @@ function playLines(lines,dramatic=false,test=false){
   }catch{fail();}
  }play(0);
 }
-function speak(){const s=current();if(!canSpeak||!voiceOn||!s||needsGesture||voiceFault||paused)return;const dramatic=s.sourceId!=='fda';playLines(anchorScript(s,dramatic),dramatic,false);}
+function speak(){const s=current();if(!canSpeak||!voiceOn||!s||needsGesture||voiceFault||paused)return;const dramatic=true;playLines(anchorScript(s,dramatic),dramatic,false);}
 function select(n,manual=false){
  if(!edition?.stories?.length)return;
  stopVoice();index=(n+edition.stories.length)%edition.stories.length;remaining=duration;previous=performance.now();renderStory();silentCue();if(voiceOn&&!paused)speak();
@@ -153,15 +166,14 @@ function syncMotion(){
 function tick(){const now=performance.now(),dt=Math.min(250,Math.max(0,now-previous));previous=now;
  if(speechActive&&!paused&&!speechHasStarted&&now-speechStarted>7000){stopVoice();needsGesture=true;voiceFault=false;updateVoiceStatus();}
  if(speechActive&&!paused&&speechHasStarted&&now-speechStarted>50000){stopVoice();voiceFault=true;updateVoiceStatus();}
- if(!paused&&visible&&edition&&!speechActive){remaining-=dt;if(remaining<=0){select(index+1)}else silentCue();}
+ if(!paused&&visible&&current()&&!speechActive){remaining-=dt;if(remaining<=0){select(index+1)}else silentCue();}
  $('progress').style.width=(edition?Math.max(0,Math.min(100,(duration-remaining)/duration*100)):0)+'%';
 }
 async function request(path){const r=await fetch(path,{cache:'default',credentials:'omit',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);const e=await r.json();if(!valid(e))throw Error('Invalid source data');return e}
 async function refresh(manual=false){
  if(loading)return;if(manual&&Date.now()-lastAttempt<60000){$('refresh').title='Checked within the last minute. Public feed polls about every five minutes.';return;}loading=true;$('refresh').disabled=true;$('refresh').textContent='Checking public feed…';lastAttempt=Date.now();
  try{const next=await request(PUBLIC_FEED);if(edition&&Date.parse(next.capturedAt)<Date.parse(edition.capturedAt))throw Error('Older public edition');setEdition(next,true,true)}
- catch{if(edition){$('sourceStatus').textContent='Public feed unavailable · retaining last dated edition';$('editionAt').textContent='Sample captured '+fmt(edition.capturedAt)+' · attempt '+fmt(new Date(lastAttempt).toISOString());}
- else{$('sourceStatus').textContent='Sources unavailable · no story displayed';$('headline').textContent='No verified source edition is available.';$('facts').textContent='Refresh later to retry. We will not invent a headline.';}}
+ catch{if(edition){const age=Date.now()-Date.parse(edition.capturedAt);$('sourceStatus').textContent='Public feed unavailable · retaining last verified source date';$('editionAt').textContent='Last source check '+fmt(edition.capturedAt)+' · attempt '+fmt(new Date(lastAttempt).toISOString());$('editionBadge').textContent='DATED SOURCE EDITION';if(age>SOURCE_STALE_FOR_ONAIR){edition={...edition,stories:[],counts:Object.fromEntries(topicsFallback.map(t=>[t.id,0]))};drawTopics();drawList();renderStandby('Source update overdue. Waiting for verified news.');}}else{$('sourceStatus').textContent='Official source feed unavailable · standby';$('editionBadge').textContent='SOURCE STANDBY';$('editionAt').textContent='No verified frustration edition loaded';renderStandby('Waiting for verified disruption reports.');}}
  finally{loading=false;$('refresh').disabled=false;$('refresh').textContent='Check news';}
 }
 
@@ -190,9 +202,8 @@ if(canSpeak){
 $('refresh').onclick=()=>refresh(true);reduce.addEventListener?.('change',()=>{syncMotion()});
 document.addEventListener('visibilitychange',()=>{visible=!document.hidden;syncMotion();if(visible&&Date.now()-lastAttempt>UPDATE_MS)refresh();else if(visible&&voiceOn&&!paused&&!speechActive&&!needsGesture&&!voiceFault)speak();});
 window.addEventListener('pagehide',stopVoice);setInterval(tick,100);setInterval(()=>{if(visible&&Date.now()-lastAttempt>=UPDATE_MS)refresh()},60000);
-$('prev').disabled=true;$('next').disabled=true;$('replay').disabled=true;drawTopics();syncMotion();
-// The included, dated source snapshot makes the first screen usable before an attempted refresh.
-(async()=>{try{setEdition(await request(FALLBACK),false,false)}catch{$('sourceStatus').textContent='Initial sample unavailable. Loading dated sample…';}await refresh();})();
+$('prev').disabled=true;$('next').disabled=true;$('replay').disabled=true;drawTopics();renderStandby('Checking official sources for everyday frustrations.');syncMotion();
+refresh();
 })();
 
 import('/mad-tv/director3d.js').catch(()=>{document.body.dataset.studio3d='unavailable';});
