@@ -1,7 +1,7 @@
 {
   "version": 1,
   "mode": "refreshed",
-  "capturedAt": "2027-01-02T10:35:30.992Z",
+  "capturedAt": "2027-01-02T10:40:32.841Z",
   "topics": [
     {
       "id": "money",
@@ -90,12 +90,12 @@
       "fact": "The Bureau of Labor Statistics feed links to its latest major economic indicators. This preview reports the existence and publication date of the update; it does not infer a direction, describe the numbers, or offer trading advice."
     },
     {
-      "id": "ftc-FTC%20Announces%20Claims%20Process%20for%20Companies%20Harmed%20by%20accessiBe%E2%80%99s%20Deceptive%20Promises%20Abou",
-      "topic": "technology",
-      "title": "FTC Announces Claims Process for Companies Harmed by accessiBe’s Deceptive Promises About its Automated Web Accessibility Tool",
+      "id": "ftc-FTC%2C%20DOJ%20Issue%20Antitrust%20Policy%20Statement%20on%20%E2%80%98Reverse%20Acquihires%E2%80%99",
+      "topic": "consumer",
+      "title": "FTC, DOJ Issue Antitrust Policy Statement on ‘Reverse Acquihires’",
       "source": "FTC",
       "sourceId": "ftc",
-      "sourceUrl": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-announces-claims-process-companies-harmed-accessibes-deceptive-promises-about-its-automated-web",
+      "sourceUrl": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-doj-issue-antitrust-policy-statement-reverse-acquihires",
       "publishedAt": "2026-12-17T12:00:00.000Z",
       "kind": "Official notice",
       "editorial": "Original commentary: transparency is more useful than a dramatic headline.",
@@ -126,12 +126,12 @@
       "fact": "GitHub Status published this incident bulletin. The recorded service-status field was resolved. See the original status page for any later update. This is not a claim about the cause or impact."
     },
     {
-      "id": "ftc-FTC%2C%20DOJ%20Issue%20Antitrust%20Policy%20Statement%20on%20%E2%80%98Reverse%20Acquihires%E2%80%99",
-      "topic": "consumer",
-      "title": "FTC, DOJ Issue Antitrust Policy Statement on ‘Reverse Acquihires’",
+      "id": "ftc-FTC%20Announces%20Claims%20Process%20for%20Companies%20Harmed%20by%20accessiBe%E2%80%99s%20Deceptive%20Promises%20Abou",
+      "topic": "technology",
+      "title": "FTC Announces Claims Process for Companies Harmed by accessiBe’s Deceptive Promises About its Automated Web Accessibility Tool",
       "source": "FTC",
       "sourceId": "ftc",
-      "sourceUrl": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-doj-issue-antitrust-policy-statement-reverse-acquihires",
+      "sourceUrl": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-announces-claims-process-companies-harmed-accessibes-deceptive-promises-about-its-automated-web",
       "publishedAt": "2026-12-17T12:00:00.000Z",
       "kind": "Official notice",
       "editorial": "Original commentary: transparency is more useful than a dramatic headline.",
@@ -249,7 +249,7 @@
       "id": "ftc",
       "label": "FTC",
       "url": "https://www.ftc.gov/feeds/press-release.xml",
-      "fetchedAt": "2027-01-02T10:35:30.992Z",
+      "fetchedAt": "2027-01-02T10:40:32.841Z",
       "examined": 10,
       "included": 5,
       "ok": true
@@ -258,7 +258,7 @@
       "id": "fda",
       "label": "FDA",
       "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml",
-      "fetchedAt": "2027-01-02T10:35:30.992Z",
+      "fetchedAt": "2027-01-02T10:40:32.841Z",
       "examined": 8,
       "included": 6,
       "ok": true
@@ -267,7 +267,7 @@
       "id": "bls",
       "label": "BLS",
       "url": "https://www.bls.gov/feed/bls_latest.rss",
-      "fetchedAt": "2027-01-02T10:35:30.992Z",
+      "fetchedAt": "2027-01-02T10:40:32.841Z",
       "examined": 1,
       "included": 1,
       "ok": true
@@ -276,7 +276,7 @@
       "id": "trends",
       "label": "Google Trends · US",
       "url": "https://trends.google.com/trending/rss?geo=US",
-      "fetchedAt": "2027-01-02T10:35:30.992Z",
+      "fetchedAt": "2027-01-02T10:40:32.841Z",
       "examined": 10,
       "included": 0,
       "ok": true
@@ -285,7 +285,7 @@
       "id": "github",
       "label": "GitHub Status",
       "url": "https://www.githubstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T10:35:30.992Z",
+      "fetchedAt": "2027-01-02T10:40:32.841Z",
       "examined": 12,
       "included": 3,
       "ok": true
@@ -294,7 +294,7 @@
   "scope": "Selected official notices and US search-interest metadata. Counts are included items, not public sentiment, reach or total news attention.",
   "leads": {
     "mode": "unverified",
-    "checkedAt": "2027-01-02T10:35:33.528Z",
+    "checkedAt": "2027-01-02T10:40:36.137Z",
     "examined": 10,
     "items": [
       {
@@ -305,25 +305,18 @@
         "score": 1
       },
       {
-        "id": 51158509,
-        "title": "Show HN: Switchboard (get the bang for ur buck with AI subscriptions)",
-        "publishedAt": "2027-01-02T10:26:09.000Z",
-        "discussionUrl": "https://news.ycombinator.com/item?id=51158509",
-        "score": 1
-      },
-      {
         "id": 51157653,
         "title": "Maple Mono 8: open-source rounded monospace font with variable weight",
         "publishedAt": "2027-01-02T08:15:53.000Z",
         "discussionUrl": "https://news.ycombinator.com/item?id=51157653",
-        "score": 60
+        "score": 64
       },
       {
         "id": 51147014,
         "title": "Ask HN: What tools are you using to avoid AI lock in?",
         "publishedAt": "2027-01-01T14:12:19.000Z",
         "discussionUrl": "https://news.ycombinator.com/item?id=51147014",
-        "score": 560
+        "score": 563
       }
     ],
     "scope": "HN recent and top-story sample, unverified community leads; no identity, body, comments or public sentiment inference."
