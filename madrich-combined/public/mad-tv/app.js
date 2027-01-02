@@ -2,7 +2,7 @@ import {NarrationBridge} from '/mad-tv/neural/bridge.mjs';
 import {STEVEN_PROFILE} from '/mad-tv/neural/embedded.mjs';
 (()=>{'use strict';
 const $=id=>document.getElementById(id),q=(s)=>document.querySelector(s);
-const PUBLIC_FEED='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-tv-feed/mad-tv-frustrations.json',UPDATE_MS=300000,STALE_MS=900000,CONTRACT='Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump';
+const PUBLIC_FEED='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-tv-feed/mad-tv-frustrations.json',PUBLIC_FEED_CANONICAL='https://raw.githubusercontent.com/devmadcoin/mad-coin/refs/heads/mad-public-tv-feed/mad-tv-frustrations.json',UPDATE_MS=300000,STALE_MS=900000,CONTRACT='Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump';
 const SOURCES_ALLOWED={faa:{host:'nasstatus.faa.gov',url:'https://nasstatus.faa.gov/api/airport-status-information'},claude:{host:'status.claude.com',url:'https://status.claude.com/api/v2/incidents.json',short:true},cloudflare:{host:'www.cloudflarestatus.com',url:'https://www.cloudflarestatus.com/api/v2/incidents.json',short:true},discord:{host:'discordstatus.com',url:'https://discordstatus.com/api/v2/incidents.json',short:true},reddit:{host:'www.redditstatus.com',url:'https://www.redditstatus.com/api/v2/incidents.json',short:true},github:{host:'www.githubstatus.com',url:'https://www.githubstatus.com/api/v2/incidents.json',short:true},openai:{host:'status.openai.com',url:'https://status.openai.com/history.rss'},ftc:{host:'www.ftc.gov',url:'https://www.ftc.gov/feeds/press-release.xml'},cfpb:{host:'www.consumerfinance.gov',url:'https://www.consumerfinance.gov/about-us/newsroom/feed/'}};
 const validDate=d=>typeof d==='string'&&Number.isFinite(Date.parse(d));
 const topicsFallback=[{id:'money',label:'Fees & bills',short:'FEES'},{id:'consumer',label:'Refunds & service',short:'SERVICE'},{id:'technology',label:'Broken apps',short:'APPS'},{id:'prices',label:'Price hikes',short:'PRICES'},{id:'utilities',label:'Outages',short:'OUTAGES'},{id:'transport',label:'Travel delays',short:'TRANSIT'},{id:'subscriptions',label:'Cancel button',short:'CANCEL'},{id:'daily',label:'Daily headaches',short:'DAILY'}];
@@ -240,9 +240,21 @@ function tick(){const now=performance.now(),dt=Math.min(250,Math.max(0,now-previ
  $('progress').style.width=(current()&&duration?Math.max(0,Math.min(100,(duration-remaining)/duration*100)):0)+'%';
 }
 async function request(path){const r=await fetch(path,{cache:'no-store',credentials:'omit',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);const e=await r.json();if(!valid(e))throw Error('Invalid source data');return e}
+// Both public URLs resolve the same authorized branch; the explicit ref is a bounded CDN freshness fallback.
+async function requestLatest(){
+ let primary=null;
+ try{primary=await request(PUBLIC_FEED)}catch{}
+ const known=edition?Date.parse(edition.capturedAt):-Infinity;
+ if(primary&&Date.parse(primary.capturedAt)>=known&&Date.now()-Date.parse(primary.capturedAt)<600000)return primary;
+ let alternate=null;
+ try{alternate=await request(PUBLIC_FEED_CANONICAL)}catch{}
+ const available=[primary,alternate].filter(Boolean).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt));
+ if(!available.length||Date.parse(available[0].capturedAt)<known)throw Error('No current verified public edition');
+ return available[0];
+}
 async function refresh(manual=false){
  if(loading)return;if(manual&&Date.now()-lastAttempt<60000){$('refresh').title='Checked within the last minute. Public feed polls about every five minutes.';return;}loading=true;$('refresh').disabled=true;$('refresh').textContent='Checking public feed…';lastAttempt=Date.now();
- try{const next=await request(PUBLIC_FEED);if(edition&&Date.parse(next.capturedAt)<Date.parse(edition.capturedAt))throw Error('Older public edition');setEdition(next)}
+ try{const next=await requestLatest();if(edition&&Date.parse(next.capturedAt)<Date.parse(edition.capturedAt))throw Error('Older public edition');setEdition(next)}
  catch{feedState='unavailable';$('sourceStatus').textContent='Public feed unavailable · '+(edition?'last verified date retained':'no verified edition loaded');$('editionAt').textContent=edition?'Last source check '+fmt(edition.capturedAt)+' · attempt '+fmt(new Date(lastAttempt).toISOString()):'No verified frustration edition loaded';$('editionBadge').textContent='SOURCE UNAVAILABLE';renderDesk('Verified source feed unavailable. Waiting for a successful check.','unavailable');}
  finally{loading=false;$('refresh').disabled=false;$('refresh').textContent='Check news';}
 }
