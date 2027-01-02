@@ -1,6 +1,7 @@
 import {visualFrame} from './visual-audio.mjs';
 import {MOUTH_SHAPES} from './viseme.mjs';
 import {chooseGesture,gesturePose} from './gesture-plan.mjs';
+import {mountStorybook} from './storybook.mjs';
 // Original 2D MAD anime illustration, derived from owner's supplied visual references.
 // All set graphics are decorative. Actual news and audio remain in app.js and neural modules.
 const mount=document.getElementById('studioArt'),broadcast=document.getElementById('broadcast'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,7 +49,7 @@ scene.innerHTML=`<div class="anime-backdrop"><svg xmlns="http://www.w3.org/2000/
  <g clip-path="url(#madRightEye)"><path id="madLidRight" fill="url(#madLid)" stroke="#12080d" stroke-width="7" stroke-linejoin="round"/></g>
 </g>
 </svg><svg class="anime-mouth" viewBox="0 0 1309 1201" preserveAspectRatio="xMidYMid meet"><g id="animeMouth" opacity="0"><path id="animeMouthSkin" d="M565 470Q650 460 740 470V515H565Z" fill="#fd2b22" stroke="none" opacity="0"/><path id="animeJaw" d="M576 500Q650 457 729 500Q650 528 576 500Z" fill="#260811" stroke="#100910" stroke-width="8" stroke-linejoin="round"/><path id="animeTeeth" d="M590 496Q651 469 715 496Q650 509 590 496Z" fill="#fff3e4" stroke="#160911" stroke-width="3"/><path id="animeTongue" d="M620 518Q650 509 680 518Q650 527 620 518Z" fill="#a9373c"/></g></svg></div><div class="anime-foreground"></div><div class="anime-impact" aria-hidden="true"></div><div class="anime-desk-mark">MAD<span>TV</span></div>`;
-mount.classList.add('has-anime');mount.append(scene);
+mount.classList.add('has-anime');mount.append(scene);mountStorybook(scene,broadcast,mount);
 const img=scene.querySelector('img'),host=scene.querySelector('.anime-host'),mouth=scene.querySelector('#animeMouth'),jaw=scene.querySelector('#animeJaw'),teeth=scene.querySelector('#animeTeeth'),tongue=scene.querySelector('#animeTongue'),mouthSkin=scene.querySelector('#animeMouthSkin');
 function ready(){scene.classList.add('is-ready');document.body.dataset.studio2d='ready'}
 function fail(){scene.remove();mount.classList.remove('has-anime');document.body.dataset.studio2d='unavailable'}

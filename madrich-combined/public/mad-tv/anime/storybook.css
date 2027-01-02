@@ -1,0 +1,18 @@
+/* Original visual narration. The live source/date and captions always remain above any card. */
+.anime-storybook{position:absolute;right:3.6%;top:var(--storybook-top,20%);width:var(--storybook-width,34%);margin:0;z-index:5;border:1px solid #78b8c2;border-radius:7px;overflow:hidden;background:#102235;box-shadow:0 7px 18px #0009;pointer-events:none;transform-origin:80% 20%;animation:storybook-in .24s cubic-bezier(.18,.82,.25,1) both}
+.anime-storybook[hidden]{display:none!important}
+.storybook-art{width:100%;aspect-ratio:240/148;background:#132539;overflow:hidden}
+.storybook-art svg{width:100%!important;height:100%!important;max-width:none!important;display:block;object-fit:contain}
+.anime-storybook figcaption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 6px;background:#102235;border-top:1px solid #6799aa;color:#e7f9fa;font:800 clamp(7px,.82vw,11px)/1.2 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;min-height:17px;box-sizing:border-box}
+.anime-storybook figcaption span{color:#9ad9dc;font:700 clamp(6px,.68vw,9px)/1.2 ui-monospace,monospace;letter-spacing:.07em}
+.anime-storybook figcaption b{overflow:hidden;text-overflow:ellipsis;font-weight:900}
+@keyframes storybook-in{from{opacity:0;transform:translateY(7px) scale(.94)}to{opacity:1;transform:none}}
+.anime-world.has-storybook .anime-host,.anime-world.has-storybook.is-gesture .anime-host{left:28.5%!important;width:min(48%,calc(var(--storybook-visible,70vh) * .94))!important;bottom:calc(var(--storybook-bottom,0px) + clamp(18px,calc(var(--storybook-visible,180px) * .10),42px) - 5px)!important;transition:none!important}
+.anime-world.has-storybook .anime-foreground,.anime-world.has-storybook.is-gesture .anime-foreground{height:clamp(18px,calc(var(--storybook-visible,180px) * .10),42px)!important;bottom:var(--storybook-bottom,0px)!important}
+.anime-world.has-storybook .anime-desk-mark,.anime-world.has-storybook.is-gesture .anime-desk-mark{bottom:calc(var(--storybook-bottom,0px) + 3px)!important;font-size:clamp(8px,1vw,14px)}
+.anime-world.has-storybook .anime-side-label.right{opacity:0}
+.anime-world.has-storybook .anime-side-label.left{opacity:.28}
+.anime-world.has-storybook .anime-sign{left:29%;opacity:.35}
+@media(max-width:720px){.anime-storybook{right:3%;border-radius:5px}.anime-storybook figcaption{gap:2px;padding:2px 3px;min-height:15px}.anime-storybook figcaption span{font-size:6px}.anime-storybook figcaption b{font-size:7px}.anime-world.has-storybook .anime-host,.anime-world.has-storybook.is-gesture .anime-host{left:27%!important;width:min(46%,calc(var(--storybook-visible,180px) * .92))!important}}
+body[data-motion=paused] .anime-storybook{animation:none!important}
+@media(prefers-reduced-motion:reduce){.anime-storybook{animation:none!important}.anime-world.has-storybook .anime-host{transition:none!important}}
