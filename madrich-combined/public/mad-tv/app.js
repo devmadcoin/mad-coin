@@ -3,11 +3,11 @@ const $=id=>document.getElementById(id),q=(s)=>document.querySelector(s);
 const PUBLIC_FEED='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-tv-feed/mad-tv-edition.json',FALLBACK='/mad-tv/edition.json',UPDATE_MS=300000,STALE_MS=900000,CONTRACT='Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump';
 const SOURCES_ALLOWED={ftc:'ftc.gov',fda:'fda.gov',bls:'bls.gov',trends:'google.com',github:'githubstatus.com'};const validDate=d=>typeof d==='string'&&Number.isFinite(Date.parse(d));
 const topicsFallback=[{id:'money',label:'Bills & fees',short:'BILLS'},{id:'consumer',label:'Consumer rights',short:'CONSUMER'},{id:'technology',label:'Tech & privacy',short:'TECH'},{id:'economy',label:'Economy & jobs',short:'ECONOMY'},{id:'safety',label:'Food & safety',short:'SAFETY'},{id:'environment',label:'Energy & climate',short:'ENERGY'},{id:'transport',label:'Travel & services',short:'TRAVEL'},{id:'culture',label:'Media & culture',short:'CULTURE'}];
-let edition=null,index=0,paused=false,loading=false,remaining=15000,previous=performance.now(),voiceOn=true,needsGesture=false,voiceFault=false,speechActive=false,speechTest=false,speechEpoch=0,speechStarted=0,availableVoices=[],visible=!document.hidden,lastAttempt=0,activeCamera="wide",captionCue="";
+let edition=null,index=0,paused=false,loading=false,remaining=15000,previous=performance.now(),voiceOn=true,needsGesture=false,voiceFault=false,autoRetryUsed=false,speechActive=false,speechTest=false,speechEpoch=0,speechStarted=0,speechHasStarted=false,activeUtterance=null,availableVoices=[],voiceListChecked=false,visible=!document.hidden,lastAttempt=0,activeCamera="wide",captionCue="";
 try{voiceOn=window.localStorage?.getItem("mad-tv-sound")==="muted"?false:true}catch{}
 const duration=15000,reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const canSpeak='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-if(!canSpeak){$('read').disabled=true;$('read').textContent='Sound unavailable';$('voiceStatus').textContent='Speech is not supported by this browser.'}
+
 function fmt(d){const x=new Date(d);return Number.isFinite(x.getTime())?new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(x)+' UTC':'Not available'}
 function safe(u){try{const x=new URL(u);return x.protocol==='https:'?x.href:null}catch{return null}}
 function create(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
@@ -85,20 +85,33 @@ function renderStory(){
  document.querySelectorAll('.rundown-card').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.story)===index)));
  $('prev').disabled=edition.stories.length<2;$('next').disabled=edition.stories.length<2;$('replay').disabled=false;
 }
-function setSpeaking(active,test=false){speechActive=active;speechTest=active&&test;if(!active)document.body.dataset.speaking='false';if(active)speechStarted=performance.now();}
+function setSpeaking(active,test=false){speechActive=active;speechTest=active&&test;if(!active){document.body.dataset.speaking='false';speechHasStarted=false;activeUtterance=null;}if(active)speechStarted=performance.now();}
 function stopVoice(){speechEpoch++;setSpeaking(false);if(canSpeak)try{speechSynthesis.cancel()}catch{}}
-function selectedVoice(){return availableVoices.find(v=>/^Microsoft Mark(?:\s|$)/i.test(v.name)&&/^en-US$/i.test(v.lang));}
+function markIdentity(v){
+ const name=String(v?.name||'').normalize('NFKC').trim().replace(/\s+/g,' '),uri=String(v?.voiceURI||'').normalize('NFKC').trim();
+ const locale=String(v?.lang||'').trim().replaceAll('_','-').toLowerCase();
+ if(!/^en-us(?:-x-[a-z0-9-]+)?$/.test(locale))return false;
+ const explicit=/^Microsoft\s+Mark(?:$|[\s(\-–:])/i;
+ const registry=/(?:^|[\\/:.#])(?:MSTTS_V\d+_enUS_MarkM|TTS_MS_EN-US_MARK_11(?:_0)?)(?:$|[\\/:.#])/i;
+ return explicit.test(name)||explicit.test(uri)||registry.test(uri);
+}
+function selectedVoice(){return availableVoices.find(markIdentity);}
 function updateVoiceStatus(){
- if(!canSpeak)return;
- const v=selectedVoice(),b=$('read');
- b.disabled=!v&&voiceOn;b.setAttribute('aria-pressed',String(voiceOn&&!!v&&!needsGesture&&!voiceFault));
- const label=!voiceOn?'Unmute':!v?'Mark unavailable':needsGesture||voiceFault?'Enable sound':'Mute';
- b.textContent=label;b.setAttribute('aria-label',label==='Mute'?'Mute sound':label==='Unmute'?'Unmute sound':label);
- b.dataset.sound=!voiceOn?'muted':!v||needsGesture||voiceFault?'blocked':'on';
- $('voiceStatus').textContent=!voiceOn?'Sound muted.':!v?'Microsoft Mark is unavailable on this device.':needsGesture?'Autoplay blocked. Enable sound to listen.':voiceFault?'Voice could not play. Tap Enable sound to retry.':'Microsoft Mark · full volume.';
+ const v=canSpeak?selectedVoice():null;
+ let state,label,detail;
+ if(!canSpeak){state='missing';label='Sound unavailable';detail='This browser does not support speech playback.';}
+ else if(!voiceOn){state='muted';label='Sound off · Unmute';detail='Muted by you. Your setting is saved.';}
+ else if(!v){state='missing';label=voiceListChecked?'Check Mark voice':'Checking voice…';detail=voiceListChecked?'Microsoft Mark is not available. No substitute voice.':'Checking the device’s Microsoft Mark voice.';}
+ else if(needsGesture||voiceFault){state='blocked';label='Tap for sound';detail=needsGesture?'Browser blocked autoplay. Tap to listen.':'Mark could not start. Tap to retry.';}
+ else if(speechActive&&!speechHasStarted){state='pending';label='Starting sound · Mute';detail='Waiting for Microsoft Mark to start.';}
+ else{state='on';label='Sound on · Mute';detail=paused?'Sound ready · rundown paused.':'Microsoft Mark · full volume.';}
+ for(const id of ['read','readSecondary']){const b=$(id);b.disabled=!canSpeak;b.setAttribute('aria-pressed',String(state==='on'||state==='pending'));b.textContent=label;b.setAttribute('aria-label',label);b.dataset.sound=state;}
+ $('voiceStatus').textContent=detail;
 }
 function loadVoices(){
- if(!canSpeak)return;availableVoices=speechSynthesis.getVoices();updateVoiceStatus();
+ if(!canSpeak){updateVoiceStatus();return;}
+ try{availableVoices=speechSynthesis.getVoices()||[];}catch{availableVoices=[];}
+ voiceListChecked=true;updateVoiceStatus();
  if(voiceOn&&!needsGesture&&!voiceFault&&!speechActive&&!paused&&current()&&selectedVoice())speak();
 }
 function normalizedLine(t){return String(t||'').trim().replace(/[.!?]+$/,'')+'.';}
@@ -113,15 +126,15 @@ function anchorScript(s,dramatic){
 }
 function playLines(lines,dramatic=false,test=false){
  if(!canSpeak||!visible||needsGesture||voiceFault)return;const v=selectedVoice();if(!v){updateVoiceStatus();return;}
- stopVoice();const stamp=speechEpoch,s=current();setSpeaking(true,test);
- const finish=()=>{if(stamp!==speechEpoch)return;setSpeaking(false);remaining=1000;camera('wide','BACK TO DESK',s?.title||'News desk','HEADLINE');};
- const fail=ev=>{if(stamp!==speechEpoch||ev?.error==='canceled'||ev?.error==='interrupted')return;stopVoice();needsGesture=ev?.error==='not-allowed'||ev?.error==='not_allowed';voiceFault=!needsGesture;updateVoiceStatus();silentCue();};
+ stopVoice();const stamp=speechEpoch,s=current();setSpeaking(true,test);updateVoiceStatus();if(speechSynthesis.paused)try{speechSynthesis.resume()}catch{}
+ const finish=()=>{if(stamp!==speechEpoch)return;setSpeaking(false);updateVoiceStatus();remaining=1000;camera('wide','BACK TO DESK',s?.title||'News desk','HEADLINE');};
+ const fail=ev=>{if(stamp!==speechEpoch)return;stopVoice();needsGesture=ev?.error==='not-allowed'||ev?.error==='not_allowed';voiceFault=!needsGesture;updateVoiceStatus();silentCue();};
  function play(i){
   if(stamp!==speechEpoch)return;if(i===lines.length){finish();return;}
-  try{const line=lines[i],u=new SpeechSynthesisUtterance(line);u.lang=v.lang;u.voice=v;u.pitch=dramatic?(i===0?.98:.94):1;u.rate=dramatic?(i===0?1.01:1.045):.99;u.volume=1;
-  u.onstart=()=>{if(stamp!==speechEpoch)return;speechStarted=performance.now();document.body.dataset.speaking='true';if(i===0)camera('source','SOURCE CHECK',s?.title||line,'HEADLINE');else camera('reaction','MAD EDITORIAL',line,'MAD TAKE');};
+  try{const line=lines[i],u=new SpeechSynthesisUtterance(line);u.lang=v.lang;u.voice=v;u.pitch=dramatic?(i===0?.98:.94):1;u.rate=dramatic?(i===0?1.01:1.045):.99;u.volume=1;activeUtterance=u;speechHasStarted=false;speechStarted=performance.now();
+  u.onstart=()=>{if(stamp!==speechEpoch)return;speechStarted=performance.now();speechHasStarted=true;updateVoiceStatus();document.body.dataset.speaking='true';if(i===0)camera('source','SOURCE CHECK',s?.title||line,'HEADLINE');else camera('reaction','MAD EDITORIAL',line,'MAD TAKE');};
   u.onboundary=ev=>{if(stamp!==speechEpoch||i!==0||!s)return;const headline=normalizedLine(s.title);if(ev.charIndex>=headline.length)camera('source','SOURCE CHECK',line.slice(headline.length).trim()||s.title,'SOURCE NOTE');};
-  u.onend=()=>{if(stamp!==speechEpoch)return;document.body.dataset.speaking='false';play(i+1);};
+  u.onend=()=>{if(stamp!==speechEpoch)return;document.body.dataset.speaking='false';activeUtterance=null;play(i+1);};
   u.onerror=fail;speechSynthesis.speak(u);
   }catch{fail();}
  }play(0);
@@ -135,10 +148,11 @@ function syncMotion(){
  const stop=paused||!visible;document.body.dataset.motion=stop?'paused':'running';
  $('pause').textContent=paused?'▶ Play':'Ⅱ Pause';$('pause').setAttribute('aria-pressed',String(paused));
  $('playerStatus').textContent=paused?'Rundown paused':!visible?'Tab inactive':voiceOn&&selectedVoice()&&!needsGesture&&!voiceFault?'Auto rundown · MAD voice':'Auto rundown · 15s per story';
- if(!visible){stopVoice();}previous=performance.now();
+ if(!visible){stopVoice();}updateVoiceStatus();previous=performance.now();
 }
 function tick(){const now=performance.now(),dt=Math.min(250,Math.max(0,now-previous));previous=now;
- if(speechActive&&!paused&&now-speechStarted>50000){stopVoice();voiceFault=true;updateVoiceStatus();}
+ if(speechActive&&!paused&&!speechHasStarted&&now-speechStarted>7000){stopVoice();needsGesture=true;voiceFault=false;updateVoiceStatus();}
+ if(speechActive&&!paused&&speechHasStarted&&now-speechStarted>50000){stopVoice();voiceFault=true;updateVoiceStatus();}
  if(!paused&&visible&&edition&&!speechActive){remaining-=dt;if(remaining<=0){select(index+1)}else silentCue();}
  $('progress').style.width=(edition?Math.max(0,Math.min(100,(duration-remaining)/duration*100)):0)+'%';
 }
@@ -158,19 +172,21 @@ $('copyContract').onclick=async()=>{
 };
 $('prev').onclick=()=>select(index-1,true);$('next').onclick=()=>select(index+1,true);$('replay').onclick=()=>select(index,true);
 $('pause').onclick=()=>{paused=!paused;syncMotion();if(paused){if(speechActive)try{speechSynthesis.pause();document.body.dataset.speaking='false'}catch{stopVoice();}}else if(speechActive){try{speechSynthesis.resume();speechStarted=performance.now();document.body.dataset.speaking='true';}catch{stopVoice();}}else if(voiceOn)speak();};
-$('read').onclick=()=>{
+const handleSoundClick=()=>{
  if(!canSpeak)return;
- if(needsGesture||voiceFault||!voiceOn){voiceOn=true;needsGesture=false;voiceFault=false;try{window.localStorage?.setItem('mad-tv-sound','on')}catch{}loadVoices();if(!speechActive&&selectedVoice()&&!paused)speak();}
+ if(!voiceOn||needsGesture||voiceFault||!selectedVoice()){voiceOn=true;needsGesture=false;voiceFault=false;try{window.localStorage?.setItem('mad-tv-sound','on')}catch{}loadVoices();if(!speechActive&&selectedVoice()&&!paused)speak();}
  else{voiceOn=false;try{window.localStorage?.setItem('mad-tv-sound','muted')}catch{}stopVoice();silentCue();}
  updateVoiceStatus();syncMotion();
 };
+$('read').onclick=handleSoundClick;$('readSecondary').onclick=handleSoundClick;
 if(canSpeak){
  loadVoices();speechSynthesis.addEventListener?.('voiceschanged',loadVoices);
- // A genuine ordinary viewer gesture can clear an autoplay restriction. Never override a mute or pause.
- const unlock=ev=>{if(!ev.isTrusted||!voiceOn||!needsGesture||paused||!visible||voiceFault||!selectedVoice()||ev.target?.closest?.('#read,#pause'))return;needsGesture=false;updateVoiceStatus();if(!speechActive)speak();};
+ // Some browsers populate the voice list asynchronously without a timely voiceschanged event.
+ for(const ms of [350,1200,3000,6000])window.setTimeout?.(()=>{if(!selectedVoice())loadVoices();},ms);
+ // One genuine non-audio interaction may unlock autoplay, never override a mute/pause or fake a gesture.
+ const unlock=ev=>{if(!ev.isTrusted||autoRetryUsed||!voiceOn||!needsGesture||paused||!visible||voiceFault||!selectedVoice()||ev.target?.closest?.('#read,#readSecondary,#pause'))return;autoRetryUsed=true;needsGesture=false;updateVoiceStatus();if(!speechActive)speak();};
  document.addEventListener('click',unlock);document.addEventListener('keydown',unlock);
- 
-}
+}else updateVoiceStatus();
 $('refresh').onclick=()=>refresh(true);reduce.addEventListener?.('change',()=>{syncMotion()});
 document.addEventListener('visibilitychange',()=>{visible=!document.hidden;syncMotion();if(visible&&Date.now()-lastAttempt>UPDATE_MS)refresh();else if(visible&&voiceOn&&!paused&&!speechActive&&!needsGesture&&!voiceFault)speak();});
 window.addEventListener('pagehide',stopVoice);setInterval(tick,100);setInterval(()=>{if(visible&&Date.now()-lastAttempt>=UPDATE_MS)refresh()},60000);
