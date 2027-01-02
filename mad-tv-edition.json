@@ -1,7 +1,7 @@
 {
   "version": 1,
   "mode": "refreshed",
-  "capturedAt": "2027-01-02T10:15:24.812Z",
+  "capturedAt": "2027-01-02T10:20:46.038Z",
   "topics": [
     {
       "id": "money",
@@ -186,15 +186,15 @@
       "fact": "FDA lists this product notice in its recall and safety-alert feed. Refer to the source for the exact affected product, lot numbers and official instructions. This preview supplies no medical advice and makes no claim about individual harm."
     },
     {
-      "id": "ftc-FTC%20Gives%20Final%20Approval%20to%20Order%20Requiring%20FleetCor%20to%20Pay%20%24100%20Million%20for%20Charging%20Un",
+      "id": "ftc-FTC%20Secures%20%2416%20Million%20Order%20Against%20Buy%20Now%2C%20Pay%20Later%20Fintech%20Klarna%20for%20Falsely%20Pr",
       "topic": "money",
-      "title": "FTC Gives Final Approval to Order Requiring FleetCor to Pay $100 Million for Charging Unauthorized Fees",
+      "title": "FTC Secures $16 Million Order Against Buy Now, Pay Later Fintech Klarna for Falsely Promising Buyer Protection",
       "source": "FTC",
       "sourceId": "ftc",
-      "sourceUrl": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-gives-final-approval-order-requiring-fleetcor-pay-100-million-charging-unauthorized-fees",
+      "sourceUrl": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-secures-16-million-order-against-buy-now-pay-later-fintech-klarna-falsely-promising-buyer",
       "publishedAt": "2026-12-15T12:00:00.000Z",
       "kind": "Official notice",
-      "editorial": "Original commentary: the rules around a price should be as clear as the price itself.",
+      "editorial": "Original commentary: transparency is more useful than a dramatic headline.",
       "fact": "The Federal Trade Commission published this notice. Its headline describes an agency announcement, claim, policy or enforcement action. Allegations are not automatically findings; read the original notice for its legal status."
     },
     {
@@ -210,15 +210,15 @@
       "fact": "FDA lists this product notice in its recall and safety-alert feed. Refer to the source for the exact affected product, lot numbers and official instructions. This preview supplies no medical advice and makes no claim about individual harm."
     },
     {
-      "id": "ftc-FTC%20Secures%20%2416%20Million%20Order%20Against%20Buy%20Now%2C%20Pay%20Later%20Fintech%20Klarna%20for%20Falsely%20Pr",
+      "id": "ftc-FTC%20Gives%20Final%20Approval%20to%20Order%20Requiring%20FleetCor%20to%20Pay%20%24100%20Million%20for%20Charging%20Un",
       "topic": "money",
-      "title": "FTC Secures $16 Million Order Against Buy Now, Pay Later Fintech Klarna for Falsely Promising Buyer Protection",
+      "title": "FTC Gives Final Approval to Order Requiring FleetCor to Pay $100 Million for Charging Unauthorized Fees",
       "source": "FTC",
       "sourceId": "ftc",
-      "sourceUrl": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-secures-16-million-order-against-buy-now-pay-later-fintech-klarna-falsely-promising-buyer",
+      "sourceUrl": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-gives-final-approval-order-requiring-fleetcor-pay-100-million-charging-unauthorized-fees",
       "publishedAt": "2026-12-15T12:00:00.000Z",
       "kind": "Official notice",
-      "editorial": "Original commentary: transparency is more useful than a dramatic headline.",
+      "editorial": "Original commentary: the rules around a price should be as clear as the price itself.",
       "fact": "The Federal Trade Commission published this notice. Its headline describes an agency announcement, claim, policy or enforcement action. Allegations are not automatically findings; read the original notice for its legal status."
     },
     {
@@ -249,7 +249,7 @@
       "id": "ftc",
       "label": "FTC",
       "url": "https://www.ftc.gov/feeds/press-release.xml",
-      "fetchedAt": "2027-01-02T10:15:24.812Z",
+      "fetchedAt": "2027-01-02T10:20:46.038Z",
       "examined": 10,
       "included": 5,
       "ok": true
@@ -258,7 +258,7 @@
       "id": "fda",
       "label": "FDA",
       "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml",
-      "fetchedAt": "2027-01-02T10:15:24.812Z",
+      "fetchedAt": "2027-01-02T10:20:46.038Z",
       "examined": 8,
       "included": 6,
       "ok": true
@@ -267,7 +267,7 @@
       "id": "bls",
       "label": "BLS",
       "url": "https://www.bls.gov/feed/bls_latest.rss",
-      "fetchedAt": "2027-01-02T10:15:24.812Z",
+      "fetchedAt": "2027-01-02T10:20:46.038Z",
       "examined": 1,
       "included": 1,
       "ok": true
@@ -276,7 +276,7 @@
       "id": "trends",
       "label": "Google Trends · US",
       "url": "https://trends.google.com/trending/rss?geo=US",
-      "fetchedAt": "2027-01-02T10:15:24.812Z",
+      "fetchedAt": "2027-01-02T10:20:46.038Z",
       "examined": 10,
       "included": 0,
       "ok": true
@@ -285,7 +285,7 @@
       "id": "github",
       "label": "GitHub Status",
       "url": "https://www.githubstatus.com/api/v2/incidents.json",
-      "fetchedAt": "2027-01-02T10:15:24.812Z",
+      "fetchedAt": "2027-01-02T10:20:46.038Z",
       "examined": 12,
       "included": 3,
       "ok": true
@@ -294,22 +294,43 @@
   "scope": "Selected official notices and US search-interest metadata. Counts are included items, not public sentiment, reach or total news attention.",
   "leads": {
     "mode": "unverified",
-    "checkedAt": "2027-01-02T10:15:09.180Z",
-    "examined": 5,
+    "checkedAt": "2027-01-02T10:20:49.525Z",
+    "examined": 10,
     "items": [
+      {
+        "id": 51158415,
+        "title": "Chronicle is an open-source, local-first memex",
+        "publishedAt": "2027-01-02T10:12:35.000Z",
+        "discussionUrl": "https://news.ycombinator.com/item?id=51158415",
+        "score": 1
+      },
+      {
+        "id": 51158409,
+        "title": "Templates for running multiple AI coding agents as a team",
+        "publishedAt": "2027-01-02T10:11:25.000Z",
+        "discussionUrl": "https://news.ycombinator.com/item?id=51158409",
+        "score": 2
+      },
+      {
+        "id": 51158394,
+        "title": "Human alignment is the real danger of AI",
+        "publishedAt": "2027-01-02T10:08:24.000Z",
+        "discussionUrl": "https://news.ycombinator.com/item?id=51158394",
+        "score": 1
+      },
       {
         "id": 51157653,
         "title": "Maple Mono 8: open-source rounded monospace font with variable weight",
         "publishedAt": "2027-01-02T08:15:53.000Z",
         "discussionUrl": "https://news.ycombinator.com/item?id=51157653",
-        "score": 50
+        "score": 52
       },
       {
         "id": 51147014,
         "title": "Ask HN: What tools are you using to avoid AI lock in?",
         "publishedAt": "2027-01-01T14:12:19.000Z",
         "discussionUrl": "https://news.ycombinator.com/item?id=51147014",
-        "score": 552
+        "score": 556
       }
     ],
     "scope": "HN recent and top-story sample, unverified community leads; no identity, body, comments or public sentiment inference."
