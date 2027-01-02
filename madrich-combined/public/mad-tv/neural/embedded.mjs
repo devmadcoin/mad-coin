@@ -1,6 +1,6 @@
 import {VERSION,FORMAT,localProfile,sha256,manifestStory,mp3Magic,MAX_CLIP_BYTES} from './contracts.mjs';
-export const VOICE_URL='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-voice-feed/mad-tv-voice.json';
-export const MIKE_PROFILE=localProfile({voice:'piper-en_US-mike-medium',revision:'sha256:6876866e3dfadc7f044bc5e4fbac16c47b5a1e79eaec04e3bb0c2c6e9da8a857:piper-1.9.3-v1'});
+export const VOICE_URL='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-voice-rant-feed/mad-tv-voice.json';
+export const MIKE_PROFILE=localProfile({voice:'piper-en_US-mike-medium',revision:'sha256:6876866e3dfadc7f044bc5e4fbac16c47b5a1e79eaec04e3bb0c2c6e9da8a857:piper-1.9.3-rant-v2'});
 export const MAX_JSON=972800,MAX_DECODED=1048576,MAX_ASSETS=64;
 const hex=/^[a-f0-9]{64}$/;
 export async function readVoiceManifest(fetcher=(...args)=>fetch(...args)){
