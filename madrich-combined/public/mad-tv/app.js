@@ -1,3 +1,5 @@
+import {NarrationBridge} from '/mad-tv/neural/bridge.mjs';
+import {MIKE_PROFILE} from '/mad-tv/neural/embedded.mjs';
 (()=>{'use strict';
 const $=id=>document.getElementById(id),q=(s)=>document.querySelector(s);
 const PUBLIC_FEED='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-tv-feed/mad-tv-frustrations.json',UPDATE_MS=300000,STALE_MS=900000,CONTRACT='Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump';
@@ -9,7 +11,7 @@ const storyStatus={ongoing:'ONGOING REPORT',monitoring:'MONITORING',resolved:'RE
 let edition=null,index=0,paused=false,loading=false,remaining=15000,previous=performance.now(),voiceOn=true,needsGesture=false,voiceFault=false,autoRetryUsed=false,speechActive=false,speechTest=false,speechEpoch=0,speechStarted=0,speechHasStarted=false,activeUtterance=null,availableVoices=[],voiceListChecked=false,visible=!document.hidden,lastAttempt=0,activeCamera="wide",captionCue="";
 try{voiceOn=window.localStorage?.getItem("mad-tv-sound")==="muted"?false:true}catch{}
 let duration=15000,recap=false,queuedEdition=null,useSystemDefault=false,spokenVoiceName=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const canSpeak='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+const canSpeak=typeof Audio==='function';let neuralBridge=null,neuralStatus='preparing',neuralPreparing=false,prepareToken=0;
 
 function fmt(d){const x=new Date(d);return Number.isFinite(x.getTime())?new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(x)+' UTC':'Not available'}
 function safe(u){try{const x=new URL(u);return x.protocol==='https:'?x.href:null}catch{return null}}
@@ -94,7 +96,7 @@ function startRecap(){
  $('slateName').textContent='Latest source edition';$('slateDate').textContent='Checked '+fmt(edition.capturedAt);$('playerStatus').textContent='Edition recap · repeats automatically';
 }
 function renderStandby(message='No current qualifying disruption reports.'){
- recap=false;stopVoice();camera('wide','SOURCE DESK STANDBY',message,'STANDBY');
+ recap=false;stopVoice();neuralBridge?.dispose();neuralPreparing=false;prepareToken++;camera('wide','SOURCE DESK STANDBY',message,'STANDBY');
  $('storyType').textContent='STANDBY';$('storyCategory').textContent='SOURCE DESK';$('storyNumber').textContent='— / —';$('headline').textContent=message;
  $('detailTitle').textContent='The source desk is waiting.';$('published').textContent='No story on air';$('facts').textContent='We will only show a verified qualifying source report with its actual publication or source-update date.';$('editorial').textContent='No made-up breaking news. The next genuine report goes on air when it is available.';$('sourceLink').href='#method';$('sourceLink').textContent='How source selection works';
  $('slateName').textContent='Source desk';$('slateDate').textContent='No source story on air';$('tickerText').textContent='STANDBY · Waiting for qualifying verified reports.';$('prev').disabled=true;$('next').disabled=true;$('replay').disabled=true;
@@ -129,67 +131,57 @@ function renderStory(){
  const url=safe(s.sourceUrl);$('sourceLink').href=url||'#method';$('sourceLink').textContent='Read the original source';
  document.querySelectorAll('.monitor').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===s.topic)));
  document.querySelectorAll('.rundown-card').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.story)===index)));
- $('prev').disabled=edition.stories.length<2;$('next').disabled=edition.stories.length<2;$('replay').disabled=false;
+ $('prev').disabled=edition.stories.length<2;$('next').disabled=edition.stories.length<2;$('replay').disabled=false;prepareNeural();
 }
 function setSpeaking(active,test=false){speechActive=active;speechTest=active&&test;if(!active){document.body.dataset.speaking='false';speechHasStarted=false;activeUtterance=null;spokenVoiceName=null;}if(active)speechStarted=performance.now();}
-function stopVoice(){speechEpoch++;setSpeaking(false);if(canSpeak)try{speechSynthesis.cancel()}catch{}}
-function markIdentity(v){
- const name=String(v?.name||'').normalize('NFKC').trim().replace(/\s+/g,' '),uri=String(v?.voiceURI||'').normalize('NFKC').trim();
- const locale=String(v?.lang||'').trim().replaceAll('_','-').toLowerCase();
- if(!/^en-us(?:-x-[a-z0-9-]+)?$/.test(locale))return false;
- const explicit=/^Microsoft\s+Mark(?:$|[\s(\-–:])/i;
- const registry=/(?:^|[\\/:.#])(?:MSTTS_V\d+_enUS_MarkM|TTS_MS_EN-US_MARK_11(?:_0)?)(?:$|[\\/:.#])/i;
- return explicit.test(name)||explicit.test(uri)||registry.test(uri);
-}
-function selectedVoice(){
- if(useSystemDefault)return null;
- const english=availableVoices.filter(v=>/^en(?:[-_]|$)/i.test(String(v?.lang||'')));
- const score=v=>{const n=String(v?.name||'');return (/^en[-_]us(?:[-_]|$)/i.test(v.lang)?100:0)+(/\b(?:Alex|Daniel|Aaron|Tom|Fred|Evan|Nathan|Oliver|Michael|David|James)\b/i.test(n)?35:0)+(/enhanced|premium|natural|neural/i.test(n)?20:0)+(v.localService?8:0)+(/Samantha|Google US English/i.test(n)?12:0)+(v.default?3:0)};
- return english.find(markIdentity)||english.sort((a,b)=>score(b)-score(a))[0]||null;
-}
-function voiceLabel(v=selectedVoice()){return v?String(v.name||'Device English voice').slice(0,100):'Device English voice (system default)';}
-
+function stopVoice(){speechEpoch++;setSpeaking(false);neuralBridge?.stop();if(neuralPreparing)neuralStatus='preparing';}
 function updateVoiceStatus(){
- const v=canSpeak?selectedVoice():null,actual=spokenVoiceName||voiceLabel(v);
  let state,label,detail;
- if(!canSpeak){state='missing';label='Sound unavailable';detail='This browser does not support speech playback.';}
+ if(!canSpeak){state='missing';label='Sound unavailable';detail='This browser does not support audio playback.';}
  else if(!voiceOn){state='muted';label='Sound off · Unmute';detail='Muted by you. Your setting is saved.';}
- else if(!current()){state='blocked';label='Tap for sound';detail='Waiting for a verified story. Tap for sound when the story arrives.';}
- else if(needsGesture||voiceFault){state='blocked';label='Tap for sound';detail=needsGesture?'Your browser needs a tap before sound can play.':'Device speech could not start. Tap to retry.';}
- else if(speechActive&&!speechHasStarted){state='pending';label='Starting sound · Mute';detail='Starting '+actual+'.';}
- else{state='on';label='Sound on · Mute';detail=paused?'Sound ready · rundown paused.':actual+' · full volume.';}
+ else if(!current()){state='pending';label='Sound ready';detail='Waiting for a verified story.';}
+ else if(neuralStatus==='preparing'){state='pending';label='Loading sound · Mute';detail='Validating cached Mike audio.';}
+ else if(neuralStatus==='captions-only'){state='missing';label='Sound unavailable';detail='No matching verified Mike recording yet. Captions continue automatically.';}
+ else if(needsGesture||voiceFault||neuralStatus==='tap-for-sound'){state='blocked';label='Tap for sound';detail='Your browser needs a tap to start Mike narration.';}
+ else if(speechActive&&!speechHasStarted){state='pending';label='Starting sound · Mute';detail='Starting cached Mike narration.';}
+ else{state='on';label='Sound on · Mute';detail=paused?'Sound ready · rundown paused.':speechActive?'Mike · local neural voice, full volume.':'Mike · sound ready.';}
  for(const id of ['read','readSecondary']){const b=$(id);b.disabled=!canSpeak;b.setAttribute('aria-pressed',String(state==='on'||state==='pending'));b.textContent=label;b.setAttribute('aria-label',label);b.dataset.sound=state;}
- $('voiceStatus').textContent=detail;$('voiceName').textContent=canSpeak?actual:'Speech unavailable';
- $('playerStatus').textContent=paused?'Rundown paused':!visible?'Tab inactive':recap?'Edition recap · repeats automatically':state==='pending'?'Starting device voice':state==='on'&&speechActive&&speechHasStarted?'Auto rundown · device voice':'Auto rundown · reading pace';
-}
-function loadVoices(){
- if(!canSpeak){updateVoiceStatus();return;}
- try{availableVoices=speechSynthesis.getVoices()||[];}catch{availableVoices=[];}
- voiceListChecked=true;updateVoiceStatus();
- if(voiceOn&&!needsGesture&&!voiceFault&&!speechActive&&!paused&&!recap&&current())speak();
+ $('voiceStatus').textContent=detail;$('voiceName').textContent=canSpeak?'Mike · neural voice':'Audio unavailable';
+ $('playerStatus').textContent=paused?'Rundown paused':!visible?'Tab inactive':recap?'Edition recap · repeats automatically':state==='pending'?'Loading Mike narration':state==='on'&&speechActive&&speechHasStarted?'Auto rundown · Mike':'Auto rundown · reading pace';
 }
 function normalizedLine(t){return String(t||'').trim().replace(/[.!?]+$/,'')+'.';}
-function playLines(lines,dramatic=false){
- if(!canSpeak||!visible||needsGesture||voiceFault||recap)return;const v=selectedVoice();
- stopVoice();const stamp=speechEpoch,s=current();spokenVoiceName=voiceLabel(v);setSpeaking(true);updateVoiceStatus();if(speechSynthesis.paused)try{speechSynthesis.resume()}catch{}
- const finish=()=>{if(stamp!==speechEpoch)return;setSpeaking(false);updateVoiceStatus();
-  if(queuedEdition){const next=queuedEdition;setEdition(next,true,true,false);const updated=current();if(!updated)return;
-   const changes=updated.id!==s?.id||updated.title!==s?.title||updated.fact!==s?.fact||updated.editorial!==s?.editorial||updated.frustration.status!==s?.frustration.status;
-   if(changes){newTiming(updated);silentCue();if(voiceOn&&!paused)speak();return;}
-  }
-  remaining=1500;camera('wide','BACK TO DESK',displayTitle(current()||s),'HEADLINE');};
- const fail=ev=>{if(stamp!==speechEpoch)return;stopVoice();needsGesture=ev?.error==='not-allowed'||ev?.error==='not_allowed';voiceFault=!needsGesture;updateVoiceStatus();silentCue();};
- function play(i){
-  if(stamp!==speechEpoch)return;if(i===lines.length){finish();return;}
-  try{const line=lines[i],take=line.tag==='MAD TAKE',u=new SpeechSynthesisUtterance(line.text);u.lang=v?.lang||'en-US';if(v)u.voice=v;u.pitch=dramatic?(take?.94:.98):1;u.rate=dramatic?(take?1.045:1.01):.99;u.volume=1;activeUtterance=u;speechHasStarted=false;speechStarted=performance.now();
-  u.onstart=()=>{if(stamp!==speechEpoch)return;speechStarted=performance.now();speechHasStarted=true;updateVoiceStatus();document.body.dataset.speaking='true';remaining=duration-lines.slice(0,i).reduce((n,c)=>n+c.ms,0);camera(line.mode,line.label,line.text,line.tag);};
-  u.onboundary=()=>{if(stamp===speechEpoch&&speechHasStarted)camera(line.mode,line.label,line.text,line.tag);};
-  u.onend=()=>{if(stamp!==speechEpoch)return;document.body.dataset.speaking='false';activeUtterance=null;play(i+1);};
-  u.onerror=fail;speechSynthesis.speak(u);
-  }catch{fail();}
- }play(0);
+function playLines(){/* Mike audio is rendered externally; visitors never synthesize speech. */}
+async function prepareNeural(){
+ if(!canSpeak||!neuralBridge||!current()||recap)return;
+ const fingerprint=neuralBridge.fingerprintOf(current());
+ if(neuralBridge.plan&&neuralBridge.fingerprint===fingerprint&&neuralBridge.player.ready(neuralBridge.plan.storyKey)){if(!speechActive)neuralStatus='ready';updateVoiceStatus();return;}
+ const token=++prepareToken;neuralPreparing=true;
+ const ok=await neuralBridge.prepare();if(token!==prepareToken)return;neuralPreparing=false;
+ if(ok&&voiceOn&&!needsGesture&&!voiceFault&&!paused&&!speechActive&&!recap&&visible)speak();
 }
-function speak(){const s=current();if(!canSpeak||!voiceOn||!s||needsGesture||voiceFault||paused||recap)return;newTiming(s);playLines(scriptCues(s),true);}
+function finishNeural(){
+ setSpeaking(false);updateVoiceStatus();const s=current();
+ if(queuedEdition){const next=queuedEdition;setEdition(next,true,true,false);const updated=current();if(!updated)return;
+  const changes=updated.id!==s?.id||updated.title!==s?.title||updated.fact!==s?.fact||updated.editorial!==s?.editorial||updated.frustration.status!==s?.frustration.status;
+  if(changes){newTiming(updated);silentCue();if(voiceOn&&!paused)speak();return;}
+ }
+ remaining=1500;camera('wide','BACK TO DESK',displayTitle(current()||s),'HEADLINE');
+}
+function speak(){const s=current();if(!canSpeak||!voiceOn||!s||needsGesture||voiceFault||paused||recap||!visible)return;
+ if(!neuralBridge||neuralPreparing||!['ready','tap-for-sound'].includes(neuralStatus))return;
+ newTiming(s);neuralBridge.play();
+}
+function initNeural(){
+ if(!canSpeak)return;
+ neuralBridge=new NarrationBridge({profile:MIKE_PROFILE,currentStory:current,scriptCues,caption:c=>{speechHasStarted=true;speechStarted=performance.now();document.body.dataset.speaking='true';camera(c.mode,c.label,c.text,c.tag);updateVoiceStatus();},finished:finishNeural,state:state=>{
+  neuralStatus=state;
+  if(state==='starting'){setSpeaking(true);speechHasStarted=false;}
+  else if(state==='playing')speechActive=true;
+  else if(state==='tap-for-sound'){setSpeaking(false);needsGesture=true;voiceFault=false;silentCue();}
+  else if(state==='captions-only'){setSpeaking(false);silentCue();}
+  updateVoiceStatus();
+ }});prepareNeural();
+}
 function select(n,manual=false){
  if(!edition?.stories?.length)return;
  stopVoice();if(queuedEdition){const next=queuedEdition;setEdition(next,true,true,false);if(!edition.stories.length)return;}recap=false;index=(n+edition.stories.length)%edition.stories.length;newTiming(current());previous=performance.now();renderStory();silentCue();syncMotion();if(voiceOn&&!paused)speak();
@@ -221,24 +213,19 @@ $('copyContract').onclick=async()=>{
  catch{try{const range=document.createRange();range.selectNodeContents($('madContract'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='Clipboard not available. Address selected; use Copy.';}catch{status.textContent='Clipboard not available. Select and copy the MAD address above.';}}
 };
 $('prev').onclick=()=>select(index-1,true);$('next').onclick=()=>select(index+1,true);$('replay').onclick=()=>select(index,true);
-$('pause').onclick=()=>{paused=!paused;syncMotion();if(paused){if(speechActive)try{speechSynthesis.pause();document.body.dataset.speaking='false'}catch{stopVoice();}}else if(speechActive){try{speechSynthesis.resume();speechStarted=performance.now();document.body.dataset.speaking='true';}catch{stopVoice();}}else if(voiceOn)speak();};
+$('pause').onclick=()=>{paused=!paused;syncMotion();if(paused){if(speechActive){neuralBridge?.pause();document.body.dataset.speaking='false';}}else if(speechActive){neuralBridge?.resume();speechStarted=performance.now();document.body.dataset.speaking='true';}else if(voiceOn)speak();};
 const handleSoundClick=()=>{
  if(!canSpeak)return;
- if(!current()){voiceOn=true;needsGesture=true;voiceFault=false;try{window.localStorage?.setItem('mad-tv-sound','on')}catch{}updateVoiceStatus();return;}
- if(voiceFault&&selectedVoice())useSystemDefault=true;
- if(!voiceOn||needsGesture||voiceFault){voiceOn=true;needsGesture=false;voiceFault=false;try{window.localStorage?.setItem('mad-tv-sound','on')}catch{}loadVoices();if(!speechActive&&!paused)speak();}
- else{voiceOn=false;try{window.localStorage?.setItem('mad-tv-sound','muted')}catch{}stopVoice();silentCue();}
+ if(!current()||neuralStatus==='preparing'){voiceOn=!voiceOn;needsGesture=false;voiceFault=false;try{window.localStorage?.setItem('mad-tv-sound',voiceOn?'on':'muted')}catch{}if(!voiceOn)stopVoice();updateVoiceStatus();return;}
+ if(!voiceOn||needsGesture||voiceFault||neuralStatus==='tap-for-sound'||neuralStatus==='captions-only'){
+  voiceOn=true;needsGesture=false;voiceFault=false;try{window.localStorage?.setItem('mad-tv-sound','on')}catch{}
+  if(neuralStatus==='captions-only')prepareNeural();else if(!speechActive&&!paused)speak();
+ }else{voiceOn=false;try{window.localStorage?.setItem('mad-tv-sound','muted')}catch{}stopVoice();silentCue();}
  updateVoiceStatus();syncMotion();
 };
 $('read').onclick=handleSoundClick;$('readSecondary').onclick=handleSoundClick;
-if(canSpeak){
- loadVoices();speechSynthesis.addEventListener?.('voiceschanged',loadVoices);
- // Some browsers populate the voice list asynchronously without a timely voiceschanged event.
- for(const ms of [350,1200,3000,6000])window.setTimeout?.(()=>{if(!availableVoices.length)loadVoices();},ms);
- // One genuine non-audio interaction may unlock autoplay, never override a mute/pause or fake a gesture.
- const unlock=ev=>{if(!ev.isTrusted||autoRetryUsed||!voiceOn||!needsGesture||paused||!visible||voiceFault||ev.target?.closest?.('#read,#readSecondary,#pause'))return;autoRetryUsed=true;needsGesture=false;updateVoiceStatus();if(!speechActive)speak();};
- document.addEventListener('click',unlock);document.addEventListener('keydown',unlock);
-}else updateVoiceStatus();
+// A genuine ordinary click may unlock audio once. Explicit mute and pause are never overridden.
+if(canSpeak){const unlock=ev=>{if(!ev.isTrusted||autoRetryUsed||!voiceOn||!needsGesture||paused||!visible||voiceFault||ev.target?.closest?.('#read,#readSecondary,#pause'))return;autoRetryUsed=true;needsGesture=false;if(!speechActive)speak();};document.addEventListener('click',unlock);document.addEventListener('keydown',unlock);}
 // Expand only the broadcast section. If native fullscreen is denied/unavailable, use an in-page theatre view.
 const tv=$('broadcast'),fullButton=$('fullscreen'),fullLabel=$('fullscreenLabel');
 let theater=false,fullPending=false;
@@ -272,7 +259,7 @@ $('refresh').onclick=()=>refresh(true);reduce.addEventListener?.('change',()=>{s
 document.addEventListener('visibilitychange',()=>{visible=!document.hidden;syncMotion();if(visible&&Date.now()-lastAttempt>UPDATE_MS)refresh();else if(visible&&voiceOn&&!paused&&!speechActive&&!needsGesture&&!voiceFault)speak();});
 window.addEventListener('pagehide',stopVoice);setInterval(tick,100);setInterval(()=>{if(visible&&Date.now()-lastAttempt>=UPDATE_MS)refresh()},60000);
 $('prev').disabled=true;$('next').disabled=true;$('replay').disabled=true;drawTopics();renderStandby('Checking official sources for everyday frustrations.');syncMotion();
-refresh();
+initNeural();refresh();
 })();
 
 import('/mad-tv/director3d.js').catch(()=>{document.body.dataset.studio3d='unavailable';});
