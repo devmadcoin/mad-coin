@@ -1,75 +1,7 @@
 {
   "version": 1,
-  "as_of": "2027-01-02T05:10:11+00:00",
+  "as_of": "2027-01-02T06:10:29+00:00",
   "scans": [
-    {
-      "at": "2027-01-01T23:25:17+00:00",
-      "pools": 40,
-      "observed": 12600,
-      "verified": 0,
-      "errors": 2,
-      "portfolios": {
-        "consensus": {
-          "open": 0,
-          "closed": 0
-        },
-        "breakout": {
-          "open": 0,
-          "closed": 0
-        }
-      }
-    },
-    {
-      "at": "2027-01-01T23:40:29+00:00",
-      "pools": 40,
-      "observed": 12743,
-      "verified": 0,
-      "errors": 2,
-      "portfolios": {
-        "consensus": {
-          "open": 0,
-          "closed": 0
-        },
-        "breakout": {
-          "open": 0,
-          "closed": 0
-        }
-      }
-    },
-    {
-      "at": "2027-01-01T23:55:25+00:00",
-      "pools": 40,
-      "observed": 12797,
-      "verified": 0,
-      "errors": 2,
-      "portfolios": {
-        "consensus": {
-          "open": 0,
-          "closed": 0
-        },
-        "breakout": {
-          "open": 0,
-          "closed": 0
-        }
-      }
-    },
-    {
-      "at": "2027-01-02T00:10:37+00:00",
-      "pools": 40,
-      "observed": 12896,
-      "verified": 0,
-      "errors": 3,
-      "portfolios": {
-        "consensus": {
-          "open": 0,
-          "closed": 0
-        },
-        "breakout": {
-          "open": 0,
-          "closed": 0
-        }
-      }
-    },
     {
       "at": "2027-01-02T00:25:12+00:00",
       "pools": 40,
@@ -397,6 +329,74 @@
       "at": "2027-01-02T05:10:11+00:00",
       "pools": 40,
       "observed": 15091,
+      "verified": 0,
+      "errors": 2,
+      "portfolios": {
+        "consensus": {
+          "open": 0,
+          "closed": 0
+        },
+        "breakout": {
+          "open": 0,
+          "closed": 0
+        }
+      }
+    },
+    {
+      "at": "2027-01-02T05:25:14+00:00",
+      "pools": 40,
+      "observed": 15192,
+      "verified": 0,
+      "errors": 2,
+      "portfolios": {
+        "consensus": {
+          "open": 0,
+          "closed": 0
+        },
+        "breakout": {
+          "open": 0,
+          "closed": 0
+        }
+      }
+    },
+    {
+      "at": "2027-01-02T05:40:34+00:00",
+      "pools": 20,
+      "observed": 15318,
+      "verified": 0,
+      "errors": 2,
+      "portfolios": {
+        "consensus": {
+          "open": 0,
+          "closed": 0
+        },
+        "breakout": {
+          "open": 0,
+          "closed": 0
+        }
+      }
+    },
+    {
+      "at": "2027-01-02T05:55:31+00:00",
+      "pools": 40,
+      "observed": 15391,
+      "verified": 0,
+      "errors": 3,
+      "portfolios": {
+        "consensus": {
+          "open": 0,
+          "closed": 0
+        },
+        "breakout": {
+          "open": 0,
+          "closed": 0
+        }
+      }
+    },
+    {
+      "at": "2027-01-02T06:10:29+00:00",
+      "pools": 40,
+      "observed": 15469,
       "verified": 0,
       "errors": 2,
       "portfolios": {
