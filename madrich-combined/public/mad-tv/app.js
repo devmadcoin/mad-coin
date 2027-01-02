@@ -1,5 +1,5 @@
 import {NarrationBridge} from '/mad-tv/neural/bridge.mjs';
-import {MIKE_PROFILE} from '/mad-tv/neural/embedded.mjs';
+import {STEVEN_PROFILE} from '/mad-tv/neural/embedded.mjs';
 (()=>{'use strict';
 const $=id=>document.getElementById(id),q=(s)=>document.querySelector(s);
 const PUBLIC_FEED='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-tv-feed/mad-tv-frustrations.json',UPDATE_MS=300000,STALE_MS=900000,CONTRACT='Fa7ZE9nCEYnrHsnoeHuhEExJpchtrBtKXnWe6CgHpump';
@@ -140,17 +140,17 @@ function updateVoiceStatus(){
  if(!canSpeak){state='missing';label='Sound unavailable';detail='This browser does not support audio playback.';}
  else if(!voiceOn){state='muted';label='Sound off · Unmute';detail='Muted by you. Your setting is saved.';}
  else if(!current()){state='pending';label='Sound ready';detail='Waiting for a verified story.';}
- else if(neuralStatus==='preparing'){state='pending';label='Loading sound · Mute';detail='Validating cached Mike audio.';}
- else if(neuralStatus==='captions-only'){state='missing';label='Sound unavailable';detail='No matching verified Mike recording yet. Captions continue automatically.';}
- else if(needsGesture||voiceFault||neuralStatus==='tap-for-sound'){state='blocked';label='Tap for sound';detail='Your browser needs a tap to start Mike narration.';}
- else if(speechActive&&!speechHasStarted){state='pending';label='Starting sound · Mute';detail='Starting cached Mike narration.';}
- else{state='on';label='Sound on · Mute';detail=paused?'Sound ready · rundown paused.':speechActive?'Mike · local neural voice, full volume.':'Mike · sound ready.';}
+ else if(neuralStatus==='preparing'){state='pending';label='Loading sound · Mute';detail='Validating cached Steven audio.';}
+ else if(neuralStatus==='captions-only'){state='missing';label='Sound unavailable';detail='No matching verified Steven recording yet. Captions continue automatically.';}
+ else if(needsGesture||voiceFault||neuralStatus==='tap-for-sound'){state='blocked';label='Tap for sound';detail='Your browser needs a tap to start Steven narration.';}
+ else if(speechActive&&!speechHasStarted){state='pending';label='Starting sound · Mute';detail='Starting cached Steven narration.';}
+ else{state='on';label='Sound on · Mute';detail=paused?'Sound ready · rundown paused.':speechActive?'Steven · local neural voice, full volume.':'Steven · sound ready.';}
  for(const id of ['read','readSecondary']){const b=$(id);b.disabled=!canSpeak;b.setAttribute('aria-pressed',String(state==='on'||state==='pending'));b.textContent=label;b.setAttribute('aria-label',label);b.dataset.sound=state;}
- $('voiceStatus').textContent=detail;$('voiceName').textContent=canSpeak?'Mike · neural voice':'Audio unavailable';
- $('playerStatus').textContent=paused?'Rundown paused':!visible?'Tab inactive':recap?'Edition recap · repeats automatically':state==='pending'?'Loading Mike narration':state==='on'&&speechActive&&speechHasStarted?'Auto rundown · Mike':'Auto rundown · reading pace';
+ $('voiceStatus').textContent=detail;$('voiceName').textContent=canSpeak?'Steven · neural voice':'Audio unavailable';
+ $('playerStatus').textContent=paused?'Rundown paused':!visible?'Tab inactive':recap?'Edition recap · repeats automatically':state==='pending'?'Loading Steven narration':state==='on'&&speechActive&&speechHasStarted?'Auto rundown · Steven':'Auto rundown · reading pace';
 }
 function normalizedLine(t){return String(t||'').trim().replace(/[.!?]+$/,'')+'.';}
-function playLines(){/* Mike audio is rendered externally; visitors never synthesize speech. */}
+function playLines(){/* Steven audio is rendered externally; visitors never synthesize speech. */}
 async function prepareNeural(){
  if(!canSpeak||!neuralBridge||!current()||recap)return;
  const fingerprint=neuralBridge.fingerprintOf(current());
@@ -173,7 +173,7 @@ function speak(){const s=current();if(!canSpeak||!voiceOn||!s||needsGesture||voi
 }
 function initNeural(){
  if(!canSpeak)return;
- neuralBridge=new NarrationBridge({profile:MIKE_PROFILE,currentStory:current,scriptCues,caption:c=>{speechHasStarted=true;speechStarted=performance.now();document.body.dataset.speaking='true';camera(c.mode,c.label,c.text,c.tag);updateVoiceStatus();},finished:finishNeural,state:state=>{
+ neuralBridge=new NarrationBridge({profile:STEVEN_PROFILE,currentStory:current,scriptCues,caption:c=>{speechHasStarted=true;speechStarted=performance.now();document.body.dataset.speaking='true';camera(c.mode,c.label,c.text,c.tag);updateVoiceStatus();},finished:finishNeural,state:state=>{
   neuralStatus=state;
   if(state==='starting'){setSpeaking(true);speechHasStarted=false;}
   else if(state==='playing')speechActive=true;

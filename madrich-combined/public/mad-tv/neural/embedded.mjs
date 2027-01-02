@@ -1,6 +1,6 @@
 import {VERSION,FORMAT,localProfile,sha256,manifestStory,mp3Magic,MAX_CLIP_BYTES} from './contracts.mjs';
-export const VOICE_URL='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-voice-rant-feed/mad-tv-voice.json';
-export const MIKE_PROFILE=localProfile({voice:'piper-en_US-mike-medium',revision:'sha256:6876866e3dfadc7f044bc5e4fbac16c47b5a1e79eaec04e3bb0c2c6e9da8a857:piper-1.9.3-rant-v2'});
+export const VOICE_URL='https://raw.githubusercontent.com/devmadcoin/mad-coin/mad-public-voice-steven-feed/mad-tv-voice.json';
+export const STEVEN_PROFILE=localProfile({voice:'neutts-2e-steven',revision:'sha256:57695eed82bd5ab81f54d52ef6935063420de27d85c41a7bf1b6876580d075cd:steven-v2'});
 export const MAX_JSON=972800,MAX_DECODED=1048576,MAX_ASSETS=64;
 const hex=/^[a-f0-9]{64}$/;
 export async function readVoiceManifest(fetcher=(...args)=>fetch(...args)){
@@ -12,7 +12,7 @@ export async function readVoiceManifest(fetcher=(...args)=>fetch(...args)){
  const bytes=new Uint8Array(total);let pos=0;for(const c of chunks){bytes.set(c,pos);pos+=c.length;}return validatePackage(JSON.parse(new TextDecoder().decode(bytes)));
 }
 export async function validatePackage(m){
- if(!m||m.version!==VERSION||m.provider!==MIKE_PROFILE.provider||m.voice!==MIKE_PROFILE.voice||m.revision!==MIKE_PROFILE.revision||m.format!==FORMAT||m.kind!=='verified-rendered'||m.storage!=='embedded-base64-v1'||typeof m.sourceCapturedAt!=='string'||!Number.isFinite(Date.parse(m.sourceCapturedAt))||Date.parse(m.sourceCapturedAt)>Date.now()+60000||!m.assets||Array.isArray(m.assets)||typeof m.assets!=='object'||!Array.isArray(m.stories)||m.stories.length>8)throw Error('Voice package profile invalid');
+ if(!m||m.version!==VERSION||m.provider!==STEVEN_PROFILE.provider||m.voice!==STEVEN_PROFILE.voice||m.revision!==STEVEN_PROFILE.revision||m.format!==FORMAT||m.kind!=='verified-rendered'||m.watermark!=='perth-native-and-decoded-verified-v1'||m.storage!=='embedded-base64-v1'||typeof m.sourceCapturedAt!=='string'||!Number.isFinite(Date.parse(m.sourceCapturedAt))||Date.parse(m.sourceCapturedAt)>Date.now()+60000||!m.assets||Array.isArray(m.assets)||typeof m.assets!=='object'||!Array.isArray(m.stories)||m.stories.length>8)throw Error('Voice package profile invalid');
  const keys=Object.keys(m.assets);if(keys.length>MAX_ASSETS)throw Error('Voice asset count exceeded');
  const decoded=new Map();let total=0;
  for(const key of keys){const a=m.assets[key];if(!hex.test(key)||!a||typeof a.data!=='string'||!Number.isInteger(a.bytes)||a.bytes<128||a.bytes>MAX_CLIP_BYTES||!hex.test(a.sha256)||a.data.length!==4*Math.ceil(a.bytes/3)||!(/^[A-Za-z0-9+/]+={0,2}$/.test(a.data)))throw Error('Voice asset invalid');
