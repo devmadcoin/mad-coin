@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "mad-public-tv-feed": false,
-      "mad-public-voice-feed": false
+      "mad-public-voice-feed": false,
+      "mad-public-voice-rant-feed": false
     }
   }
 }
